@@ -1,0 +1,363 @@
+# Promote staging content to the public production repo (NVIDIA-Omniverse/kit-app-template).
+#
+# Manual, human-gated release automation. Run it from the branch whose content you want
+# to ship: it mirrors that branch's tree into a `$VERSION` branch on the production repo,
+# stamps the CHANGELOG date, and (only if the version is newer than prod `main`) opens a PR
+# into prod `main`. PRs always target `main`, never the branch a new $VERSION was cut from.
+#
+# This file lives under .github/workflows/, which the promotion itself excludes, so it
+# never gets copied to production.
+#
+# Credentials (stored in THIS repo's Actions secrets):
+#   - Preferred: a GitHub App -> APP_ID + APP_PRIVATE_KEY (installed on the prod repo)
+#   - Fallback:  a fine-grained PAT -> PROMOTE_TOKEN (Contents:write + Pull requests:write on prod)
+# The production repo stores nothing; it only needs to trust the credential.
+name: Promote to Production
+
+run-name: "Promote ${{ inputs.source_ref || github.ref_name }} -> ${{ inputs.target_repo || vars.TARGET_REPO || 'production' }}${{ inputs.dry_run && ' (dry-run)' || '' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_date:
+        description: "CHANGELOG date for the top entry (YYYY-MM-DD). Blank = today (UTC)."
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Preview only: build the branch + PR decision, but push nothing and open no PR."
+        required: false
+        type: boolean
+        default: false
+      target_repo:
+        description: "Optional override of the destination owner/repo. Blank = use the TARGET_REPO variable (set this to point at a fork for testing)."
+        required: false
+        type: string
+        default: ""
+      base_branch:
+        description: "Destination branch to cut a NEW version branch from. PRs always target main regardless."
+        required: false
+        type: string
+        default: "main"
+      source_ref:
+        description: "Staging ref/branch whose content to promote — the version branch (e.g. 110.4.0). Blank = the ref this run was triggered on. Set this so promotion never falls back to a stale main."
+        required: false
+        type: string
+        default: ""
+
+# The workflow only reads this (staging) repo; all writes go to the destination repo via
+# the App/PAT credential, so no elevated permissions are needed here.
+permissions:
+  contents: read
+
+# Never let two promotions race on the same destination branch.
+concurrency:
+  group: promote-${{ inputs.target_repo || vars.TARGET_REPO || 'production' }}-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    env:
+      HAS_APP: ${{ secrets.APP_ID != '' }}
+      # Optional per-run input override; otherwise the TARGET_REPO repository variable.
+      TARGET_REPO: ${{ inputs.target_repo || vars.TARGET_REPO }}
+      BASE_BRANCH: ${{ inputs.base_branch }}
+      # The only branch a promotion ever opens a PR into, and the version the PR gate compares against.
+      MAIN_BRANCH: main
+      DRY_RUN: ${{ inputs.dry_run }}
+      RELEASE_DATE: ${{ inputs.release_date }}
+      # Passed via env (not inline ${{ }}) to avoid any script-injection surface.
+      SRC_REPO: ${{ github.repository }}
+      SRC_REF: ${{ inputs.source_ref || github.ref_name }}
+      SRC_SHA: ${{ github.sha }}
+    steps:
+      - name: Parse destination repo
+        id: target
+        run: |
+          set -euo pipefail
+          if [ -z "${TARGET_REPO:-}" ]; then
+            echo "::error::No destination repo. Set the TARGET_REPO variable in this repo, or pass the target_repo input."
+            exit 1
+          fi
+          echo "owner=${TARGET_REPO%%/*}" >> "$GITHUB_OUTPUT"
+          echo "name=${TARGET_REPO##*/}"  >> "$GITHUB_OUTPUT"
+
+      # Mint a short-lived App installation token when App secrets exist. continue-on-error
+      # lets us fall through to PROMOTE_TOKEN if the App isn't installed on the target
+      # (e.g. when fork-testing), so the PAT is a genuine fallback.
+      - name: Mint GitHub App token (if configured)
+        id: app-token
+        if: env.HAS_APP == 'true'
+        continue-on-error: true
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ steps.target.outputs.owner }}
+          repositories: ${{ steps.target.outputs.name }}
+
+      - name: Guard - a credential is available
+        env:
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+          TOKEN: ${{ steps.app-token.outputs.token || secrets.PROMOTE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TOKEN:-}" ]; then
+            echo "::error::No promotion credential. Add APP_ID + APP_PRIVATE_KEY (preferred) or PROMOTE_TOKEN to this repo's Actions secrets."
+            exit 1
+          fi
+          if [ -n "${APP_TOKEN:-}" ]; then
+            echo "Using GitHub App installation token."
+          else
+            echo "Using PROMOTE_TOKEN (PAT fallback)."
+          fi
+
+      - name: Checkout staging (source = the target version branch)
+        uses: actions/checkout@v4
+        with:
+          path: staging
+          # Promote an explicit source_ref (the version branch), never the triggering ref.
+          # A caller that dispatches this workflow from `main` (e.g. the release dashboard)
+          # must still ship the version it is releasing, not whatever `main` currently holds.
+          ref: ${{ inputs.source_ref || github.ref_name }}
+          fetch-depth: 1
+
+      # SRC_REF now tracks source_ref, which can differ from the dispatch commit (github.sha),
+      # so capture the promoted content's real HEAD for accurate provenance in the commit
+      # message and job summary.
+      - name: Record staging source SHA (provenance)
+        run: echo "SRC_SHA=$(git -C staging rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      # Start on the base branch — this is only the STARTING point, not where we stay.
+      # It must be present to cut a NEW $VERSION branch from it. The next step switches to the
+      # $VERSION branch: the EXISTING one if it's already on prod (republish), else a fresh one
+      # off the base branch. fetch-depth: 0 so all branches + history are available for that
+      # switch and for reading main's VERSION.md for the PR-gate compare (even when base != main).
+      - name: Checkout production (destination)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.TARGET_REPO }}
+          ref: ${{ env.BASE_BRANCH }}
+          token: ${{ steps.app-token.outputs.token || secrets.PROMOTE_TOKEN }}
+          path: prod
+          fetch-depth: 0
+
+      - name: Read version and prepare destination branch
+        id: prep
+        run: |
+          set -euo pipefail
+          RAW_VERSION="$(head -n1 staging/tools/VERSION.md | tr -d '[:space:]')"
+          # Staging versions carry a pre-release/build suffix (e.g. "110.4.0-stage.6").
+          # Strip everything from the first '-' or '+' so we promote a clean MAJOR.MINOR.PATCH.
+          VERSION="${RAW_VERSION%%[-+]*}"
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+(\.[0-9]+)*$'; then
+            echo "::error::Invalid version '$VERSION' (from '$RAW_VERSION') in staging/tools/VERSION.md"
+            exit 1
+          fi
+          echo "Promoting version: $VERSION (raw: $RAW_VERSION)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          cd prod
+          if git ls-remote --exit-code --heads origin "refs/heads/$VERSION" >/dev/null 2>&1; then
+            echo "Destination branch '$VERSION' exists -> appending a commit."
+            git fetch origin "$VERSION"
+            git checkout -B "$VERSION" FETCH_HEAD
+            echo "branch_existed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Destination branch '$VERSION' is new -> cutting from '$BASE_BRANCH'."
+            git checkout -B "$VERSION" "origin/$BASE_BRANCH"
+            echo "branch_existed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Mirror the staging tree onto the destination branch. --delete makes it a true mirror;
+      # the excludes protect the destination's own .git AND its .github/workflows (its CI)
+      # from being copied over OR deleted. A clean CI checkout means gitignored local
+      # artifacts never exist to leak.
+      - name: Mirror staging content into destination
+        run: |
+          set -euo pipefail
+          # --checksum (not size+mtime) so content changes are never skipped when a file
+          # coincidentally matches the destination's size and timestamp.
+          rsync -a --checksum --delete \
+            --exclude='.git/' \
+            --exclude='.github/workflows/' \
+            staging/ prod/
+
+      # The mirror copies staging's suffixed VERSION.md verbatim (e.g. "110.4.0-rc.1");
+      # rewrite it to the clean promoted version on the destination only.
+      - name: Normalize tools/VERSION.md (destination only)
+        env:
+          VERSION: ${{ steps.prep.outputs.version }}
+        run: |
+          set -euo pipefail
+          f=prod/tools/VERSION.md
+          if [ ! -f "$f" ]; then
+            echo "::error::$f missing after mirror"
+            exit 1
+          fi
+          sed -i "1s/.*/${VERSION}/" "$f"
+          echo "tools/VERSION.md -> $(head -n1 "$f")"
+
+      - name: Stamp CHANGELOG release date (destination only)
+        env:
+          VERSION: ${{ steps.prep.outputs.version }}
+        run: |
+          set -euo pipefail
+          DATE="${RELEASE_DATE:-}"
+          [ -z "$DATE" ] && DATE="$(date -u +%F)"
+          if ! printf '%s' "$DATE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+            echo "::error::release_date '$DATE' is not YYYY-MM-DD"
+            exit 1
+          fi
+          echo "Using release date: $DATE"
+          python3 - "$DATE" "$VERSION" <<'PY'
+          import re, sys, pathlib
+          date, version = sys.argv[1], sys.argv[2]
+          p = pathlib.Path("prod/CHANGELOG.md")
+          if not p.exists():
+              print("::warning::prod/CHANGELOG.md not found; skipping date stamp")
+              sys.exit(0)
+          lines = p.read_text().splitlines(keepends=True)
+          hdr = re.compile(r'^(## \[([^\]]+)\] - )\d{4}-\d{2}-\d{2}\s*$')
+          for i, line in enumerate(lines):
+              m = hdr.match(line)
+              if m:
+                  if m.group(2) != version:
+                      print(f"::warning::Top CHANGELOG version [{m.group(2)}] != promoted {version}")
+                  lines[i] = f"{m.group(1)}{date}\n"
+                  print(f"Stamped top entry: {lines[i].rstrip()}")
+                  break
+          else:
+              print("::warning::No '## [..] - <date>' header found; nothing stamped")
+          p.write_text("".join(lines))
+          PY
+
+      - name: Stage and commit
+        id: commit
+        env:
+          VERSION: ${{ steps.prep.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd prod
+          # Generic bot identity; customize if you have a dedicated release account.
+          git config user.name "omniverse-promotion-bot"
+          git config user.email "omniverse-promotion-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to promote — destination already matches staging."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          DATE="${RELEASE_DATE:-}"
+          [ -z "$DATE" ] && DATE="$(date -u +%F)"
+          git commit \
+            -m "Promote ${VERSION} to production (${DATE})" \
+            -m "Source: ${SRC_REPO}@${SRC_REF} (${SRC_SHA})"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Compute PR decision (newer than main -> PR; same or older -> no PR)
+        id: decide
+        env:
+          VERSION: ${{ steps.prep.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd prod
+          prod_ver="$(git show "origin/${MAIN_BRANCH}:tools/VERSION.md" 2>/dev/null | head -n1 | tr -d '[:space:]' || true)"
+          # Match the promoted value: strip any pre-release/build suffix to MAJOR.MINOR.PATCH.
+          prod_ver="${prod_ver%%[-+]*}"
+          [ -z "$prod_ver" ] && prod_ver="0"
+          echo "Destination '${MAIN_BRANCH}' version: ${prod_ver} ; promoting: ${VERSION}"
+          cmp="$(python3 - "$VERSION" "$prod_ver" <<'PY'
+          import sys
+          def parse(s): return tuple(int(x) for x in s.strip().split('.') if x != '')
+          a, b = sys.argv[1], sys.argv[2]
+          try:
+              pa, pb = parse(a), parse(b)
+              print('newer' if pa > pb else 'equal' if pa == pb else 'older')
+          except Exception:
+              print('older')
+          PY
+          )"
+          # Only a version strictly newer than main gets a PR; patch releases of older lines and
+          # republishes of main's current version just update their $VERSION branch.
+          if [ "$cmp" = "newer" ]; then pr_ok=true; else pr_ok=false; fi
+          echo "prod_version=${prod_ver}" >> "$GITHUB_OUTPUT"
+          echo "cmp=${cmp}" >> "$GITHUB_OUTPUT"
+          echo "pr_ok=${pr_ok}" >> "$GITHUB_OUTPUT"
+          echo "Comparison: ${VERSION} vs ${prod_ver} = ${cmp} ; PR allowed: ${pr_ok}"
+
+      - name: Dry-run preview (no push, no PR)
+        if: ${{ inputs.dry_run }}
+        env:
+          VERSION: ${{ steps.prep.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd prod
+          if [ "${{ steps.commit.outputs.changed }}" = "true" ]; then
+            echo "===== DRY RUN: changes that WOULD be pushed (name-status) ====="
+            git show --format= --name-status HEAD || true
+            echo "===== DRY RUN: diffstat ====="
+            git show --format= --stat HEAD || true
+            echo "=============================================================="
+            echo "WOULD push branch: ${VERSION}"
+          else
+            echo "No content changes; nothing would be pushed."
+          fi
+          if [ "${{ steps.decide.outputs.pr_ok }}" = "true" ]; then
+            echo "WOULD open PR: ${VERSION} -> ${MAIN_BRANCH} on ${TARGET_REPO} (cmp=${{ steps.decide.outputs.cmp }}), unless the branch already matches ${MAIN_BRANCH} or a PR is already open."
+          else
+            echo "Would NOT open PR (version ${VERSION} is not newer than ${MAIN_BRANCH} ${{ steps.decide.outputs.prod_version }})."
+          fi
+
+      - name: Push destination branch
+        if: ${{ !inputs.dry_run && steps.commit.outputs.changed == 'true' }}
+        env:
+          VERSION: ${{ steps.prep.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd prod
+          git push origin "$VERSION"
+
+      - name: Open pull request into main (newer version only)
+        id: pr
+        if: ${{ !inputs.dry_run && steps.decide.outputs.pr_ok == 'true' && (steps.commit.outputs.changed == 'true' || steps.prep.outputs.branch_existed == 'true') }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.PROMOTE_TOKEN }}
+          VERSION: ${{ steps.prep.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd prod
+          # Nothing to merge if the branch is identical to main (also avoids an empty-PR error).
+          if git diff --quiet "origin/${MAIN_BRANCH}" HEAD; then
+            echo "Branch '${VERSION}' is identical to '${MAIN_BRANCH}'; no PR needed."
+            exit 0
+          fi
+          existing="$(gh pr list --repo "$TARGET_REPO" --head "$VERSION" --base "$MAIN_BRANCH" --state open --json url --jq '.[0].url // ""')"
+          if [ -n "$existing" ]; then
+            echo "PR already open, reusing: $existing"
+            url="$existing"
+          else
+            url="$(gh pr create --repo "$TARGET_REPO" --head "$VERSION" --base "$MAIN_BRANCH" \
+              --title "Promote ${VERSION} to production" \
+              --body "$(printf 'Automated promotion of `%s` from staging.\n\nSource: %s@%s (%s)\nDestination base: %s@%s\n' \
+                        "$VERSION" "$SRC_REPO" "$SRC_REF" "$SRC_SHA" "$TARGET_REPO" "$MAIN_BRANCH")")"
+            echo "Opened PR: $url"
+          fi
+          echo "PR_URL=$url" >> "$GITHUB_ENV"
+
+      - name: Job summary
+        if: ${{ always() }}
+        env:
+          VERSION: ${{ steps.prep.outputs.version }}
+        run: |
+          {
+            echo "### Promotion summary"
+            echo ""
+            echo "- **Version:** \`${VERSION:-unknown}\`"
+            echo "- **Destination:** \`${TARGET_REPO}\` (base \`${BASE_BRANCH}\`)"
+            echo "- **Dry run:** \`${DRY_RUN}\`"
+            echo "- **Content changed:** \`${{ steps.commit.outputs.changed || 'n/a' }}\`"
+            echo "- **Version vs ${MAIN_BRANCH}:** \`${{ steps.decide.outputs.cmp || 'n/a' }}\` (${MAIN_BRANCH} \`${{ steps.decide.outputs.prod_version || 'n/a' }}\`, PR allowed: \`${{ steps.decide.outputs.pr_ok || 'n/a' }}\`)"
+            echo "- **Pull request:** ${PR_URL:-none}"
+          } >> "$GITHUB_STEP_SUMMARY"
