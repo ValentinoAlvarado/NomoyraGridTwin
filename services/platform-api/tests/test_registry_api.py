@@ -8,7 +8,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.core import Base, get_db
 from app.main import app
-from app.security import get_current_principal, Principal
+from app.core import get_current_principal, Principal
 import app.models  # noqa: F401
 
 
