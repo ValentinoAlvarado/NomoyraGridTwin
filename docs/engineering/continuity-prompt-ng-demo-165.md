@@ -442,3 +442,18 @@ El propietario ejecutó los scripts versionados desde el entorno virtual existen
 Queda aceptada la integridad estructural de la composición USD y la reconciliación semántica del manifest v003. No se declara aún aceptación visual en Omniverse Kit: falta inspeccionar viewport, Stage tree y Console con v003 abierto. Tampoco se declara CAD OEM, exactitud dimensional, validación física, commissioning ni control BESS/PCS habilitado.
 
 La evidencia procede del log de ejecución local facilitado por el propietario el 29-11-2026 y no de una ejecución remota del runtime USD.
+## 27. Paquete geométrico STEP NG-DEMO-165 — 2026-11-29
+
+Se ha preparado el primer paquete reproducible de geometría CAD para los nueve assetKeys del stage NG-DEMO-165, más el módulo ESP32 como pieza independiente, riel DIN, backplate y ensamblaje de estudio. El ZIP descargable entregado en la conversación contiene 13 STEP, fuentes CadQuery, validador OpenCascade, registro de geometría, hashes, mapa de importación, registro de interfaces y NGEP-1.
+
+Validación local del paquete: 13/13 STEP se reimportaron con OpenCascade; todos los B-rep son válidos, las dimensiones externas coinciden con los bounds declarados y los SHA-256 concuerdan con el registro. Esto acredita integridad CAD/intercambio y envolventes; no equivale a ajuste, fidelidad OEM ni liberación de fabricación.
+
+NGEP-1 define G0 OEM exacto, G1 biblioteca exacta, G2 reconstrucción desde plano dimensionado, G3 reconstrucción medida, G4 envolvente y G5 concepto. Ningún G4/G5 pasa puertas mecánicas V2 ni fabricación V3.
+
+Excepción importante MPPT: el STEP se orienta X=158 mm de ancho, Y=217 mm de alto, Z=56.5 mm de profundidad según dibujo de familia; el blockout v001 guarda X=217, Y=158, Z=56.5. No deformar ni rotar a ciegas: inspeccionar importación y resolver el transform del hijo en v004.
+
+El STEP ESP32-S3 incluido es proxy paramétrico, no fichero OEM. Espressif lista un STEP oficial que debe descargarse desde el portal mediante DOWNLOAD_OEM_ESP32_STEP.ps1, comprobar su revisión/hash y revisar licencia antes de reemplazar el proxy.
+
+Las dos posiciones DCM230 permanecen HOLD, inactivas, candidate-included. NG-DAQ y load bank permanecen G5. El ensamblaje completo es sólo layout study y todavía no se ha inspeccionado en Kit ni validado por colisiones, cableado, acceso, térmica o separaciones.
+
+Se añadieron archivos fuente y workflow de GitHub Actions para reproducir STEP y validar sus B-rep en un runner separado; el workflow publica geometría generada en esta rama feature. La importación en USD debe crear v004 y preservar v001/v002/v003.
