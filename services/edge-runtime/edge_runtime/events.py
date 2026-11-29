@@ -27,6 +27,16 @@ def _measurement_validator() -> Draft202012Validator:
     return Draft202012Validator(wrapper, format_checker=FormatChecker())
 
 
+def validate_measurement_event(event: dict) -> None:
+    """Validate one payload against the repository's canonical MeasurementEvent v1.0 schema."""
+    if not isinstance(event, dict):
+        raise ValueError("MeasurementEvent payload must be a JSON object")
+    errors = sorted(_measurement_validator().iter_errors(event), key=lambda error: list(error.path))
+    if errors:
+        details = "; ".join(error.message for error in errors)
+        raise ValueError(f"Canonical MeasurementEvent contract rejected event: {details}")
+
+
 class MeasurementEventFactory:
     def __init__(self, profile: SignalProfile):
         self.profile = profile
@@ -52,8 +62,5 @@ class MeasurementEventFactory:
             "register_map_version": "SIMULATED-SOURCE-1.0", "value": number,
             "unit": self.profile.unit, "quality": quality, "provenance": "SIMULATED",
         }
-        errors = sorted(self.validator.iter_errors(event), key=lambda error: list(error.path))
-        if errors:
-            details = "; ".join(error.message for error in errors)
-            raise ValueError(f"Canonical MeasurementEvent contract rejected event: {details}")
+        validate_measurement_event(event)
         return event
