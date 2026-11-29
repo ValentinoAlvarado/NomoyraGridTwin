@@ -3,7 +3,7 @@
   "system_profile": "NG-DEMO-165",
   "reviewed_on": "2026-11-29",
   "branch": "feature/architecture-baseline-v0.2",
-  "status": "PROCUREMENT_AND_ASSET_VARIANT_RECONCILIATION_REQUIRED",
+  "status": "PRE_PURCHASE_ACQUISITION_BASELINE_WITH_OEM_DOCUMENTATION_HOLDS",
   "policy": {
     "acquisition_order": [
       "manufacturer_cad",
@@ -19,56 +19,61 @@
   "reusable_toolchain": [
     {
       "tool": "FreeCAD",
-      "use": "parametric_mechanical_reconstruction_and_STEP_exchange",
-      "source": "https://www.freecad.org/",
-      "status": "APPROVED_FOR_EVALUATION",
-      "license_note": "Tool license does not determine rights in imported manufacturer geometry."
+      "version": "1.1.4",
+      "use": "parametric CAD, measured reconstruction, STEP exchange",
+      "url": "https://www.freecad.org/downloads.php",
+      "license": "LGPL-2.0-or-later",
+      "status": "INSTALL AS DESKTOP APP; NOT IN PYTHON VENV"
+    },
+    {
+      "tool": "KiCad",
+      "version": "10.0.8",
+      "use": "schematic, PCB, ERC/DRC, 3D component assembly and STEP export",
+      "url": "https://www.kicad.org/download/windows/",
+      "license": "open source; check individual library model licenses",
+      "status": "INSTALL AS DESKTOP APP; NOT IN PYTHON VENV"
     },
     {
       "tool": "NVIDIA Omniverse AIF Pipeline Samples",
-      "use": "CAD_to_USD_conversion_validation_optimization_metadata_connection_points",
-      "source": "https://nvidia-omniverse.github.io/aif-pipeline-samples/get-started/cad-to-usd-workflow.html",
-      "status": "PREFERRED_EXISTING_PIPELINE_TO_EVALUATE_BEFORE_CUSTOM_CONVERTER",
-      "note": "Verify installed Composer/Kit extensions and converter license/availability in the target runtime."
+      "use": "CAD conversion, USD validation, optimization, metadata and connection points",
+      "url": "https://nvidia-omniverse.github.io/aif-pipeline-samples/get-started/cad-to-usd-workflow.html",
+      "status": "PREFERRED EXISTING PIPELINE; TEST AGAINST INSTALLED USD COMPOSER/KIT; KEEP CLI ENV ISOLATED"
     },
     {
-      "tool": "KiCad official libraries",
-      "use": "schematic_symbols_PCB_footprints_and_3D_component_models",
-      "source": "https://www.kicad.org/libraries/download/",
-      "status": "APPROVED_FOR_EVALUATION",
-      "note": "Match model and footprint to exact manufacturer part number."
+      "tool": "Espressif ESP32-S3-WROOM-1",
+      "use": "official module mechanical STEP",
+      "url": "https://www.espressif.com/en/products/modules/esp32/esp32-s3-wroom-1",
+      "status": "OFFICIAL STEP AVAILABLE FOR MODULE ONLY"
+    },
+    {
+      "tool": "TI ISOW1412",
+      "use": "candidate isolated RS485 transceiver reference",
+      "url": "https://www.ti.com/product/ISOW1412",
+      "status": "SELECT ONLY AFTER NUMBER OF BUSES/ISOLATION DESIGN FROZEN"
     },
     {
       "tool": "pvlib-python",
-      "use": "PV_physics_reference_and_benchmark",
-      "source": "https://pvlib-python.readthedocs.io/en/stable/",
-      "status": "EVALUATE_WITHOUT_REPLACING_EXISTING_MODEL_UNTIL_BENCHMARKED"
+      "use": "PV physical model benchmark, not automatic replacement",
+      "url": "https://pvlib-python.readthedocs.io/en/stable/",
+      "status": "BENCHMARK AGAINST EXISTING PV MODEL"
     },
     {
       "tool": "OpenEMS",
-      "use": "EMS_architecture_and_device_driver_patterns",
-      "source": "https://docs.openems.io/",
-      "status": "REFERENCE_ONLY_PENDING_GAP_ANALYSIS"
+      "use": "EMS and device driver architecture reference",
+      "url": "https://docs.openems.io/",
+      "status": "REFERENCE/GAP ANALYSIS ONLY"
     },
     {
       "tool": "LibreSolar",
-      "use": "open_hardware_and_firmware_reference_for_MPPT_BMS",
-      "source": "https://github.com/LibreSolar",
-      "status": "REFERENCE_ONLY_NOT_DROP_IN_REPLACEMENT",
-      "note": "MPPT 2420 HC project is prototype/evaluation-stage; do not treat as equivalent certified field equipment."
+      "use": "open hardware and firmware patterns for MPPT/BMS",
+      "url": "https://github.com/LibreSolar",
+      "status": "REFERENCE ONLY; NOT DROP-IN REPLACEMENT"
     },
     {
       "tool": "IDTA AAS Submodel Templates",
-      "use": "standardized_asset_technical_data_nameplate_simulation_timeseries_BOM",
-      "source": "https://industrialdigitaltwin.org/en/content-hub/submodels",
-      "status": "PREFERRED_SEMANTIC_INTEROPERABILITY_REFERENCE",
-      "templates": [
-        "IDTA 02003",
-        "IDTA 02005",
-        "IDTA 02006",
-        "IDTA 02008",
-        "IDTA 02011"
-      ]
+      "use": "Technical Data, Simulation Models, Digital Nameplate, Time Series, BOM",
+      "url": "https://industrialdigitaltwin.org/en/content-hub/submodels",
+      "status": "SEMANTIC INTEROPERABILITY REFERENCE"
     }
   ],
   "assets": [
@@ -372,18 +377,21 @@
     }
   ],
   "system_level_assets": [
-    "PV_module_frame_and_mounting",
-    "PV_DC_disconnect_and_protection_devices",
-    "Battery_main_fuse_disconnect_and_busbars",
-    "DC_shunts_and_current_measurement_interfaces",
-    "DIN_rail_and_instrument_backplate",
-    "Enclosure_and_access_panels",
-    "Terminal_blocks_and_cable_glands",
-    "Conductor_routing_and_bend_radius",
-    "Protective_earth_and_bonding",
-    "AC_output_protection_and_socket",
-    "Load_bank_resistors_heat_sinks_fans_and_guard",
-    "NG_DAQ_pcb_mounts_usb_and_rs485_connectors"
+    "PV module frame, supports, junction box/cable route and connectors",
+    "PV DC disconnect, overcurrent protection and string/branch terminals selected from reviewed one-line",
+    "Battery main fuse/disconnect, terminal covers, busbar and shunt mounting",
+    "Inverter DC branch protection and conductor termination",
+    "Inverter AC output disconnect/protection and protective-earth bonding",
+    "Eastron DC meter(s) and external shunt(s) only after exact SKU/range is approved",
+    "AC energy meter with MID order-code verification",
+    "35mm DIN rail, instrument backplate, spacers, mechanical supports and fasteners",
+    "Electrical cabinet/enclosure, access panels, ventilation, thermal design and ingress protection",
+    "Terminal blocks, end plates, jumpers, cable ducts, glands, ferrules, lugs and wire identifiers",
+    "NG-DAQ PCB, ESP32 module, isolation, RS485 connectors, USB-C, protected power and mounting",
+    "RS485 network cabling, shield/earth, bias and termination according to final bus topology",
+    "PV backsheet temperature sensor mounting and environmental protection",
+    "Modular resistive AC load bank with cooling, temperature cutout, protective guards and enclosure",
+    "Calibration/commissioning instruments and documented reference measurements"
   ],
   "acceptance_gates": [
     "Manufacturer or reconstruction provenance and license recorded",
@@ -396,23 +404,40 @@
     "At least one relevant V&V artifact is attached and reviewed"
   ],
   "physical_commissioning_status": "NOT_VALIDATED",
-  "status_interpretation": "Included in candidate configuration is not proof of possession, purchase, installation, energization or commissioning.",
+  "status_interpretation": "included_in_candidate_configuration means design candidate only; it does not prove purchase, possession, installation, energization or commissioning.",
   "eastron_variant_reconciliation": {
     "status": "OPEN_OEM_TECHNICAL_QUERY",
-    "distinction": "The generic DCM230-series product page, DCM230-2 9-40V auxiliary variant in the 2024 series datasheet, and DCM230-2-150 model in the 2025 user manual must not be assumed identical without mapping exact order codes.",
     "datasheet_2024": {
-      "model": "DCM230 series",
-      "dcm230_2_aux": "9-40V DC",
-      "voltage_measurement": "5-1000V DC",
+      "url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
+      "table_description": "DCM230-1: 85-276V AC auxiliary; DCM230-2: 9-40V DC auxiliary.",
+      "measurement_voltage_ranges_v": [
+        [
+          "5",
+          "1000"
+        ],
+        [
+          "5",
+          "600"
+        ],
+        [
+          "5",
+          "300"
+        ]
+      ],
       "shunt_mv": [
         75,
         60,
         45
       ],
-      "url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf"
+      "shunt_primary_range_a": [
+        1,
+        2000
+      ],
+      "source_note": "The 2024 datasheet also contains wiring diagrams apparently reversing the labels/terminal supply arrangements for DCM230-1 and DCM230-2 relative to the ordering table."
     },
     "manual_2025": {
-      "model_list": [
+      "url": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+      "models": [
         "DCM230-2-150",
         "DCM230-2-200",
         "DCM230-2-300",
@@ -420,21 +445,393 @@
         "DCM230-2-600",
         "DCM230-2-800"
       ],
-      "dcm230_2_150_voltage_range": "100-1000V DC",
-      "other_current_model_voltage_range": "None in model table",
-      "general_voltage_minimum": "100V DC",
-      "aux_supply": "9-40V DC",
-      "url": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf"
+      "voltage_range_for_models": "100-1000V DC for listed current-rated models; the table/General Specifications gives 100V minimum.",
+      "auxiliary_supply_v": [
+        9,
+        40
+      ],
+      "source_note": "This manual covers specific shunt/current model codes; do not assume it describes the exact standard DCM230-2 option table from the 2024 series datasheet."
     },
-    "required_vendor_confirmation": [
-      "complete SKU/order code and revision",
-      "minimum measured DC voltage and whether voltage measurement is enabled",
-      "auxiliary supply and wiring",
-      "shunt mV/full-scale current and overload limit",
-      "positive/negative shunt wiring diagram",
-      "exact Modbus table/scaling/serial settings",
-      "dimension drawing/STEP and CAD rights"
-    ],
-    "decision": "HOLD until Eastron reconciles both OEM documents and confirms suitability for 12.8V."
-  }
+    "conclusion": "Do not blanket reject DCM230-2 and do not blanket approve it. The 2024 standard DCM230-2 option is technically plausible for the 12.8V system (5V minimum), but the 2025 DCM230-2-150 and related current-coded models state 100V minimum. The 2024 wiring drawings also appear label-reversed. HOLD purchase and wiring until Eastron provides a corrected wiring diagram and written confirmation tied to the complete order code and revision.",
+    "written_confirmation_required": [
+      "Exact full model/order code and hardware revision for both meters",
+      "Minimum measurable DC voltage and confirmation of voltage measurement being populated/enabled",
+      "Correct auxiliary supply range and corrected terminal map/wiring diagram",
+      "Shunt primary current, output mV, overload, mounting and polarity for each branch",
+      "Exact Modbus RTU register table and serial defaults for exact SKU/firmware",
+      "Dimensioned drawing/STEP/IGES and CAD redistribution/use terms",
+      "Price, stock, lead time, MOQ and warranty for Peru"
+    ]
+  },
+  "supply_schedule": [
+    {
+      "line": 1,
+      "asset_key": "PV-MODULE-001",
+      "item": "CSUN165-36M PV module",
+      "qty": 1,
+      "qty_status": "OWNER_DECLARED_IN_POSSESSION",
+      "procurement": "DO_NOT_REBUY_UNTIL_NAMEPLATE_CHECK",
+      "required_documents": [
+        "physical front/rear nameplate photos",
+        "matching datasheet revision",
+        "module dimensions and connector/J-box drawing",
+        "STEP/IGES or measured geometry"
+      ],
+      "note": "User has declared possession; physical model/revision still needs verification."
+    },
+    {
+      "line": 2,
+      "asset_key": "MPPT-001",
+      "item": "EPEVER XTRA2210N-XDS2 20A MPPT",
+      "qty": 1,
+      "qty_status": "CANDIDATE_QUOTE",
+      "procurement": "REQUEST_QUOTE_AND_OEM_DOCUMENTS",
+      "required_documents": [
+        "exact SKU/hardware revision",
+        "datasheet/manual and PV voltage limit",
+        "battery charge profiles incl. LiFePO4/custom settings",
+        "Modbus register map for exact SKU/firmware",
+        "STEP/IGES/dimensioned drawing"
+      ],
+      "supplier": "EPEVER Peru / REGE IMPORT SAC"
+    },
+    {
+      "line": 3,
+      "asset_key": "BESS-BATTERY-001",
+      "item": "LiTech LP12100GB001 LiFePO4 12.8V 100Ah battery with BMS",
+      "qty": 1,
+      "qty_status": "CANDIDATE_QUOTE",
+      "procurement": "REQUEST OEM QUOTE AND MATCHED BMS CONFIGURATION",
+      "required_documents": [
+        "datasheet/revision",
+        "BMS type and exact comms variant",
+        "CAN/Modbus map and connector pinout",
+        "charge voltage/current/temp limits",
+        "STEP/IGES, terminals M8 drawing and certificates"
+      ]
+    },
+    {
+      "line": 4,
+      "asset_key": "INVERTER-001",
+      "item": "EPEVER IP500-12-Plus 12V 500W inverter",
+      "qty": 1,
+      "qty_status": "CANDIDATE_QUOTE",
+      "procurement": "REQUEST QUOTE AND REGISTER/PROTOCOL DOCUMENTS",
+      "required_documents": [
+        "exact regional output SKU",
+        "manual/datasheet",
+        "RS485 port electrical interface/isolation and pinout",
+        "OEM protocol/register map",
+        "STEP/IGES and mounting/terminal drawing"
+      ]
+    },
+    {
+      "line": 5,
+      "asset_key": "METER-DC-PV-001",
+      "item": "Eastron DCM230-series DC meter for PV/MPPT branch",
+      "qty": 1,
+      "qty_status": "HOLD_OEM",
+      "procurement": "DO_NOT_ORDER",
+      "required_documents": [
+        "exact full order code / revision",
+        "written voltage measurement minimum <= branch low voltage",
+        "corrected wiring diagram and auxiliary supply",
+        "shunt current/mV and overload",
+        "exact Modbus map",
+        "STEP/dimension drawing"
+      ]
+    },
+    {
+      "line": 6,
+      "asset_key": "METER-DC-BAT-001",
+      "item": "Eastron DCM230-series DC meter for battery branch",
+      "qty": 1,
+      "qty_status": "HOLD_OEM",
+      "procurement": "DO_NOT_ORDER",
+      "required_documents": [
+        "exact full order code / revision",
+        "written voltage measurement minimum <= branch low voltage",
+        "corrected wiring diagram and auxiliary supply",
+        "shunt current/mV and overload based on branch design",
+        "exact Modbus map",
+        "STEP/dimension drawing"
+      ]
+    },
+    {
+      "line": 7,
+      "asset_key": "METER-AC-001",
+      "item": "Eastron SDM120-M MID AC meter",
+      "qty": 1,
+      "qty_status": "CANDIDATE_QUOTE",
+      "procurement": "REQUEST EXACT MID ORDER CODE AND QUOTE",
+      "required_documents": [
+        "order code and MID certificate",
+        "manual/register map",
+        "85-276VAC or exact rated input range",
+        "max 45A and 1P2W wiring",
+        "dimensioned drawing/STEP"
+      ]
+    },
+    {
+      "line": 8,
+      "asset_key": "DAQ-PCB-001",
+      "item": "NG-DAQ-S3-R1 custom USB/RS485 acquisition PCB",
+      "qty": 1,
+      "qty_status": "DESIGN_NOT_RELEASED",
+      "procurement": "DO_NOT_FABRICATE",
+      "required_documents": [
+        "schematic and independent review",
+        "bus architecture and isolation plan",
+        "ERC/DRC/DFM",
+        "Gerber/ODB++",
+        "BOM with exact MPN and approved alternates",
+        "CPL/Pick and Place",
+        "assembly drawing/test plan",
+        "STEP exported from KiCad"
+      ]
+    },
+    {
+      "line": 9,
+      "asset_key": "DAQ-MCU-001",
+      "item": "ESP32-S3-WROOM-1-N16R8 module",
+      "qty": 1,
+      "qty_status": "BOM_CANDIDATE",
+      "procurement": "VERIFY MODULE CODE AND SOURCE AFTER PCB RELEASE",
+      "required_documents": [
+        "Espressif datasheet",
+        "official STEP model",
+        "module footprint/antenna keepout",
+        "authorized source and traceability"
+      ]
+    },
+    {
+      "line": 10,
+      "asset_key": "DAQ-RS485-001",
+      "item": "Isolated RS485 transceiver / interface component",
+      "qty": "TBD",
+      "qty_status": "ARCHITECTURE_TBD",
+      "procurement": "DO_NOT_SET_QUANTITY",
+      "required_documents": [
+        "number of independent buses",
+        "isolation ratings and creepage/clearance",
+        "supply and EMC review",
+        "exact vendor MPN and STEP model"
+      ],
+      "candidate": "TI ISOW1412; evaluate exact port architecture"
+    },
+    {
+      "line": 11,
+      "asset_key": "TEMP-PV-001",
+      "item": "DS18B20 temperature probe for PV backsheet",
+      "qty": 1,
+      "qty_status": "VERIFY_EXISTING_SENSOR_OR_BUY",
+      "procurement": "CHECK EXISTING PROJECT HARDWARE FIRST",
+      "required_documents": [
+        "probe construction/IP",
+        "cable length and connector",
+        "thermal contact/mounting method",
+        "sensor calibration/check procedure"
+      ]
+    },
+    {
+      "line": 12,
+      "asset_key": "LOAD-BANK-001",
+      "item": "Modular resistive AC load bank with enclosure, cooling and thermal cutoff",
+      "qty": "TBD",
+      "qty_status": "ENGINEERING_NOT_DEFINED",
+      "procurement": "DO_NOT_ORDER",
+      "required_documents": [
+        "stepwise power ratings and duty",
+        "thermal design/airflow",
+        "overtemperature cutout and guard",
+        "protection and switching scheme",
+        "CAD/STEP and wiring diagram"
+      ]
+    },
+    {
+      "line": 13,
+      "asset_key": "PANEL-STRUCTURE-001",
+      "item": "PV module mount/frame and mechanical hardware",
+      "qty": 1,
+      "qty_status": "DESIGN_NOT_RELEASED",
+      "procurement": "MEASURE PANEL AND DEFINE INSTALLATION BEFORE QUOTE",
+      "required_documents": [
+        "site/tilt/location",
+        "frame section and fasteners",
+        "wind and corrosion constraints",
+        "mechanical CAD and fixing pattern"
+      ]
+    },
+    {
+      "line": 14,
+      "asset_key": "CABINET-001",
+      "item": "Electrical enclosure and mounting backplate",
+      "qty": 1,
+      "qty_status": "DESIGN_NOT_RELEASED",
+      "procurement": "DO_NOT_ORDER",
+      "required_documents": [
+        "overall layout / heat dissipation",
+        "ingress protection and ambient",
+        "separation/access requirements",
+        "DIN rail/backplate dimensions",
+        "sheet metal drawing and finish"
+      ]
+    },
+    {
+      "line": 15,
+      "asset_key": "DIN-RAIL-001",
+      "item": "35mm DIN rail and end stops",
+      "qty": "TBD",
+      "qty_status": "WAIT_LAYOUT",
+      "procurement": "QUOTE_AFTER_LAYOUT",
+      "required_documents": [
+        "DIN component count and widths",
+        "rail depth/length",
+        "mounting pattern"
+      ]
+    },
+    {
+      "line": 16,
+      "asset_key": "DC-SHUNTS-001",
+      "item": "External DC shunts for two metering points",
+      "qty": 2,
+      "qty_status": "HOLD_METER_SKU_AND_DESIGN",
+      "procurement": "DO_NOT_ORDER",
+      "required_documents": [
+        "primary current and overload per branch",
+        "mV output matched to meter",
+        "thermal dissipation",
+        "mechanical terminal/bolt pattern and polarity"
+      ]
+    },
+    {
+      "line": 17,
+      "asset_key": "PROTECTION-DC-001",
+      "item": "PV, battery and inverter DC disconnects/fuses/breakers/holders",
+      "qty": "TBD",
+      "qty_status": "ENGINEER_REVIEW_REQUIRED",
+      "procurement": "DO_NOT_ORDER",
+      "required_documents": [
+        "approved one-line diagram",
+        "prospective fault current and interrupt rating",
+        "conductor cross-section and installation",
+        "OEM limits and fuse coordination"
+      ]
+    },
+    {
+      "line": 18,
+      "asset_key": "PROTECTION-AC-001",
+      "item": "AC branch disconnect/overcurrent/RCD/PE components as design requires",
+      "qty": "TBD",
+      "qty_status": "ENGINEER_REVIEW_REQUIRED",
+      "procurement": "DO_NOT_ORDER",
+      "required_documents": [
+        "approved AC one-line",
+        "inverter output configuration",
+        "load bank rating",
+        "local code and qualified review"
+      ]
+    },
+    {
+      "line": 19,
+      "asset_key": "WIRING-001",
+      "item": "PV/DC/AC wiring, RS485 cable, PE bonding, ferrules, lugs, glands and cable ducts",
+      "qty": "TBD",
+      "qty_status": "WAIT_LAYOUT_AND_CALCULATION",
+      "procurement": "DO_NOT_ORDER",
+      "required_documents": [
+        "wire schedule",
+        "conductor sizing and insulation rating",
+        "terminal compatibility and torque",
+        "shield/grounding and bus termination plan"
+      ]
+    },
+    {
+      "line": 20,
+      "asset_key": "TEST-EQUIP-001",
+      "item": "Measurement and commissioning instruments",
+      "qty": "rent/borrow or buy",
+      "qty_status": "TEST_PLAN_REQUIRED",
+      "procurement": "VERIFY LABORATORY ACCESS FIRST",
+      "required_documents": [
+        "calibrated multimeter appropriate CAT/rating",
+        "DC clamp meter suitable range",
+        "AC reference meter/power analyzer",
+        "temperature probe or thermocouple",
+        "calibration certificates and test procedure"
+      ]
+    }
+  ],
+  "procurement_channels": [
+    {
+      "supplier": "REGE IMPORT SAC / EPEVER Perú",
+      "role": "EPEVER distributor channel for MPPT/inverter quotations",
+      "url": "https://www.epeversolarperu.com/",
+      "address": "Calle 20 Mz X Lt 16 Urb. Coopip, San Martín de Porres; sales Av. Argentina 344 Int. L26-28, Lima, Peru",
+      "phones": [
+        "+51 998 343 708",
+        "+51 977 361 711",
+        "+51 991 771 057"
+      ],
+      "status": "WEBSITE CLAIMS AUTHORIZED DISTRIBUTOR; VERIFY CURRENT AUTHORIZATION, SKU, STOCK AND WARRANTY"
+    },
+    {
+      "supplier": "Villacontrol SAC",
+      "role": "PCB design, fab, THT/SMD assembly, reverse engineering and 3D printing",
+      "url": "https://villacontrolperu.com/",
+      "address": "Ca. Las Ortigas Mz D6 Lt 9, Santa Anita, Lima, Peru",
+      "phone": "+51 982 051 853",
+      "email": "ventas@villacontrolperu.com",
+      "status": "SERVICE PAGES VERIFIED; QUOTE AFTER PCB RELEASE"
+    },
+    {
+      "supplier": "Energit Group EIRL",
+      "role": "metal electrical enclosures",
+      "url": "https://energit.pe/nosotros/",
+      "address": "Av. Nicolás de Piérola 1727 Tienda 109, Cercado de Lima, Peru",
+      "phone": "+51 998 228 687",
+      "email": "ventas@energitperu.com",
+      "status": "MAKES STEEL LAF CABINETS, WEBSITE REFERENCES IP20; VERIFY SUITABILITY AND CUSTOM IP"
+    },
+    {
+      "supplier": "MANELSA",
+      "role": "electrical panels and industrial components",
+      "address": "Av. Óscar R. Benavides 1215, Lima, Peru",
+      "phone": "+51 1 619 6200",
+      "status": "LOCAL INDUSTRIAL PROVIDER; REQUEST SMALL BENCH QUOTE AND SCOPE"
+    },
+    {
+      "supplier": "SOELHO Electricidad Industrial",
+      "role": "electrical protections, terminals and industrial supply",
+      "address": "Av. Franklin D. Roosevelt 379, Lima, Peru",
+      "phone": "+51 977 573 708",
+      "status": "LOCAL SUPPLY CHANNEL; VERIFY EACH MPN/DATASHEET"
+    },
+    {
+      "supplier": "IMPOSSOL Perú",
+      "role": "solar equipment alternative quote channel",
+      "address": "Jr. Paruro 1353 Int.179, Cercado de Lima, Peru",
+      "phone": "+51 924 740 273",
+      "status": "LOCAL SOLAR SUPPLIER; SKU/STOCK NOT CONFIRMED"
+    },
+    {
+      "supplier": "Electrónica Industrial del Sur (ELECSUR)",
+      "role": "electronic components/small prototype parts",
+      "address": "Jr. Paruro 1349, Cercado de Lima, Peru",
+      "phone": "+51 994 085 029",
+      "status": "LOCAL RETAILER; VERIFY MPN/TRACEABILITY; NOT SOURCE FOR SAFETY/METERING EQUIPMENT"
+    }
+  ],
+  "next_actions": [
+    "Run scripts/LOCAL_UNTRACKED_BACKUP.ps1 from repository root before inspecting or staging the six untracked paths.",
+    "Photograph the actual CSUN panel nameplate, serial, rear label, junction box and connectors.",
+    "Send Eastron RFQ with the 2024 and 2025 documents; request exact DCM230 order code, 5V measurement confirmation, corrected wiring diagram, shunt and matching Modbus protocol.",
+    "Obtain nameplate/model/revision photos for MPPT, battery, inverter and SDM120-M MID or confirm they are not yet acquired.",
+    "Request exact equipment CAD/STEP/dimension drawings and OEM communication maps from EPEVER, LiTech, Eastron and CSUN/Red Solar.",
+    "Finish electrical one-line and measurement point schedule before protection/shunt/cable/terminal selection.",
+    "Finish mechanical layout and enclosure heat/clearance review before cabinet/rail procurement.",
+    "Finish KiCad schematic, DRC, DFM and isolation review before PCB fabrication.",
+    "Import STEP through the NVIDIA AIF Pipeline; inspect units, connection points and metadata in Composer/Kit.",
+    "Build one physical measurement channel end-to-end and validate against calibrated reference instrumentation before raising digital-twin maturity."
+  ]
 }
