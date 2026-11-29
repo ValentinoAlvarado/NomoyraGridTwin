@@ -309,3 +309,17 @@ El usuario compartió captura del Explorador en la raíz C:\ que muestra los dir
 Esto corrige las conclusiones de los diagnósticos anteriores: sólo se habían comprobado %LOCALAPPDATA%\ov\pkg, %LOCALAPPDATA%\NVIDIA Corporation\Omniverse, C:\Program Files\NVIDIA Corporation y el PATH; no se inspeccionó C:\OmniKit ni C:\Omniverse. Por tanto, NO afirmar que Kit/Omniverse no estaba instalado. La mera presencia de carpetas tampoco demuestra que haya una instalación ejecutable o una versión actual: inspeccionar contenidos, manifests, ejecutables, BAT de lanzamiento y paquetes .kit antes de decidir.
 
 No descargar ni extraer otro SDK ni crear C:\OmniverseKit hasta terminar la inspección no destructiva de C:\OmniKit y C:\Omniverse. El usuario debe ejecutar comandos de inventario dirigidos a estas dos carpetas. No renombrar, mover, borrar ni modificar archivos existentes. Objetivo: determinar si son Kit SDK, Omniverse Launcher legacy, Composer/Kit app, muestras de desarrollo o datos de trabajo, identificar versiones y reutilizar la instalación existente si es compatible.
+
+
+## 18. Omniverse SDK encontrado en C:\OmniKit — 2026-11-29
+
+El usuario ejecutó inventario recursivo no destructivo de C:\OmniKit y C:\Omniverse. El resultado confirma que C:\OmniKit contiene una instalación completa por estructura de NVIDIA Omniverse Kit SDK / Kit Base Editor:
+- ejecutables kit.exe y kit-sysalloc.exe;
+- launchers omni.app.editor.base.bat, omni.app.dev.bat y otros BAT;
+- apps\omni.app.editor.base.kit, apps\omni.app.editor.full.kit y otras configuraciones;
+- directorios apps, base_project, dev, exts, extscache, extscore, extsPhysics, kernel, mdl, python, pythonapps, rendering-data, resources, scripts, site, snippets, stages y tests;
+- VERSION, KIT_OVERVIEW.md y launcher.toml están presentes y deben leerse para precisar versión/branch/build.
+- fechas visibles de archivos de instalación 2026-10-27; carpeta creada/modificada 2026-11-04.
+C:\Omniverse existe pero el inventario no mostró contenido raíz ni ejecutables.
+
+Conclusión: no descargar/instalar otra copia de Kit. La búsqueda anterior fue incompleta y el dictamen de ausencia de Kit quedó corregido. Proceder a inspeccionar texto de C:\OmniKit\VERSION, C:\OmniKit\KIT_OVERVIEW.md, C:\OmniKit\launcher.toml y el contenido de C:\OmniKit\omni.app.editor.base.bat; luego lanzar el editor existente con C:\OmniKit\omni.app.editor.base.bat desde PowerShell. Confirmar arranque real y compatibilidad con stage NG-DEMO-165. No sobrescribir ni modificar archivos SDK. C:\OmniKit debe mantenerse fuera del repo y del .venv.
