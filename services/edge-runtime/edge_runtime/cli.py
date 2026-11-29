@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
+from edge_runtime.consumer import IngestProcessor, IngestSettings, MqttMeasurementConsumer, QuarantineStore
 from edge_runtime.events import MeasurementEventFactory
 from edge_runtime.mqtt import MqttPublisher, MqttSettings
 from edge_runtime.pipeline import flush_outbox
@@ -35,8 +38,17 @@ def main() -> int:
     publish = commands.add_parser("publish", help="publish pending outbox events to MQTT with QoS 1")
     publish.add_argument("--limit", type=int, default=100)
     commands.add_parser("status", help="show local outbox counts")
+    consume = commands.add_parser("consume", help="forward tenant-scoped MQTT messages to the authenticated Platform API")
+    consume.add_argument("--quarantine", type=Path, default=DEFAULT_SPOOL.with_name("quarantine.sqlite3"))
 
     args = parser.parse_args()
+    if args.command == "consume":
+        ingest_settings = IngestSettings.from_env()
+        processor = IngestProcessor(ingest_settings, QuarantineStore(args.quarantine))
+        mqtt_settings = replace(MqttSettings.from_env(), client_id=os.getenv("EDGE_MQTT_INGEST_CLIENT_ID", "nomoyra-edge-ingestor"))
+        MqttMeasurementConsumer(mqtt_settings, ingest_settings, processor).run()
+        return 0
+
     spool = SqliteOutbox(args.spool)
     if args.command == "simulate":
         profile = SignalProfile.from_file(args.profile)

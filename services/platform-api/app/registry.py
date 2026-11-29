@@ -4,7 +4,7 @@ from typing import Any, Literal
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -438,12 +438,50 @@ def value_matches_signal_type(value: Any, value_type: str) -> bool:
     return False
 
 
+def _normalise_measurement_value(value):
+    if isinstance(value, datetime):
+        if value.tzinfo is None or value.utcoffset() is None:
+            value = value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
+    return value
+
+
+def _same_measurement(existing: MeasurementEvent, payload: MeasurementEventCreate) -> bool:
+    """Return true only when a repeated event_id carries the same measurement."""
+    fields = (
+        "site_id", "asset_id", "device_id", "signal_id", "timestamp_device",
+        "timestamp_acquired", "sequence_number", "source_protocol",
+        "register_map_version", "value", "value_raw", "raw_scale", "unit",
+        "quality", "provenance", "uncertainty", "calibration_ref",
+        "source_timestamp_offset_ms", "correlation_id",
+    )
+    return all(
+        _normalise_measurement_value(getattr(existing, field))
+        == _normalise_measurement_value(getattr(payload, field))
+        for field in fields
+    )
+
+
 @router.post("/measurements", response_model=MeasurementEventRead, status_code=status.HTTP_201_CREATED)
 def ingest_measurement(
     payload: MeasurementEventCreate,
+    response: Response,
     session: Session = Depends(get_tenant_db),
     principal: Principal = Depends(require_roles("telemetry_ingestor", "ot_engineer")),
 ):
+    # MQTT QoS 1 is at-least-once. Make retries idempotent after an ambiguous
+    # HTTP timeout, while rejecting reuse of an event_id for different content.
+    existing = session.scalar(select(MeasurementEvent).where(
+        MeasurementEvent.event_id == payload.event_id,
+        MeasurementEvent.tenant_id == principal.tenant_id,
+    ))
+    if existing is not None:
+        assert_site_access(principal, existing.site_id)
+        if not _same_measurement(existing, payload):
+            raise HTTPException(status_code=409, detail="event_id already exists with different measurement content")
+        response.status_code = status.HTTP_200_OK
+        return read_record(MeasurementEventRead, existing, "MeasurementEvent")
+
     require_site(session, principal, payload.site_id)
 
     asset = session.scalar(select(Asset).where(

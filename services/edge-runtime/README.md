@@ -66,3 +66,26 @@ SQLite outbox insertion is idempotent by event_id. MQTT QoS 1 provides at-least-
 
     $env:PYTHONPATH = Join-Path $PWD "services\\edge-runtime"
     python -m pytest services/edge-runtime/tests -q
+
+
+## Consume MQTT and forward into Platform API
+
+The consumer does not connect to PostgreSQL. It subscribes to a tenant-specific MQTT topic filter and posts canonical events to the protected `POST /v1/measurements` endpoint. Platform API verifies the RS256 gateway token, role, site scope, registered asset/signal/device and PostgreSQL RLS context.
+
+Set these process environment variables outside the repository:
+
+- `EDGE_INGEST_API_URL`: `http://127.0.0.1:8000/v1/measurements` for local loopback only; remote APIs require HTTPS.
+- `EDGE_INGEST_TENANT_ID`: the UUID scope assigned to this gateway.
+- `EDGE_INGEST_BEARER_TOKEN`: real RS256 access token issued by the identity provider with role `telemetry_ingestor` and explicit `site_ids`. Never commit or paste this value.
+- `EDGE_MQTT_INGEST_CLIENT_ID`: stable persistent-session client ID (default `nomoyra-edge-ingestor`).
+
+Run the consumer:
+
+```powershell
+$env:PYTHONPATH = Join-Path $PWD "services\\edge-runtime"
+python -m edge_runtime.cli consume
+```
+
+QoS 1 messages are acknowledged only after API acceptance (201/200) or durable local quarantine of a permanent validation/4xx error. 401/403, network errors, 429 and 5xx remain unacknowledged; the consumer disconnects so the broker can redeliver from its persistent MQTT session. API ingestion is idempotent by `event_id`: identical replays return HTTP 200; conflicting content returns HTTP 409 and is quarantined.
+
+The development Mosquitto broker is anonymous/plaintext and loopback-only. It does not authenticate gateways and must not be exposed to a LAN, VPN or public interface. Shared deployments require TLS, per-gateway credentials or mTLS, and broker ACLs binding gateway identity to tenant/site topics.

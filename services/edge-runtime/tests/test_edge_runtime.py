@@ -134,3 +134,92 @@ def test_mqtt_plaintext_is_restricted_to_explicit_loopback_development():
     MqttSettings(host="127.0.0.1", allow_insecure_local=True).validate_transport()
     with pytest.raises(ValueError, match="TLS CA is required"):
         MqttSettings(host="broker.example.net", allow_insecure_local=True).validate_transport()
+
+
+
+from edge_runtime.consumer import (
+    GatewayAuthorizationError,
+    IngestProcessor,
+    IngestSettings,
+    QuarantineStore,
+    RetryableIngestError,
+    to_api_measurement,
+)
+
+
+TENANT_ID = "10000000-0000-4000-8000-000000000001"
+
+
+def make_ingest_processor(tmp_path, status, body=None):
+    settings = IngestSettings(
+        api_url="http://127.0.0.1:8000/v1/measurements",
+        bearer_token="test-token",
+        tenant_id=TENANT_ID,
+    )
+    quarantine = QuarantineStore(tmp_path / "quarantine.sqlite3")
+    processor = IngestProcessor(settings, quarantine)
+    processor._http_post = lambda event: (status, body)
+    return processor, quarantine
+
+
+def test_api_payload_omits_server_owned_envelope_fields():
+    event = make_event()
+    body = to_api_measurement(event)
+    assert "schema_version" not in body
+    assert "tenant_id" not in body
+    assert "timestamp_received" not in body
+    assert body["event_id"] == event["event_id"]
+
+
+def test_consumer_forwards_valid_measurement_and_checks_api_confirmation(tmp_path):
+    event = make_event()
+    processor, quarantine = make_ingest_processor(tmp_path, 201, {"event_id": event["event_id"]})
+    outcome = processor.process(build_topic(event), json.dumps(event).encode())
+    assert outcome == "accepted"
+    assert quarantine.count() == 0
+
+
+def test_consumer_quarantines_topic_payload_mismatch(tmp_path):
+    event = make_event()
+    altered = dict(event, site_id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")
+    processor, quarantine = make_ingest_processor(tmp_path, 201, {"event_id": altered["event_id"]})
+    assert processor.process(build_topic(event), json.dumps(altered).encode()) == "quarantined"
+    assert quarantine.count() == 1
+
+
+def test_consumer_quarantines_wrong_tenant_before_api_delivery(tmp_path):
+    event = make_event()
+    altered = dict(event, tenant_id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")
+    processor, quarantine = make_ingest_processor(tmp_path, 201, {"event_id": event["event_id"]})
+    assert processor.process(build_topic(altered), json.dumps(altered).encode()) == "quarantined"
+    assert quarantine.count() == 1
+
+
+def test_consumer_quarantines_permanent_api_rejection(tmp_path):
+    event = make_event()
+    processor, quarantine = make_ingest_processor(tmp_path, 422, {"detail": "signal mismatch"})
+    assert processor.process(build_topic(event), json.dumps(event).encode()) == "quarantined"
+    assert quarantine.count() == 1
+
+
+def test_consumer_does_not_ack_authentication_failure(tmp_path):
+    event = make_event()
+    processor, quarantine = make_ingest_processor(tmp_path, 401, {"detail": "Invalid token"})
+    with pytest.raises(GatewayAuthorizationError):
+        processor.process(build_topic(event), json.dumps(event).encode())
+    assert quarantine.count() == 0
+
+
+def test_consumer_keeps_transient_api_failure_pending(tmp_path):
+    event = make_event()
+    processor, quarantine = make_ingest_processor(tmp_path, 503, {"detail": "Database unavailable"})
+    with pytest.raises(RetryableIngestError):
+        processor.process(build_topic(event), json.dumps(event).encode())
+    assert quarantine.count() == 0
+
+
+def test_consumer_quarantines_retained_messages(tmp_path):
+    event = make_event()
+    processor, quarantine = make_ingest_processor(tmp_path, 201, {"event_id": event["event_id"]})
+    assert processor.process(build_topic(event), json.dumps(event).encode(), retained=True) == "quarantined"
+    assert quarantine.count() == 1

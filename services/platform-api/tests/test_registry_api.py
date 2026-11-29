@@ -161,6 +161,14 @@ def test_site_asset_device_signal_registration_flow(client):
     assert measurement["timestamp_received"] is not None
     assert measurement["quality"] == "GOOD"
 
+    duplicate_response = client.post("/v1/measurements", json=measurement_body)
+    assert duplicate_response.status_code == 200, duplicate_response.text
+    assert duplicate_response.json() == measurement
+
+    conflicting_replay = dict(measurement_body, value=124.0)
+    conflict_response = client.post("/v1/measurements", json=conflicting_replay)
+    assert conflict_response.status_code == 409
+
     assert len(client.get("/v1/measurements", params={"site_id": site["site_id"]}).json()) == 1
 
     invalid_unit = dict(measurement_body, event_id=str(uuid4()), unit="A")
