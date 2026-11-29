@@ -148,18 +148,20 @@ La futura Kit Extension será de lectura: consumirá un API/event stream autenti
 - L0 no se anuncia como L1+ hasta demostrar sincronización real.
 
 
-## 10. Corrección del medidor DC para NG-DEMO-165 — 2026-11-29
+## 10. Estado de variante del medidor DC — 2026-11-29
 
-Las dos instancias DCM230-2 previstas inicialmente no son válidas para medir tensión en las ramas nominales de 12,8 V. El manual del fabricante indica entrada de tensión de 100–1000 V DC. Los prims ya presentes en `ng_demo_165_blockout_v001.usda` se conservan por trazabilidad histórica, pero ahora tienen `activeInSystem=false` y `selectionStatus=REJECTED_FOR_12V_DC_VOLTAGE_MEASUREMENT`.
+Las dos instancias Eastron dibujadas en el blockout son envolventes históricas. No deben marcarse ni como rechazadas ni como aprobadas hasta reconciliar el código de pedido completo.
 
-El reemplazo a evaluar es Eastron **DCM230 (sin -2)**: la ficha oficial indica entrada 5–1000 V DC, medida con shunt de 75 mV (60/45 mV como opciones) y RS485 Modbus RTU. El catálogo OEM ofrece dimensiones nominales 100 × 36 × 63 mm (alto × ancho × profundidad). No congelar el CAD ni la BOM hasta obtener el order code, la variante de alimentación, el shunt de corriente nominal y el plano mecánico exactos.
+- La ficha OEM DCM230 Series de 2024 describe **DCM230-2** con auxiliar 9–40 V DC, rango de medida de 5–1000 / 5–600 / 5–300 V DC, shunt 75/60/45 mV y Modbus RTU.
+- El manual OEM DCM230-2 V2.0 de 2025 lista DCM230-2-150 (150 A/75 mV) con rango de 100–1000 V DC y otras variantes de shunt/corriente con rango de tensión no indicado en la tabla de modelos; la especificación general fija mínimo de 100 V DC.
+
+No son documentos intercambiables sin el código de pedido exacto. La selección permanece `HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED`. Eastron debe confirmar por escrito full order code, revisión, tensión DC mínima, auxiliar, shunt, cableado, registro Modbus y plano/STEP. El DCM230-2 estándar descrito en la ficha de 2024 es candidato posible para un bus de 12,8 V; el DCM230-2-150 del manual 2025 no mide tensión en ese nivel según su mínimo publicado.
 
 Fuentes:
-- DCM230-2: https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf
-- DCM230: https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html
-- Catálogo dimensional Eastron: https://www.eastrongroup.com/eastrongroup/2023/05/19/eastronproductcatalog.pdf
+- https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf
+- https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf
 
-El manifest incluye `planned_replacements` y el archivo `asset_acquisition_matrix.json` conserva la distinción entre prims históricos rechazados y los candidatos que aún no se han insertado en el USD. No se debe usar el manual ni el mapa Modbus DCM230-2 para programar el DCM230.
+El manifest, la matriz y USDA mantienen los prims con `activeInSystem=false` y `selectionStatus=HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED`; esto significa que no están comisionados ni autorizados para cableado, no que la familia entera sea técnicamente inválida.
 
 ## 11. Reutilización CAD/semántica
 
