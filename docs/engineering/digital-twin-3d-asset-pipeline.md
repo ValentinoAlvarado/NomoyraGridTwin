@@ -146,3 +146,21 @@ La futura Kit Extension será de lectura: consumirá un API/event stream autenti
 - Los prim paths y assetKeys son estables.
 - La UI presenta calidad, procedencia, unidad y timestamp.
 - L0 no se anuncia como L1+ hasta demostrar sincronización real.
+
+
+## 10. Corrección del medidor DC para NG-DEMO-165 — 2026-11-29
+
+Las dos instancias DCM230-2 previstas inicialmente no son válidas para medir tensión en las ramas nominales de 12,8 V. El manual del fabricante indica entrada de tensión de 100–1000 V DC. Los prims ya presentes en `ng_demo_165_blockout_v001.usda` se conservan por trazabilidad histórica, pero ahora tienen `activeInSystem=false` y `selectionStatus=REJECTED_FOR_12V_DC_VOLTAGE_MEASUREMENT`.
+
+El reemplazo a evaluar es Eastron **DCM230 (sin -2)**: la ficha oficial indica entrada 5–1000 V DC, medida con shunt de 75 mV (60/45 mV como opciones) y RS485 Modbus RTU. El catálogo OEM ofrece dimensiones nominales 100 × 36 × 63 mm (alto × ancho × profundidad). No congelar el CAD ni la BOM hasta obtener el order code, la variante de alimentación, el shunt de corriente nominal y el plano mecánico exactos.
+
+Fuentes:
+- DCM230-2: https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf
+- DCM230: https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html
+- Catálogo dimensional Eastron: https://www.eastrongroup.com/eastrongroup/2023/05/19/eastronproductcatalog.pdf
+
+El manifest incluye `planned_replacements` y el archivo `asset_acquisition_matrix.json` conserva la distinción entre prims históricos rechazados y los candidatos que aún no se han insertado en el USD. No se debe usar el manual ni el mapa Modbus DCM230-2 para programar el DCM230.
+
+## 11. Reutilización CAD/semántica
+
+La guía de cierre `docs/engineering/ng-demo-165-open-cad-and-twin-closure.md` define el orden OEM STEP/IGES → CAD público exacto con licencia validada → reconstrucción paramétrica desde plano oficial → reconstrucción medida. También define la evaluación de FreeCAD, KiCad, NVIDIA AIF Pipeline Samples, pvlib, OpenEMS, LibreSolar e IDTA AAS submodel templates para reutilizar capacidades existentes en lugar de desarrollar convertidores, bibliotecas o modelos duplicados sin necesidad.
