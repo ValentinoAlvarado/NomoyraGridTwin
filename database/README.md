@@ -1,16 +1,58 @@
 # Database
 
-PostgreSQL es la persistencia relacional canónica de Nomoyra Grid Twin.
+PostgreSQL is the canonical relational store. The Platform API currently has an initial registry and measurement-event schema with Alembic migrations.
 
-El esquema productivo, migraciones y roles todavía requieren definición y revisión. No se debe interpretar la presencia de un archivo SQL local como una migración aprobada.
+## Development database roles
 
-## Reglas
+Use a separate development database named `nomoyra_grid_twin_dev`. Do not point the first migration at an existing `nomoyra_grid_twin` database until its schema, ownership and contents have been inspected.
 
-- Separar roles de propietario/migración, aplicación, ingesta y lectura de observabilidad.
-- Aplicar mínimo privilegio; Grafana no debe usar la cuenta superusuario ni recibir permisos de escritura.
-- Los privilegios por defecto deben configurarse para el rol real que crea los objetos.
-- Evitar conceder SELECT indiscriminado sobre esquemas/tablas que no corresponden al datasource de observabilidad.
-- Versionar migraciones y probarlas contra un esquema limpio y una copia de actualización.
-- No almacenar passwords, tokens ni secretos en SQL o archivos versionados.
+Provision three separate roles:
 
-El antiguo `database/sql/01_grafana_reader_permissions.sql` que se encuentra en la carpeta local no está aprobado: asume `postgres` como owner predeterminado y concede SELECT sobre todas las tablas de `public`. Mantenerlo fuera de producción y fuera del staging hasta que se defina el owner real, los esquemas y las tablas de observabilidad.
+| Role | Login | Purpose |
+|---|---|---|
+| `nomoyra_owner` | No | Owns the database schema and objects |
+| `nomoyra_migrator` | Yes | Runs Alembic; session role is set to `nomoyra_owner` |
+| `nomoyra_app` | Yes | Runtime API access; DML only, no schema changes |
+
+Run the scripts in order as a PostgreSQL administrator:
+
+1. `roles/00_create_roles.sql`
+2. `roles/01_create_development_database.sql`
+3. `roles/02_configure_development_database.sql`
+
+Example from PowerShell (adjust the PostgreSQL client path/PATH if required):
+
+```powershell
+psql -U postgres -d postgres -f database/roles/00_create_roles.sql
+psql -U postgres -d postgres -f database/roles/01_create_development_database.sql
+psql -U postgres -d postgres -f database/roles/02_configure_development_database.sql
+```
+
+The scripts do not contain passwords. After creating the roles, set credentials interactively in `psql`:
+
+```sql
+\password nomoyra_migrator
+\password nomoyra_app
+```
+
+Use different strong passwords and keep them in a local secret manager or protected `.env` file. Never commit the actual `.env`.
+
+## Platform API connection separation
+
+- `DATABASE_URL` must authenticate as `nomoyra_app`. It is used by the running API and must not have DDL permissions.
+- `MIGRATION_DATABASE_URL` must authenticate as `nomoyra_migrator`. Alembic requires this variable and fails closed if it is missing.
+- The migrator membership sets its session role to `nomoyra_owner`, so new tables are owned by the non-login owner and default application grants apply.
+
+`services/platform-api/.env.example` uses the development database and contains placeholders only.
+
+## Security and migration rules
+
+- Never run the API as the PostgreSQL superuser.
+- Never run migrations through the runtime application credentials.
+- Do not grant the application role CREATE, ALTER, DROP, superuser, role-management or database-creation privileges.
+- PostgreSQL Row-Level Security is not yet configured. Current tenant/site isolation is enforced in the API layer and must not be represented as production-grade DB isolation.
+- The old local `database/sql/01_grafana_reader_permissions.sql` remains unapproved and is not part of this database baseline. It assumes `postgres` as default object owner and grants broad read permissions; do not execute it.
+
+## Current persistence scope
+
+The initial schema stores Site, Asset, Device, Signal and normalized MeasurementEvent records. Measurement events are indexed by tenant/site/asset/signal and acquisition time, but are not yet time-partitioned. Partitioning, compression, retention and archival must be sized from expected telemetry rate and retention requirements before production.
