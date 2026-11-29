@@ -35,7 +35,7 @@ Nomoyra Grid Twin integra activos energéticos físicos, adquisición de datos, 
 | Streaming web | React + TypeScript + `@nvidia/ov-web-rtc` | Cliente integrado; prueba local Kit → Chrome e interacción de cámara reportada; reconexión y pérdida de red pendientes |
 | Frontend de producto | No se ha verificado una plataforma de gestión energética completa | Pendiente |
 | Backend y API | Platform API con registros Site/Asset/Device/Signal y eventos de medición normalizados; JWT RS256, SQLAlchemy, Alembic, PostgreSQL RLS y roles separados | Primer vertical slice; migración local `nomoyra_grid_twin_dev` hasta `0003_tenant_integrity_rls`; smoke test runtime local PASS; CI PostgreSQL valida aislamiento, DDL denial y suite de integración. IdP real y despliegue pendientes |
-| Telemetría OT | Endpoint de ingesta normalizada y consulta histórica; no hay drivers, mapas OEM ni Edge commissioning verificados | Ingesta de API implementada; integración física pendiente |
+| Edge Acquisition | Runtime simulation-first con contratos canónicos, outbox SQLite, MQTT 5/QoS 1 y TLS obligatorio fuera de loopback | Scaffold de simulación incorporado; sin drivers Modbus/CAN, consumidor MQTT→PostgreSQL ni commissioning físico |
 | Modelos FV/forecast | Declarados en documentación y manuscrito | Código, artefactos y reproducibilidad pendientes de auditoría |
 | Supervisión BESS/PCS | Decisión de arquitectura | Implementación física no verificada |
 | Instrumentación | NMY-PA-001 retirado; nuevo M&A por requisitos | Diseño y selección pendientes |
@@ -57,7 +57,7 @@ NomoyraGridTwin/
 └── diagrams/architecture/        # Fuentes PlantUML vigentes
 ```
 
-El frontend principal `apps/platform-web`, Edge Acquisition Runtime, broker/ingesta MQTT, servicios de modelos/Twin Core, Command Service y despliegue reproducible aún están pendientes. `services/platform-api` y `packages/contracts` ya contienen el primer corte funcional y sus contratos, pero no representan la plataforma completa.
+El frontend principal `apps/platform-web`, consumidor MQTT→Platform API, servicios de modelos/Twin Core, Command Service y despliegue reproducible aún están pendientes. El Edge Acquisition Runtime ya contiene el primer flujo simulado con outbox MQTT, pero no integra hardware real. `services/platform-api` y `packages/contracts` ya contienen el primer corte funcional y sus contratos, pero no representan la plataforma completa.
 
 ## Ejecutar el cliente de streaming
 
@@ -90,6 +90,8 @@ Configura `VITE_OMNI_SIGNALING_SERVER` en el archivo `.env`. En desarrollo, el c
 - [Plan maestro de ejecución de ingeniería, software y hardware](docs/engineering/implementation-roadmap.md)
 - [Hoja de captura de sitio, equipos y puntos de medición](docs/engineering/site-and-equipment-data-capture.md)
 - [Desarrollo del cliente Omniverse Streaming](docs/development/omniverse-streaming.md)
+- [Desarrollo del Edge Acquisition Runtime](docs/development/edge-runtime.md)
+- [Contrato de telemetría Edge/MQTT](docs/engineering/edge-telemetry-interface.md)
 - [Diagrama de contexto](diagrams/architecture/nomoyra-system-context.puml)
 - [Diagrama de planos de datos y comandos](diagrams/architecture/nomoyra-data-and-command-planes.puml)
 
