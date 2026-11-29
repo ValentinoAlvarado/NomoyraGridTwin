@@ -1,6 +1,6 @@
 # Estado de implementación y evidencia
 
-**Corte documental:** 29-11-2026.  
+**Corte documental:** 29-11-2026. Última verificación de CI: commit `3d3fdc8520264310dcf0e6a12f4f9ebbad0ad173`.  
 Este registro separa lo observado en el repositorio, lo probado automáticamente, lo reportado en el equipo local y lo que sólo está diseñado o declarado.
 
 ## 1. Evidencia verificada en el repositorio
@@ -174,7 +174,7 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - **Edge serial:** valida el frame, asigna timestamps en host (la placa no inventa reloj), produce `MeasurementEvent` `ONEWIRE/MEASURED`, usa ID determinista para deduplicación y lo persiste en SQLite antes de publicar.
 - **Edge Runtime CI:** run `46282535285`, commit `69ec70e`: **24 passed en Ubuntu y 24 passed en Windows**.
 - **Weather Ingestion:** Open-Meteo Satellite Radiation GHI se mantiene como dataset externo `ESTIMATED`; temperatura 2 m/RH2m/nubes/viento proceden de NWP y se etiquetan `FORECAST`. No se envían por MQTT como MeasurementEvent.
-- **Weather CI:** run `46284954134`, commit `54189032`: **6 passed en Ubuntu y 6 passed en Windows**. Incluye modo forecast-only --skip-satellite, que no invoca Satellite Radiation. La suite usa transporte simulado; no implica consulta real de las coordenadas del sitio.
+- **Weather CI:** run `46285172671`, commit `3d3fdc8`: **6 passed en Ubuntu y 6 passed en Windows**. Incluye modo forecast-only --skip-satellite, que no invoca Satellite Radiation. La suite usa transporte simulado; no implica consulta real de las coordenadas del sitio.
 - **Open-Meteo comercial/licencia:** Satellite Radiation API sólo está disponible en Professional/Enterprise; Standard no la incluye. Professional anuncia presupuesto de 5M llamadas/mes, pero la página no publica precio monetario. Forecast no comercial dispone del tier gratuito con límite de 10.000 llamadas/día y 300.000/mes. Usar --skip-satellite hasta autorizar el producto de pago. Atribución CC BY 4.0.
 - **Decisión de instrumentación:** diferir SHT31/estación ambiente, humedad, viento y piranómetro. Mantener DS18B20 opcional para calibrar temperatura posterior del módulo. La fuente satelital no sustituye Vdc/Idc/Pdc/Wh medidos.
 - **Limitación de integración:** el adaptador meteorológico produce JSON snapshots; todavía no existe persistencia de weather feature store ni conexión al forecast model. En el árbol de esta rama no aparece el código/artefacto AutoGluon; no se ha reemplazado el baseline ERA5-Land del manuscrito.
