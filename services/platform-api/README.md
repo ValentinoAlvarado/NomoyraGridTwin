@@ -1,0 +1,63 @@
+# Platform API — Registry vertical slice
+
+FastAPI service for the initial Nomoyra registries: Site, Asset, Device and Signal. This is the first functional backend slice, not yet the complete platform backend.
+
+## Endpoints
+
+- `GET /health/live` — process liveness.
+- `GET /health/ready` — database connectivity.
+- `POST /v1/sites`, `GET /v1/sites`.
+- `POST /v1/assets`, `GET /v1/assets`, `GET /v1/assets/{asset_id}`.
+- `POST /v1/devices`, `GET /v1/devices`.
+- `POST /v1/signals`, `GET /v1/signals`.
+
+Writes and reads require authentication. Tokens are verified as RS256 JWTs against a configured public key, issuer and audience. Claims must include `sub`, `tenant_id`, `roles`, and (for site-scoped roles) `site_ids`. Tenant scope is derived from the signed principal; the API does not trust a caller-supplied tenant_id.
+
+## Local setup (PowerShell)
+
+From repository root:
+
+```powershell
+py -3.13 -m venv .venv-platform-api
+& ".\.venv-platform-api\Scripts\python.exe" -m pip install -r services/platform-api/requirements-dev.txt
+Copy-Item services/platform-api/.env.example services/platform-api/.env
+```
+
+Edit `services/platform-api/.env` with the actual dedicated PostgreSQL application database URL, identity-provider issuer/audience and a local path to its RS256 public key. Do not commit `.env`, private keys or database passwords.
+
+The database must be provisioned separately. Do not point the migration at an existing database until its schema, ownership and contents have been inspected. Do not use the PostgreSQL superuser as the application role.
+
+Apply the migration:
+
+```powershell
+& ".\.venv-platform-api\Scripts\python.exe" -m alembic -c services/platform-api/alembic.ini upgrade head
+```
+
+Start the API:
+
+```powershell
+$env:PYTHONPATH = "services/platform-api"
+& ".\.venv-platform-api\Scripts\python.exe" -m uvicorn app.main:app --reload
+```
+
+Open `http://127.0.0.1:8000/docs`. Protected endpoints return 503 until JWT verification is configured and 401 when a valid bearer token is absent. This is fail-closed behavior; there is no anonymous write mode or hardcoded development token.
+
+## Canonical contracts
+
+Every Site, Asset, Device and Signal response is checked against the shared JSON Schema package in `packages/contracts/schemas/nomoyra-contracts.schema.json`. Contract failures return 422.
+
+## Security and scope boundaries
+
+- Queries are tenant-filtered and site-scoped for non-admin roles.
+- Parent asset, device/asset and signal/asset relationships are checked against the same tenant and site.
+- Connection and credential fields are references to protected configuration/secrets, never raw passwords, tokens, IP credentials or private keys.
+- This first slice applies tenant/site isolation in the API layer. PostgreSQL Row-Level Security, production identity-provider integration, audit-event persistence, rate limiting, key rotation, field-level policy and formal security review remain required before production.
+- The API registers metadata only. It does not open Modbus/CAN connections, ingest measurements or dispatch device commands.
+
+## Tests
+
+```powershell
+& ".\.venv-platform-api\Scripts\python.exe" -m pytest services/platform-api/tests -q
+```
+
+Tests use isolated in-memory SQLite only. Deployment and integration use PostgreSQL.
