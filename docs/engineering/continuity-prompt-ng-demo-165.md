@@ -153,6 +153,7 @@ Flujo previsto: ESP32/medidores → RS485/CAN → NG-DAQ → USB CDC/JSONL → E
 ## 7. Proveedores locales identificados (canales de cotización, no stock confirmado)
 
 - EPEVER Perú / REGE IMPORT SAC: https://www.epeversolarperu.com/ — el sitio se presenta como distribuidor autorizado, pero verificar autorización actual; Calle 20 Mz X Lt 16 Urb. Coopip, SMP; ventas Av. Argentina 344 Int. L26–28; +51 998 343 708 / 977 361 711 / 991 771 057.
+- Planck Solar Perú: https://plancksolar.pe/tienda/page/6/?filter_category=monofaciales%2Creguladores-de-carga%2Cinversores-hibridos — listaba EPEVER XTRA2210N-XDS2 20A a S/ 488,75 el 29-11-2026, add-to-cart / WhatsApp. Es precio público listado, no cotización ni stock confirmado; pedir precio final con IGV, garantía y despacho.
 - Villacontrol SAC: https://villacontrolperu.com/ — fabricación PCB https://villacontrolperu.com/fabricacion-de-pcb/; ensamble SMD/THT https://villacontrolperu.com/ensamblaje-de-pcb/; ingeniería inversa e impresión 3D; Ca. Las Ortigas Mz D6 Lt 9, Santa Anita; +51 982 051 853; ventas@villacontrolperu.com. Cotizar sólo después de liberar diseño.
 - DELCOMP: https://delcomp.pe/ — diseño hardware, fabricación PCB, ensamble SMD/THT, telemetría/control y software/firmware; Jr. Belisario Flores 134, Lince; +51 1 497 5622.
 - Energit Group EIRL: https://energit.pe/nosotros/ — fabrica cajas metálicas de acero LAF, pero publica IP20. Av. Nicolás de Piérola 1727 Tienda 109, Cercado; +51 998 228 687; ventas@energitperu.com. Usar sólo si diseña una envolvente que cumpla el IP/temperatura/acceso finalmente especificados.
@@ -229,3 +230,10 @@ No prometer trabajo futuro o en segundo plano. Cada respuesta ejecuta lo que sea
 - Herramientas instalables actuales: FreeCAD 1.1.4 y KiCad 10.0.8; aplicaciones independientes, fuera del .venv Python/Torch/CUDA. Usar NVIDIA AIF Pipeline Samples para CAD→USD, en entorno aislado del .venv.
 - La escena NG-DEMO-165 sigue siendo blockout L0 conceptual, no fue abierta ni validada visualmente en USD Composer/Kit. No hay STEP OEM descargado todavía; la página de Espressif sí publica STEP para ESP32-S3-WROOM-1.
 - Nunca afirmar que el gemelo se terminó por la escena. La geometría final requiere CAD del fabricante o reconstrucción paramétrica/medida con fuente, tolerancia y licencia documentadas.
+
+
+## 13. Referencia comercial añadida — 29-11-2026
+
+Se localizó un listado peruano para el EPEVER XTRA2210N-XDS2 20A a S/ 488,75 en Planck Solar Perú. No se ha confirmado stock ni precio final con IGV; no es cotización formal. Link: https://plancksolar.pe/tienda/page/6/?filter_category=monofaciales%2Creguladores-de-carga%2Cinversores-hibridos
+
+El matrix incluye retailer_price_references y no_exact_local_listing_found_on_review. Las demás piezas siguen en cotización/hold según la matriz. Ningún RFQ ha sido enviado desde ChatGPT.
