@@ -12,7 +12,7 @@ Este registro separa lo observado en el repositorio, lo probado automáticamente
 | WebRTC client | React/TypeScript, `OVAppStreamer`, `StreamVideoElement`, SDK NVIDIA | No demuestra reconexión, recuperación ante pérdida de red ni operación de producción |
 | Configuración de streaming | `VITE_OMNI_SIGNALING_SERVER` y perfil del stream mediante entorno | No valida todas las topologías de red ni despliegues |
 | Contratos canónicos | JSON Schema Draft 2020-12 con nueve definiciones: Site, Asset, Device, Signal, MeasurementEvent, ModelManifest, CommandIntent, AuthorizedCommandEnvelope, CommandResult | No reemplaza validaciones runtime, autorización, integridad criptográfica ni límites físicos |
-| Platform API | FastAPI con registros Site/Asset/Device/Signal y endpoint de ingesta/consulta de MeasurementEvent; modelos SQLAlchemy y migraciones Alembic | CI con 5 pruebas SQLite; no demuestra integración PostgreSQL real, RLS ni identidad productiva |
+| Platform API | FastAPI con registros Site/Asset/Device/Signal y endpoint de ingesta/consulta de MeasurementEvent; modelos SQLAlchemy y migraciones Alembic | CI con 6 pruebas SQLite y upgrade/downgrade Alembic; no demuestra integración PostgreSQL real, RLS ni identidad productiva |
 | CI | Workflows separados de WebRTC, contratos y Platform API | No sustituye commissioning de hardware ni pruebas integrales |
 
 ## 2. Pruebas automatizadas
@@ -21,7 +21,7 @@ Resultados observados en GitHub Actions para el commit `70041890d97fcf8fd10c9992
 
 - **WebRTC client:** `npm ci`, `npm test` (5 tests) y `npm run build`: correctos.
 - **Canonical contracts:** validación de esquema y ejemplos, incluidas condiciones negativas: correcta.
-- **Platform API:** 5 pruebas superadas sobre SQLite en memoria: flujo Site → Asset → Device → Signal → MeasurementEvent, lectura histórica, validación de unidad/procedencia, aislamiento entre tenants, denegación de rol y rechazo de token ausente.
+- **Platform API:** 6 pruebas superadas sobre SQLite: flujo Site → Asset → Device → Signal → MeasurementEvent, lectura histórica, validación de unidad/procedencia, aislamiento entre tenants, denegación de rol, rechazo de token ausente y Alembic upgrade/downgrade de las migraciones.
 
 En la prueba de API se presenta una advertencia de deprecación de Starlette TestClient/HTTPX; no falla la CI, pero debe resolverse al actualizar la estrategia de cliente de pruebas.
 
@@ -62,7 +62,7 @@ Las pruebas actuales usan SQLite en memoria y no conectan ni modifican el Postgr
 
 ## 5. Alcance exacto de la ingesta de mediciones
 
-La API recibe eventos ya normalizados y autenticados, valida su correspondencia con tenant/site/asset/signal/device, unidad, tipo de valor, protocolo y política de procedencia, y registra timestamps separados junto con calidad y procedencia. Permite consultar por site, asset, signal y ventana temporal. La tabla inicial no está particionada por tiempo; el diseño de particiones/retención queda sujeto a volumen real y política de conservación. No existe todavía polling Modbus/CAN, gateway Edge, store-and-forward ni commissioning de instrumentación.
+La API recibe eventos ya normalizados y autenticados, valida su correspondencia con tenant/site/asset/signal/device, unidad, tipo de valor, protocolo y política de procedencia, y registra timestamps separados junto con calidad y procedencia. Permite consultar por site, asset, signal y ventana temporal. Alembic tiene dos revisiones y las pruebas automatizadas ejercitan upgrade/downgrade sobre SQLite temporal. La tabla inicial no está particionada por tiempo; el diseño de particiones/retención queda sujeto a volumen real y política de conservación. No existe todavía polling Modbus/CAN, gateway Edge, store-and-forward ni commissioning de instrumentación.
 
 ## 6. Declarado o diseñado, pendiente de inspección/implementación
 
