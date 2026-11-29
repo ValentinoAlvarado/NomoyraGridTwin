@@ -127,7 +127,7 @@ class DeviceCreate(BaseModel):
     site_id: UUID
     asset_id: UUID | None = None
     device_type: Literal["BMS", "PCS_CONTROLLER", "INVERTER_CONTROLLER", "MPPT_CONTROLLER", "POWER_METER", "ENERGY_METER", "DAQ", "GATEWAY", "ENVIRONMENT_SENSOR", "OTHER"]
-    protocol: Literal["MODBUS_RTU", "MODBUS_TCP", "CAN", "OPC_UA", "ANALOG", "DIGITAL", "OEM_API", "MQTT", "SIMULATION", "UNKNOWN"]
+    protocol: Literal["MODBUS_RTU", "MODBUS_TCP", "CAN", "OPC_UA", "ANALOG", "DIGITAL", "OEM_API", "MQTT", "SIMULATION", "SERIAL", "I2C", "ONEWIRE", "UNKNOWN"]
     manufacturer: str | None = Field(default=None, max_length=160)
     model: str | None = Field(default=None, max_length=160)
     firmware_version: str | None = Field(default=None, max_length=128)
@@ -170,7 +170,7 @@ class SignalCreate(BaseModel):
     semantic_name: str = Field(min_length=2, max_length=128, pattern=r"^[a-z][a-z0-9_.-]{1,127}$")
     display_name: str | None = Field(default=None, max_length=160)
     description: str | None = Field(default=None, max_length=2000)
-    quantity_kind: Literal["VOLTAGE", "CURRENT", "ACTIVE_POWER", "REACTIVE_POWER", "APPARENT_POWER", "ENERGY", "FREQUENCY", "POWER_FACTOR", "STATE_OF_CHARGE", "STATE_OF_HEALTH", "TEMPERATURE", "IRRADIANCE", "STATUS", "COUNTER", "OTHER"]
+    quantity_kind: Literal["VOLTAGE", "CURRENT", "ACTIVE_POWER", "REACTIVE_POWER", "APPARENT_POWER", "ENERGY", "FREQUENCY", "POWER_FACTOR", "STATE_OF_CHARGE", "STATE_OF_HEALTH", "TEMPERATURE", "RELATIVE_HUMIDITY", "IRRADIANCE", "STATUS", "COUNTER", "OTHER"]
     unit: str = Field(min_length=1, max_length=32)
     value_type: Literal["NUMBER", "INTEGER", "BOOLEAN", "STRING"]
     direction: Literal["POSITIVE_INTO_ASSET", "POSITIVE_OUT_OF_ASSET", "BIDIRECTIONAL", "NOT_APPLICABLE", "UNDEFINED"]
@@ -179,7 +179,7 @@ class SignalCreate(BaseModel):
     valid_range: dict[str, float] | None = None
     expected_period_ms: int | None = Field(default=None, gt=0)
     provenance_policy: list[Literal["MEASURED", "OEM_REPORTED", "ESTIMATED", "FORECAST", "SIMULATED", "COMMANDED"]] = Field(min_length=1)
-    source_protocols: list[Literal["MODBUS_RTU", "MODBUS_TCP", "CAN", "OPC_UA", "ANALOG", "DIGITAL", "OEM_API", "MQTT", "SIMULATION", "UNKNOWN"]] = Field(default_factory=list)
+    source_protocols: list[Literal["MODBUS_RTU", "MODBUS_TCP", "CAN", "OPC_UA", "ANALOG", "DIGITAL", "OEM_API", "MQTT", "SIMULATION", "SERIAL", "I2C", "ONEWIRE", "UNKNOWN"]] = Field(default_factory=list)
     calibration_required: bool = False
 
 
@@ -372,7 +372,7 @@ class MeasurementEventCreate(BaseModel):
     timestamp_device: datetime | None = None
     timestamp_acquired: datetime
     sequence_number: int | None = Field(default=None, ge=0)
-    source_protocol: Literal["MODBUS_RTU", "MODBUS_TCP", "CAN", "OPC_UA", "ANALOG", "DIGITAL", "OEM_API", "MQTT", "SIMULATION", "UNKNOWN"]
+    source_protocol: Literal["MODBUS_RTU", "MODBUS_TCP", "CAN", "OPC_UA", "ANALOG", "DIGITAL", "OEM_API", "MQTT", "SIMULATION", "SERIAL", "I2C", "ONEWIRE", "UNKNOWN"]
     register_map_version: str | None = Field(default=None, max_length=128)
     value: Any
     value_raw: Any | None = None

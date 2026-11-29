@@ -44,7 +44,10 @@
         "OEM_API",
         "MQTT",
         "SIMULATION",
-        "UNKNOWN"
+        "UNKNOWN",
+        "SERIAL",
+        "I2C",
+        "ONEWIRE"
       ]
     },
     "Unit": {
@@ -259,7 +262,8 @@
             "IRRADIANCE",
             "STATUS",
             "COUNTER",
-            "OTHER"
+            "OTHER",
+            "RELATIVE_HUMIDITY"
           ]
         },
         "unit": {

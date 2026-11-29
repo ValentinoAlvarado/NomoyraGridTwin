@@ -290,6 +290,65 @@ def test_signal_semantic_name_is_unique_per_asset(client):
     assert client.post("/v1/signals", json=body).status_code == 409
 
 
+def test_embedded_sensor_registry_vocabulary_supports_i2c_onewire_and_relative_humidity(client):
+    site = client.post("/v1/sites", json={
+        "name": "Embedded node validation site",
+        "timezone": "America/Lima",
+        "profile": "NG-DEMO-165",
+    }).json()
+
+    pv_asset = client.post("/v1/assets", json={
+        "site_id": site["site_id"],
+        "asset_type": "PV_MODULE",
+        "name": "CSUN165-36M",
+    }).json()
+
+    sensor_asset = client.post("/v1/assets", json={
+        "site_id": site["site_id"],
+        "asset_type": "TRANSDUCER",
+        "name": "SHT31 ambient probe",
+    }).json()
+
+    serial_device = client.post("/v1/devices", json={
+        "site_id": site["site_id"],
+        "device_type": "DAQ",
+        "protocol": "SERIAL",
+        "manufacturer": "Espressif",
+        "model": "ESP32-S3-DevKitC-1 N16R8",
+        "firmware_version": "0.1.0",
+    })
+    assert serial_device.status_code == 201, serial_device.text
+
+    back_temperature = client.post("/v1/signals", json={
+        "site_id": site["site_id"],
+        "asset_id": pv_asset["asset_id"],
+        "semantic_name": "pv.module.back_temperature",
+        "quantity_kind": "TEMPERATURE",
+        "unit": "Cel",
+        "value_type": "NUMBER",
+        "direction": "NOT_APPLICABLE",
+        "provenance_policy": ["MEASURED"],
+        "source_protocols": ["ONEWIRE"],
+        "expected_period_ms": 10000,
+    })
+    assert back_temperature.status_code == 201, back_temperature.text
+
+    ambient_humidity = client.post("/v1/signals", json={
+        "site_id": site["site_id"],
+        "asset_id": sensor_asset["asset_id"],
+        "semantic_name": "environment.relative_humidity",
+        "quantity_kind": "RELATIVE_HUMIDITY",
+        "unit": "%RH",
+        "value_type": "NUMBER",
+        "direction": "NOT_APPLICABLE",
+        "valid_range": {"minimum": 0, "maximum": 100},
+        "provenance_policy": ["MEASURED"],
+        "source_protocols": ["I2C"],
+        "expected_period_ms": 10000,
+    })
+    assert ambient_humidity.status_code == 201, ambient_humidity.text
+
+
 def test_missing_bearer_token_is_rejected(client):
     app.dependency_overrides.pop(get_current_principal, None)
     response = client.get("/v1/sites")
