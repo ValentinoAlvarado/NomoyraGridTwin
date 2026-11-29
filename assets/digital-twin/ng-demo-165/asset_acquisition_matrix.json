@@ -1,0 +1,338 @@
+{
+  "schema_version": "1.0",
+  "system_profile": "NG-DEMO-165",
+  "reviewed_on": "2026-11-29",
+  "branch": "feature/architecture-baseline-v0.2",
+  "status": "ENGINEERING_ASSET_ACQUISITION_BASELINE",
+  "policy": {
+    "acquisition_order": [
+      "manufacturer_cad",
+      "verified_public_exact_cad",
+      "parametric_reconstruction_from_official_drawing",
+      "measured_reconstruction_from_physical_unit"
+    ],
+    "open_download_is_not_open_license": true,
+    "do_not_mark_proxy_as_manufacturer_cad": true,
+    "source_file_checksum_required_before_acceptance": true,
+    "exact_sku_and_revision_required": true
+  },
+  "reusable_toolchain": [
+    {
+      "tool": "FreeCAD",
+      "use": "parametric_mechanical_reconstruction_and_STEP_exchange",
+      "source": "https://www.freecad.org/",
+      "status": "APPROVED_FOR_EVALUATION",
+      "license_note": "Tool license does not determine rights in imported manufacturer geometry."
+    },
+    {
+      "tool": "NVIDIA Omniverse AIF Pipeline Samples",
+      "use": "CAD_to_USD_conversion_validation_optimization_metadata_connection_points",
+      "source": "https://nvidia-omniverse.github.io/aif-pipeline-samples/get-started/cad-to-usd-workflow.html",
+      "status": "PREFERRED_EXISTING_PIPELINE_TO_EVALUATE_BEFORE_CUSTOM_CONVERTER",
+      "note": "Verify installed Composer/Kit extensions and converter license/availability in the target runtime."
+    },
+    {
+      "tool": "KiCad official libraries",
+      "use": "schematic_symbols_PCB_footprints_and_3D_component_models",
+      "source": "https://www.kicad.org/libraries/download/",
+      "status": "APPROVED_FOR_EVALUATION",
+      "note": "Match model and footprint to exact manufacturer part number."
+    },
+    {
+      "tool": "pvlib-python",
+      "use": "PV_physics_reference_and_benchmark",
+      "source": "https://pvlib-python.readthedocs.io/en/stable/",
+      "status": "EVALUATE_WITHOUT_REPLACING_EXISTING_MODEL_UNTIL_BENCHMARKED"
+    },
+    {
+      "tool": "OpenEMS",
+      "use": "EMS_architecture_and_device_driver_patterns",
+      "source": "https://docs.openems.io/",
+      "status": "REFERENCE_ONLY_PENDING_GAP_ANALYSIS"
+    },
+    {
+      "tool": "LibreSolar",
+      "use": "open_hardware_and_firmware_reference_for_MPPT_BMS",
+      "source": "https://github.com/LibreSolar",
+      "status": "REFERENCE_ONLY_NOT_DROP_IN_REPLACEMENT",
+      "note": "MPPT 2420 HC project is prototype/evaluation-stage; do not treat as equivalent certified field equipment."
+    },
+    {
+      "tool": "IDTA AAS Submodel Templates",
+      "use": "standardized_asset_technical_data_nameplate_simulation_timeseries_BOM",
+      "source": "https://industrialdigitaltwin.org/en/content-hub/submodels",
+      "status": "PREFERRED_SEMANTIC_INTEROPERABILITY_REFERENCE",
+      "templates": [
+        "IDTA 02003",
+        "IDTA 02005",
+        "IDTA 02006",
+        "IDTA 02008",
+        "IDTA 02011"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_key": "PV-MODULE-001",
+      "role": "PV_MODULE",
+      "manufacturer": "CSUN",
+      "model": "CSUN165-36M",
+      "active_in_system": true,
+      "geometry_status": "UNVERIFIED_SECONDARY_DIMENSIONS",
+      "public_exact_cad_status": "NOT_LOCATED_OR_VALIDATED_IN_THIS_REVIEW",
+      "source_dimensions_mm": [
+        1480,
+        670,
+        35
+      ],
+      "source": "https://es.scribd.com/document/559852918/TECHNO-SUN-Lista-Precios-Solar-Fotovoltaica",
+      "source_type": "SECONDARY_DISTRIBUTOR_CATALOG",
+      "license_status": "NOT_ESTABLISHED",
+      "next_action": "Verify physical nameplate and exact datasheet revision; request STEP/IGES; if unavailable reconstruct frame, glass, junction box, leads and mounting holes from dimensioned OEM drawing."
+    },
+    {
+      "asset_key": "MPPT-001",
+      "role": "PV_CHARGE_CONTROLLER",
+      "manufacturer": "EPEVER",
+      "model": "XTRA2210N-XDS2",
+      "active_in_system": true,
+      "geometry_status": "OEM_FAMILY_ENVELOPE_EXACT_SKU_CHECK_REQUIRED",
+      "public_exact_cad_status": "NOT_LOCATED_OR_VALIDATED_IN_THIS_REVIEW",
+      "source_dimensions_mm_xyz": [
+        217,
+        158,
+        56.5
+      ],
+      "source": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+      "source_type": "OEM_FAMILY_MANUAL",
+      "license_status": "NOT_APPLICABLE_TO_DIMENSIONAL_FACTS; CAD_RIGHTS_NOT_ESTABLISHED",
+      "next_action": "Verify XTRA2210N-XDS2 exact drawing/revision; request STEP; otherwise reconstruct housing, terminal covers, display, mounting holes and cable interfaces."
+    },
+    {
+      "asset_key": "BESS-BATTERY-001",
+      "role": "LFP_BATTERY_WITH_BMS",
+      "manufacturer": "LiTech Power",
+      "model": "LP12100GB001",
+      "active_in_system": true,
+      "geometry_status": "OEM_PRODUCT_ENVELOPE_DETAIL_CAD_PENDING",
+      "public_exact_cad_status": "NOT_LOCATED_OR_VALIDATED_IN_THIS_REVIEW",
+      "source_dimensions_mm": [
+        282,
+        225,
+        225
+      ],
+      "electrical_data_published": {
+        "nominal_voltage_v": 12.8,
+        "capacity_ah": 100,
+        "operating_voltage_range_v": [
+          10,
+          14.6
+        ],
+        "max_continuous_discharge_a": 100
+      },
+      "communication_claims": [
+        "CANBus",
+        "Modbus RS485/232",
+        "UART",
+        "Bluetooth"
+      ],
+      "source": "https://litechpower.com/es/producto/lifepo4-12v-12-8v-100ah-battery-pack-lp12100gb001/",
+      "source_type": "OEM_PRODUCT_PAGE",
+      "register_map_status": "NOT_VERIFIED_FOR_EXACT_ORDERED_VARIANT",
+      "license_status": "CAD_RIGHTS_NOT_ESTABLISHED",
+      "next_action": "Request STEP, M8 terminal drawings, BMS variant identification, communication pinout and matching CAN/Modbus register map."
+    },
+    {
+      "asset_key": "INVERTER-001",
+      "role": "OFFGRID_INVERTER",
+      "manufacturer": "EPEVER",
+      "model": "IP500-12-Plus",
+      "active_in_system": true,
+      "geometry_status": "OEM_MANUAL_ENVELOPE_DETAIL_CAD_PENDING",
+      "public_exact_cad_status": "NOT_LOCATED_OR_VALIDATED_IN_THIS_REVIEW",
+      "source_dimensions_mm_xyz": [
+        286,
+        163.5,
+        78
+      ],
+      "source": "https://www.epever.com/upload/file/2108/IPower-Plus-Manual-EN-V2.1.pdf",
+      "source_type": "OEM_MANUAL",
+      "protocol_status": "RS485_PORT_DOES_NOT_ESTABLISH_OPEN_MODBUS_REGISTER_MAP",
+      "license_status": "CAD_RIGHTS_NOT_ESTABLISHED",
+      "next_action": "Confirm exact regional and connector suffix; request STEP, mounting/terminal drawing and OEM communication protocol/register map."
+    },
+    {
+      "asset_key": "METER-DC-PV-001",
+      "role": "DC_ENERGY_METER_PV",
+      "manufacturer": "Eastron",
+      "model": "DCM230-2",
+      "active_in_system": false,
+      "selection_status": "REJECTED_FOR_12V_DC_VOLTAGE_MEASUREMENT",
+      "geometry_status": "LEGACY_BLOCKOUT_ENVELOPE_ONLY",
+      "published_voltage_input_range_v": [
+        100,
+        1000
+      ],
+      "source": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+      "source_type": "OEM_MANUAL",
+      "license_status": "NOT_APPLICABLE",
+      "next_action": "Do not purchase or wire for the 12.8V branch; preserve only as rejected historical placeholder."
+    },
+    {
+      "asset_key": "METER-DC-BAT-001",
+      "role": "DC_ENERGY_METER_BATTERY_BRANCH",
+      "manufacturer": "Eastron",
+      "model": "DCM230-2",
+      "active_in_system": false,
+      "selection_status": "REJECTED_FOR_12V_DC_VOLTAGE_MEASUREMENT",
+      "geometry_status": "LEGACY_BLOCKOUT_ENVELOPE_ONLY",
+      "published_voltage_input_range_v": [
+        100,
+        1000
+      ],
+      "source": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+      "source_type": "OEM_MANUAL",
+      "license_status": "NOT_APPLICABLE",
+      "next_action": "Do not purchase or wire for the 12.8V branch; preserve only as rejected historical placeholder."
+    },
+    {
+      "asset_key": "METER-DC-PV-002",
+      "replaces_asset_key": "METER-DC-PV-001",
+      "role": "DC_ENERGY_METER_PV",
+      "manufacturer": "Eastron",
+      "model": "DCM230",
+      "active_in_system": true,
+      "selection_status": "TECHNICALLY_COMPATIBLE_CANDIDATE_AWAITING_ORDER_CODE",
+      "geometry_status": "OEM_CATALOG_ENVELOPE_DETAIL_DRAWING_REQUIRED",
+      "published_voltage_input_range_v": [
+        5,
+        1000
+      ],
+      "shunt_input_mv_options": [
+        75,
+        60,
+        45
+      ],
+      "communications": [
+        "RS485",
+        "Modbus RTU"
+      ],
+      "bidirectional": true,
+      "source_dimensions_mm_xyz": [
+        36,
+        100,
+        63
+      ],
+      "dimensions_axis_note": "Catalog nominal dimensions expressed as X=width 36 mm, Y=height 100 mm (stage Y-up), Z=depth 63 mm; verify against exact order code and mechanical drawing.",
+      "source": "https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html",
+      "dimensional_source": "https://www.eastrongroup.com/eastrongroup/2023/05/19/eastronproductcatalog.pdf",
+      "register_map_status": "OEM_DCM230_PROTOCOL_DOCUMENT_STILL_TO_BE_DOWNLOADED_AND_PINNED",
+      "shunt_status": "75mV_DEFAULT; choose external shunt full-scale only after maximum branch current and thermal calculation",
+      "license_status": "CAD_RIGHTS_NOT_ESTABLISHED",
+      "next_action": "Request exact DCM230 code, shunt current rating, auxiliary-supply variant, dimensioned drawing/STEP, DCM230 Modbus table and license/redistribution terms."
+    },
+    {
+      "asset_key": "METER-DC-BAT-002",
+      "replaces_asset_key": "METER-DC-BAT-001",
+      "role": "DC_ENERGY_METER_BATTERY_BRANCH",
+      "manufacturer": "Eastron",
+      "model": "DCM230",
+      "active_in_system": true,
+      "selection_status": "TECHNICALLY_COMPATIBLE_CANDIDATE_AWAITING_ORDER_CODE",
+      "geometry_status": "OEM_CATALOG_ENVELOPE_DETAIL_DRAWING_REQUIRED",
+      "published_voltage_input_range_v": [
+        5,
+        1000
+      ],
+      "shunt_input_mv_options": [
+        75,
+        60,
+        45
+      ],
+      "communications": [
+        "RS485",
+        "Modbus RTU"
+      ],
+      "bidirectional": true,
+      "source_dimensions_mm_xyz": [
+        36,
+        100,
+        63
+      ],
+      "dimensions_axis_note": "Catalog nominal dimensions expressed as X=width 36 mm, Y=height 100 mm (stage Y-up), Z=depth 63 mm; verify against exact order code and mechanical drawing.",
+      "source": "https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html",
+      "dimensional_source": "https://www.eastrongroup.com/eastrongroup/2023/05/19/eastronproductcatalog.pdf",
+      "register_map_status": "OEM_DCM230_PROTOCOL_DOCUMENT_STILL_TO_BE_DOWNLOADED_AND_PINNED",
+      "shunt_status": "75mV_DEFAULT; select rated shunt after 100A battery/BMS limit, branch protection and thermal design review",
+      "license_status": "CAD_RIGHTS_NOT_ESTABLISHED",
+      "next_action": "Request exact DCM230 code, shunt full-scale and thermal rating, auxiliary supply, drawing/STEP, DCM230 register table and license terms."
+    },
+    {
+      "asset_key": "METER-AC-001",
+      "role": "AC_ENERGY_METER",
+      "manufacturer": "Eastron",
+      "model": "SDM120-M MID",
+      "active_in_system": true,
+      "geometry_status": "CATALOG_ENVELOPE_ORDER_CODE_CHECK_REQUIRED",
+      "public_exact_cad_status": "NOT_LOCATED_OR_VALIDATED_IN_THIS_REVIEW",
+      "source_dimensions_mm_xyz": [
+        18,
+        118,
+        64
+      ],
+      "source": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html",
+      "source_type": "OEM_PRODUCT_PAGE",
+      "license_status": "CAD_RIGHTS_NOT_ESTABLISHED",
+      "next_action": "Confirm exact SDM120-M MID order code/certification, dimension drawing, terminals and Modbus map."
+    },
+    {
+      "asset_key": "DAQ-PCB-001",
+      "role": "CUSTOM_EMBEDDED_DATA_ACQUISITION_PCB",
+      "manufacturer": "Nomoyra",
+      "model": "NG-DAQ-S3-R1",
+      "active_in_system": true,
+      "geometry_status": "CONCEPT_ONLY_NO_FROZEN_PCB",
+      "public_exact_cad_status": "NOT_APPLICABLE_CUSTOM_DESIGN",
+      "source": "https://www.espressif.com/en/products/modules/esp32/esp32-s3-wroom-1",
+      "source_type": "OEM_MODULE_STEP_AVAILABLE; BOARD_GEOMETRY_NOT_CREATED",
+      "license_status": "ESPRESSIF_MODULE_CAD_TERMS_AND_ALL_THIRD_PARTY_COMPONENT_MODEL_TERMS_TO_BE_RECORDED",
+      "next_action": "Complete requirements and schematic; verify exact MPN 3D models; ERC, layout, DRC, isolation review, DFM, then export PCB STEP and assembly."
+    },
+    {
+      "asset_key": "LOAD-BANK-001",
+      "role": "AC_TEST_LOAD",
+      "manufacturer": "Nomoyra",
+      "model": "RESISTIVE_LOAD_BANK_CONCEPT",
+      "active_in_system": true,
+      "geometry_status": "UNDEFINED_CONCEPTUAL_PLACEHOLDER",
+      "public_exact_cad_status": "NOT_APPLICABLE",
+      "source": null,
+      "license_status": "NOT_APPLICABLE",
+      "next_action": "Define stepped loads, duty cycles, ratings, temperature limit, cooling, guard/enclosure, circuit protection and control before drawing."
+    }
+  ],
+  "system_level_assets": [
+    "PV_module_frame_and_mounting",
+    "PV_DC_disconnect_and_protection_devices",
+    "Battery_main_fuse_disconnect_and_busbars",
+    "DC_shunts_and_current_measurement_interfaces",
+    "DIN_rail_and_instrument_backplate",
+    "Enclosure_and_access_panels",
+    "Terminal_blocks_and_cable_glands",
+    "Conductor_routing_and_bend_radius",
+    "Protective_earth_and_bonding",
+    "AC_output_protection_and_socket",
+    "Load_bank_resistors_heat_sinks_fans_and_guard",
+    "NG_DAQ_pcb_mounts_usb_and_rs485_connectors"
+  ],
+  "acceptance_gates": [
+    "Manufacturer or reconstruction provenance and license recorded",
+    "Exact SKU, hardware revision and dimensions verified",
+    "Native CAD source and exchange file stored with checksum",
+    "Geometry includes terminals, covers, mounts and service clearances where relevant",
+    "USD prim has stable assetKey, source metadata, ports and connection points",
+    "Electrical and data relationships are represented in topology",
+    "Model/telemetry bindings have units, timestamp, quality and provenance",
+    "At least one relevant V&V artifact is attached and reviewed"
+  ]
+}
