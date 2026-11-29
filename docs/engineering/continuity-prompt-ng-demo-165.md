@@ -276,3 +276,25 @@ Evaluación:
 - La tabla general vigente de requisitos de Kit publica Windows 11, 16 GB RAM, GeForce RTX 3070 y 250 GB de almacenamiento: https://docs.omniverse.nvidia.com/composer/latest/common/technical-requirements.html
 - Con 15.7 GB mostrados, la RAM está en el límite inferior. RTX 4060 Laptop tiene 8 GB VRAM y arquitectura Ada, pero no equivale automáticamente a la RTX 3070 de escritorio indicada por la tabla general. Tratar la estación como capaz de comenzar desarrollo ligero, no garantizar rendimiento o compatibilidad completa de Kit para escenas complejas.
 - No instalar software con C: a 0 GB libres. Primer siguiente paso: consultar espacio exacto en bytes y todos los volúmenes fijos; si hay otra unidad con espacio suficiente, definir rutas de instalación/cache; si no, liberar espacio de forma selectiva sin borrar carpetas de proyectos, venvs, datos, cachés o bibliotecas sin inventario.
+
+
+## 16. Corrección de capacidad de almacenamiento — 2026-11-29
+
+El diagnóstico anterior calculó C_Free_GB usando `$disk.Free`, propiedad inexistente en Win32_LogicalDisk; ese resultado de 0 GB era un error del comando, no el espacio real del volumen. El propietario ejecutó consulta correcta usando `$_.FreeSpace` y obtuvo:
+- C: Windows-SSD, tamaño 951.6 GB.
+- Espacio libre exacto aproximado: 187.375 GB (191,872 MB).
+- Por tanto, C: no está lleno y la instalación de un entorno inicial no está bloqueada por falta absoluta de espacio.
+
+Requisitos oficiales vigentes consultados:
+- USD Composer app: mínimo 50 GB SSD disponibles, 16 GB RAM, RTX 2070 y 8 GB VRAM: https://docs.omniverse.nvidia.com/composer/latest/requirements.html
+- Requisitos generales de Kit: 16 GB RAM, GeForce RTX 3070 y 250 GB storage: https://docs.omniverse.nvidia.com/composer/latest/common/technical-requirements.html
+- NVIDIA Omniverse Launcher fue deprecado el 1-10-2025; no indicarlo como método de instalación. Recursos de Kit migrados a GitHub y NGC: https://developer.nvidia.com/omniverse/legacy-tools
+- Repositorio público oficial NVIDIA Kit SDK EA2: https://github.com/NVIDIA-Omniverse/omniverse-kit
+  - Kit Base Editor permite editar USD y desarrollar extensiones; SDK incluye kernel, herramientas y extensiones.
+  - Windows SDK ZIP link vigente en README (EA2 111.1.0): https://d4i3qtqj3r0z5.cloudfront.net/kit-sdk%40111.1.0%2Bea2.windows-x86_64.release.zip
+  - Requisitos explícitos SDK EA2 Windows: Windows 10/11 x86_64, GPU NVIDIA con RTX rendering, driver 595.97 o posterior, carpeta corta escribible, espacio para ZIP, extracción, shader caches y escenas. Driver local 616.56 supera el requisito de driver.
+  - EA2 se declara developer preview/early access, APIs y extensiones pueden cambiar; physics authoring UI no viene incluida y playback physics se activa aparte. No asumir que EA2 es production-stable.
+  - Kit general 250 GB es referencia general; 187.375 GB está por debajo de esa cifra, pero sí supera el mínimo publicado para USD Composer legacy app. No prometer cumplimiento integral de todos los workloads.
+- Hardware local: RTX 4060 Laptop 8 GB; RAM 15.7 GB reportados; driver 616.56. Capacidad de trabajo inicial moderado razonable; no garantía de rendimiento con escenas grandes. Empezar con stage ligero y limitar texturas/shader cache. No actualizar driver sin necesidad.
+
+Siguiente decisión: el almacenamiento ya permite evaluar una instalación inicial controlada del Kit SDK EA2 en C:\OmniverseKit; no usar Launcher. Antes de descargar, opcionalmente medir tamaño real del paquete/espacio de extracción; conservar margen de disco y no escribir dentro del repo ni del .venv.
