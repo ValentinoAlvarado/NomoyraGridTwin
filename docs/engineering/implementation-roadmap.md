@@ -36,7 +36,7 @@ La condición de cierre no es que las carpetas existan. Cada capacidad debe tene
 - CI PostgreSQL 17 ha validado el smoke test y la suite de seguridad; la ejecución Platform API CI `46246404371` terminó con **9 passed**.
 - El propietario verificó en Windows Uvicorn: `/health/live`=200, `/health/ready`=200 y `/v1/sites` sin token=401. Suite local de una revisión anterior: **8 passed, 1 skipped**; pendiente repetir contra el último commit con idempotencia/CORS. `pip check` limpio y CUDA disponible en RTX 4060.
 - Edge tiene simulador, outbox SQLite, MQTT 5/QoS 1, consumidor con JWT, quarantine/manual ACK y primer serial driver DS18B20 ESP32-S3. CI serial/Edge: 24 pruebas por SO; firmware PlatformIO compila.
-- Weather Ingestion tiene adaptador Open-Meteo separado: GHI satelital ESTIMATED y weather NWP FORECAST; CI 5 pruebas por SO. No está todavía conectado a persistencia de covariables ni al forecasting.
+- Weather Ingestion tiene adaptador Open-Meteo separado: GHI satelital ESTIMATED y weather NWP FORECAST; CI actual 7 pruebas por SO, incluido forecast-only por defecto y opt-in satelital. No está todavía conectado a persistencia de covariables ni al forecasting.
 - Entorno local compartido: `.venv`, Python 3.13.2, PyTorch 2.9.0+cu128, torchvision 0.24.0+cu128; CUDA disponible en NVIDIA GeForce RTX 4060 Laptop GPU. No crear otro venv ni sustituir el runtime CUDA sin revisión.
 
 ### 2.2 Sistema físico y hardware

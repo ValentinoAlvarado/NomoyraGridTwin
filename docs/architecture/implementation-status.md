@@ -1,6 +1,6 @@
 # Estado de implementación y evidencia
 
-**Corte documental:** 29-11-2026. Última verificación de CI: commit `3d3fdc8520264310dcf0e6a12f4f9ebbad0ad173`.  
+**Corte documental:** 29-11-2026. Última verificación de CI: commit `dba4045bd9292a3e589a573e3493428be348976c`.  
 Este registro separa lo observado en el repositorio, lo probado automáticamente, lo reportado en el equipo local y lo que sólo está diseñado o declarado.
 
 ## 1. Evidencia verificada en el repositorio
@@ -174,11 +174,11 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - **Edge serial:** valida el frame, asigna timestamps en host (la placa no inventa reloj), produce `MeasurementEvent` `ONEWIRE/MEASURED`, usa ID determinista para deduplicación y lo persiste en SQLite antes de publicar.
 - **Edge Runtime CI:** run `46282535285`, commit `69ec70e`: **24 passed en Ubuntu y 24 passed en Windows**.
 - **Weather Ingestion:** Open-Meteo Satellite Radiation GHI se mantiene como dataset externo `ESTIMATED`; temperatura 2 m/RH2m/nubes/viento proceden de NWP y se etiquetan `FORECAST`. No se envían por MQTT como MeasurementEvent.
-- **Weather CI:** run `46285172671`, commit `3d3fdc8`: **6 passed en Ubuntu y 6 passed en Windows**. Incluye modo forecast-only por defecto; Satellite Radiation requiere el opt-in explícito --include-satellite. La suite usa transporte simulado; no implica consulta real de las coordenadas del sitio.
+- **Weather CI:** run `46286846490`, commit `dba4045`: **7 passed en Ubuntu y 7 passed en Windows**. Incluye forecast-only seguro por defecto y verificación de opt-in explícito --include-satellite. La suite usa transporte simulado; no implica consulta real de las coordenadas del sitio.
 - **Open-Meteo comercial/licencia:** Satellite Radiation API sólo está disponible en Professional/Enterprise; Standard no la incluye. Professional anuncia presupuesto de 5M llamadas/mes, pero la página no publica precio monetario. Forecast no comercial dispone del tier gratuito con límite de 10.000 llamadas/día y 300.000/mes. No invocar --include-satellite hasta autorizar el producto de pago. Atribución CC BY 4.0.
 - **Decisión de instrumentación:** diferir SHT31/estación ambiente, humedad, viento y piranómetro. Mantener DS18B20 opcional para calibrar temperatura posterior del módulo. La fuente satelital no sustituye Vdc/Idc/Pdc/Wh medidos.
 - **Limitación de integración:** el adaptador meteorológico produce JSON snapshots; todavía no existe persistencia de weather feature store ni conexión al forecast model. En el árbol de esta rama no aparece el código/artefacto AutoGluon; no se ha reemplazado el baseline ERA5-Land del manuscrito.
-- **Estado global CI a este corte (commit 69ec70e):** Platform API 15 passed (46282535336); Edge 24 Windows + 24 Ubuntu (46282535285); Weather 5 Windows + 5 Ubuntu (46282535155); Twin Core 9/9 por SO (46282535153); Platform Web build Windows + Ubuntu (46282535201); ESP32 PlatformIO compile (46282535159); Contracts y WebRTC pass. Para forecast-only CLI, CI posterior 46284954134: 6/6 Windows y 6/6 Ubuntu.
+- **Estado global CI a este corte (commit dba4045):** Platform API 15 passed (run 46286846478); Edge 24 Windows + 24 Ubuntu (46286846475); Weather 7 Windows + 7 Ubuntu (46286846490); Twin Core 9 Windows + 9 Ubuntu (46286846469); Platform Web build Windows + Ubuntu (46286846436); ESP32 PlatformIO compile (46286846424); Contracts (46286846428) y WebRTC (46286846491) pass.
 - **Falta validación física:** no se ha conectado una placa/sensor real, no se ha medido salida eléctrica PV, no se ha calibrado DS18B20 con referencia ni ejecutado commissioning.
 
 ## 15. Decisión de compra por etapas — NG-ENG-EMB-001
