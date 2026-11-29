@@ -10,7 +10,7 @@ def Xform "World"
     custom string nomoyra:systemProfile = "NG-DEMO-165"
     custom string nomoyra:assetPackage = "NG-DEMO-165-USD-BLOCKOUT-001"
     custom string nomoyra:geometryStatus = "CONCEPTUAL_VISUAL_BLOCKOUT"
-    custom string nomoyra:warning = "Envelope blockout only. Not manufacturer CAD or fabrication geometry."
+    custom string nomoyra:warning = "Envelope blockout only. Not manufacturer CAD or fabrication geometry. Stage units are centimetres."
 
     def Scope "Environment"
     {
@@ -19,8 +19,8 @@ def Xform "World"
             double size = 1
             color3f[] primvars:displayColor = [(0.22, 0.24, 0.27)]
             uniform token primvars:displayColor:interpolation = "constant"
-            double3 xformOp:scale = (2.8, 0.025, 1.8)
-            double3 xformOp:translate = (0, -0.015, 0)
+            double3 xformOp:scale = (280, 2.5, 180)
+            double3 xformOp:translate = (0, -1.5, 0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
         def Cube "InstrumentBackplate"
@@ -28,8 +28,8 @@ def Xform "World"
             double size = 1
             color3f[] primvars:displayColor = [(0.72, 0.74, 0.76)]
             uniform token primvars:displayColor:interpolation = "constant"
-            double3 xformOp:scale = (1.0, 0.90, 0.025)
-            double3 xformOp:translate = (0.78, 0.80, 0.08)
+            double3 xformOp:scale = (100, 90, 2.5)
+            double3 xformOp:translate = (78, 80, 8)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
     }
@@ -45,14 +45,14 @@ def Xform "World"
             custom string nomoyra:geometryStatus = "REFERENCE_ENVELOPE_NON_PRIMARY_SOURCE"
             custom float3 nomoyra:dimensionsMm = (1480, 670, 35)
             custom string nomoyra:assetId = "UNREGISTERED"
-            double3 xformOp:translate = (-1.05, 0.34, 0.0)
+            double3 xformOp:translate = (-105, 34, 0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             def Cube "Envelope"
             {
                 double size = 1
                 color3f[] primvars:displayColor = [(0.08, 0.19, 0.25)]
                 uniform token primvars:displayColor:interpolation = "constant"
-                double3 xformOp:scale = (1.48, 0.67, 0.035)
+                double3 xformOp:scale = (148, 67, 3.5)
                 uniform token[] xformOpOrder = ["xformOp:scale"]
             }
         }
@@ -66,14 +66,14 @@ def Xform "World"
             custom string nomoyra:geometryStatus = "DATASHEET_ENVELOPE"
             custom float3 nomoyra:dimensionsMm = (217, 158, 56.5)
             custom string nomoyra:assetId = "UNREGISTERED"
-            double3 xformOp:translate = (0.52, 1.00, 0.13)
+            double3 xformOp:translate = (52, 100, 13)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             def Cube "Envelope"
             {
                 double size = 1
                 color3f[] primvars:displayColor = [(0.13, 0.36, 0.24)]
                 uniform token primvars:displayColor:interpolation = "constant"
-                double3 xformOp:scale = (0.217, 0.158, 0.0565)
+                double3 xformOp:scale = (21.7, 15.8, 5.65)
                 uniform token[] xformOpOrder = ["xformOp:scale"]
             }
         }
@@ -87,14 +87,14 @@ def Xform "World"
             custom string nomoyra:geometryStatus = "MANUFACTURER_PRODUCT_ENVELOPE"
             custom float3 nomoyra:dimensionsMm = (282, 225, 225)
             custom string nomoyra:assetId = "UNREGISTERED"
-            double3 xformOp:translate = (0.76, 0.12, -0.20)
+            double3 xformOp:translate = (76, 12, -20)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             def Cube "Envelope"
             {
                 double size = 1
                 color3f[] primvars:displayColor = [(0.25, 0.29, 0.33)]
                 uniform token primvars:displayColor:interpolation = "constant"
-                double3 xformOp:scale = (0.282, 0.225, 0.225)
+                double3 xformOp:scale = (28.2, 22.5, 22.5)
                 uniform token[] xformOpOrder = ["xformOp:scale"]
             }
         }
@@ -108,14 +108,14 @@ def Xform "World"
             custom string nomoyra:geometryStatus = "MANUFACTURER_MANUAL_ENVELOPE"
             custom float3 nomoyra:dimensionsMm = (286, 163.5, 78)
             custom string nomoyra:assetId = "UNREGISTERED"
-            double3 xformOp:translate = (0.92, 0.43, 0.15)
+            double3 xformOp:translate = (92, 43, 15)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             def Cube "Envelope"
             {
                 double size = 1
                 color3f[] primvars:displayColor = [(0.18, 0.20, 0.23)]
                 uniform token primvars:displayColor:interpolation = "constant"
-                double3 xformOp:scale = (0.286, 0.1635, 0.078)
+                double3 xformOp:scale = (28.6, 16.35, 7.8)
                 uniform token[] xformOpOrder = ["xformOp:scale"]
             }
         }
@@ -129,14 +129,14 @@ def Xform "World"
             custom string nomoyra:geometryStatus = "DATASHEET_DRAWING_ENVELOPE"
             custom float3 nomoyra:dimensionsMm = (36, 100, 63)
             custom string nomoyra:assetId = "UNREGISTERED"
-            double3 xformOp:translate = (0.34, 1.32, 0.13)
+            double3 xformOp:translate = (34, 132, 13)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             def Cube "Envelope"
             {
                 double size = 1
                 color3f[] primvars:displayColor = [(0.86, 0.88, 0.89)]
                 uniform token primvars:displayColor:interpolation = "constant"
-                double3 xformOp:scale = (0.036, 0.10, 0.063)
+                double3 xformOp:scale = (3.6, 10, 6.3)
                 uniform token[] xformOpOrder = ["xformOp:scale"]
             }
         }
@@ -150,14 +150,14 @@ def Xform "World"
             custom string nomoyra:geometryStatus = "DATASHEET_DRAWING_ENVELOPE"
             custom float3 nomoyra:dimensionsMm = (36, 100, 63)
             custom string nomoyra:assetId = "UNREGISTERED"
-            double3 xformOp:translate = (0.42, 1.32, 0.13)
+            double3 xformOp:translate = (42, 132, 13)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             def Cube "Envelope"
             {
                 double size = 1
                 color3f[] primvars:displayColor = [(0.80, 0.83, 0.85)]
                 uniform token primvars:displayColor:interpolation = "constant"
-                double3 xformOp:scale = (0.036, 0.10, 0.063)
+                double3 xformOp:scale = (3.6, 10, 6.3)
                 uniform token[] xformOpOrder = ["xformOp:scale"]
             }
         }
@@ -171,14 +171,14 @@ def Xform "World"
             custom string nomoyra:geometryStatus = "CATALOG_ENVELOPE_VARIANT_CHECK_REQUIRED"
             custom float3 nomoyra:dimensionsMm = (18, 118, 64)
             custom string nomoyra:assetId = "UNREGISTERED"
-            double3 xformOp:translate = (0.51, 1.30, 0.13)
+            double3 xformOp:translate = (51, 130, 13)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             def Cube "Envelope"
             {
                 double size = 1
                 color3f[] primvars:displayColor = [(0.91, 0.92, 0.93)]
                 uniform token primvars:displayColor:interpolation = "constant"
-                double3 xformOp:scale = (0.018, 0.118, 0.064)
+                double3 xformOp:scale = (1.8, 11.8, 6.4)
                 uniform token[] xformOpOrder = ["xformOp:scale"]
             }
         }
@@ -192,14 +192,14 @@ def Xform "World"
             custom string nomoyra:geometryStatus = "CONCEPTUAL_PLACEHOLDER_NOT_A_PCB_OUTLINE"
             custom float3 nomoyra:dimensionsMm = (160, 110, 25)
             custom string nomoyra:assetId = "UNREGISTERED"
-            double3 xformOp:translate = (0.83, 1.12, 0.13)
+            double3 xformOp:translate = (83, 112, 13)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             def Cube "Envelope"
             {
                 double size = 1
                 color3f[] primvars:displayColor = [(0.10, 0.34, 0.19)]
                 uniform token primvars:displayColor:interpolation = "constant"
-                double3 xformOp:scale = (0.16, 0.11, 0.025)
+                double3 xformOp:scale = (16, 11, 2.5)
                 uniform token[] xformOpOrder = ["xformOp:scale"]
             }
         }
@@ -213,14 +213,14 @@ def Xform "World"
             custom string nomoyra:geometryStatus = "CONCEPTUAL_PLACEHOLDER"
             custom float3 nomoyra:dimensionsMm = (250, 200, 150)
             custom string nomoyra:assetId = "UNREGISTERED"
-            double3 xformOp:translate = (1.30, 0.12, -0.05)
+            double3 xformOp:translate = (130, 12, -5)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             def Cube "Envelope"
             {
                 double size = 1
                 color3f[] primvars:displayColor = [(0.44, 0.29, 0.12)]
                 uniform token primvars:displayColor:interpolation = "constant"
-                double3 xformOp:scale = (0.25, 0.20, 0.15)
+                double3 xformOp:scale = (25, 20, 15)
                 uniform token[] xformOpOrder = ["xformOp:scale"]
             }
         }
