@@ -18,31 +18,33 @@ La adquisición geométrica seguirá esta prioridad:
 
 No se declarará que existe CAD oficial cuando sólo exista un modelo de comunidad, un dibujo 2D o un bloque de envolvente.
 
-## 2. Corrección de selección: medidor DC
+## 2. Estado de variante del medidor DC: Eastron DCM230 — HOLD
 
-### Rechazado: Eastron DCM230-2
+No se debe concluir que todos los DCM230-2 son incompatibles ni que todos son compatibles con 12,8 V. Hay dos documentos OEM con diferencias relevantes para códigos de modelo específicos.
 
-No es compatible como medidor de tensión en las ramas del banco de 12,8 V: la entrada de tensión especificada para DCM230-2 es 100–1000 V DC. La familia también contempla variantes de corriente que pueden omitir la medida de tensión. Por tanto, las dos instancias DCM230-2 del blockout quedan **excluidas del diseño eléctrico NG-DEMO-165**. Se conservan sólo como referencia histórica del blockout, marcadas como rechazadas.
+**Ficha de serie 2024:** https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf
+- DCM230-2 estándar: fuente auxiliar 9–40 V DC.
+- Rango de medida de tensión: 5–1000 V, 5–600 V o 5–300 V DC.
+- Shunts 75/60/45 mV; Modbus RTU por RS485.
+- Envolvente catalogada: 100 mm alto × 36 mm ancho × 63 mm profundidad.
+- Atención: el propio bloque de diagramas de cableado parece intercambiar las etiquetas DCM230-1 y DCM230-2 respecto a su tabla de opciones. Confirmar terminales y wiring diagram corregidos con el fabricante antes de cablear.
 
-Fuente OEM: [manual DCM230-2](https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf).
+**Manual DCM230-2 V2.0, 2025:** https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf
+- Lista DCM230-2-150 (150 A/75 mV) con tensión de 100–1000 V DC.
+- Otras variantes de corriente listadas no muestran rango de tensión en la tabla.
+- Especificación general indica mínimo 100 V DC y auxiliar 9–40 V DC.
 
-### Candidato de reemplazo: Eastron DCM230 (sin sufijo -2)
+Por tanto, se mantiene `HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED`. El DCM230-2 estándar de la ficha de 2024 es un candidato técnicamente posible para el bus de 12,8 V; el modelo específico DCM230-2-150 del manual 2025 no sirve para medida de tensión a 12,8 V. No emitir orden hasta que Eastron relacione código completo, revisión, rango, auxiliar, shunt y mapa Modbus.
 
-El fabricante publica para DCM230:
-- Tensión DC de entrada: 5–1000 V DC; existen rangos máximos de 600 V y 300 V.
-- Entrada de corriente mediante shunt: 75 mV por defecto; 60/45 mV opcionales según revisión/ficha.
-- Medición bidireccional.
-- RS485 con Modbus RTU; también se menciona DLT-645.
-- Precisión de clase 1.0/0.5 en la ficha de producto.
+Preguntas obligatorias a Eastron:
+1. Código de pedido completo para la variante DCM230-2 de la ficha 2024 que mida tensión desde 5 V DC.
+2. Confirmación escrita de que el SKU seleccionado mide la tensión real de la rama en todo su rango de trabajo, incluidas condiciones de batería baja.
+3. Auxiliar 9–40 V DC y conexión correcta; confirmar si el cableado de auxiliar en el plano 2024 está etiquetado erróneamente.
+4. Shunt exacto en mV y amperios primarios para cada rama, sobrecarga, polaridad y conexión.
+5. Modbus register map y parámetros de comunicación para ese código y firmware.
+6. STEP/IGES o plano dimensionado corregido y licencia de uso.
 
-Esto cubre nominalmente un sistema de 12,8 V y evita sustituir un medidor por electrónica propia. La selección del shunt NO está congelada: el shunt debe elegirse según la corriente máxima de cada rama, sobrecarga, caída de tensión, disipación, conexión positiva/negativa y rango configurado del instrumento. Confirmar con Eastron el código de pedido, alimentación auxiliar, full-scale del shunt, dimensional exacto y mapa Modbus del modelo DCM230, no el manual DCM230-2.
-
-Fuentes OEM:
-- [Ficha técnica DCM230](https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html)
-- [Catálogo Eastron: variantes, shunt y dimensiones](https://www.eastrongroup.com/eastrongroup/2023/05/19/eastronproductcatalog.pdf)
-- [Portal OEM de manuales, datasheets y protocolos](https://www.eastrongroup.com/download/)
-
-La documentación de catálogo muestra una envolvente nominal de 100 × 36 × 63 mm (alto × ancho × profundidad). En el manifest se expresa como X/Y/Z = 36/100/63 mm con Y-up; debe comprobarse frente al plano del SKU que se compre antes de diseñar el riel DIN o la placa.
+El bloque de adquisición permanece en HOLD. No usar el manual de DCM230-2-150 para programar otro order code; tampoco cablear a partir del dibujo de cableado 2024 antes de la confirmación OEM.
 
 ## 3. Inventario de activos y estado de adquisición
 
