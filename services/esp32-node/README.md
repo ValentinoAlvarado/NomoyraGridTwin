@@ -75,6 +75,12 @@ python -m edge_runtime.cli --spool "$HOME\\.nomoyra\\edge-runtime\\esp32.sqlite3
 
 Run the separate `consume` process with a real gateway JWT to forward into Platform API. The ESP32 never holds a bearer token and never connects to PostgreSQL.
 
-## Purchase scope\n\nStage 1 purchases are limited to the ESP32-S3 DevKitC-1 N16R8, one DS18B20 waterproof probe, one 4.7 kΩ pull-up, a small breadboard and a short jumper set (only if these materials are not already available). See the staged price list in docs/engineering/embedded-node-and-instrumentation-plan.md. A USB-C data cable is needed only if one is not already owned.\n\nDo not buy a local weather station or electrical meter in this first stage. PV voltage/current/energy metering is Stage 2 and requires an approved Measurement Point Schedule, verified panel/controller topology, shunt sizing, protective devices and isolated interface.\n\n## Excluded from this revision
+## Purchase scope
+
+Stage 1 purchases are limited to the ESP32-S3 DevKitC-1 N16R8, one DS18B20 waterproof probe, one 4.7 kΩ pull-up, a small breadboard and a short jumper set (only if these materials are not already available). See the staged price list in docs/engineering/embedded-node-and-instrumentation-plan.md. A USB-C data cable is needed only if one is not already owned.
+
+Do not buy a local weather station or electrical meter in this first stage. PV voltage/current/energy metering is Stage 2 and requires an approved Measurement Point Schedule, verified panel/controller topology, shunt sizing, protective devices and isolated interface.
+
+## Excluded from this revision
 
 No voltage/current/energy measurement, PV switching, PWM, relay or contactor control, BESS, PCS, inverter, MPPT or BMS access. Electrical measurement is a separate stage using a specified DC meter/shunt or documented OEM interface. Never connect the panel, battery or AC conductors directly to ESP32 GPIO/ADC.
