@@ -12,7 +12,7 @@ Este registro separa lo observado en el repositorio, lo probado automáticamente
 | WebRTC client | React/TypeScript, `OVAppStreamer`, `StreamVideoElement`, SDK NVIDIA | No demuestra reconexión, recuperación ante pérdida de red ni operación de producción |
 | Configuración de streaming | `VITE_OMNI_SIGNALING_SERVER` y perfil del stream mediante entorno | No valida todas las topologías de red ni despliegues |
 | Contratos canónicos | JSON Schema Draft 2020-12 con nueve definiciones: Site, Asset, Device, Signal, MeasurementEvent, ModelManifest, CommandIntent, AuthorizedCommandEnvelope, CommandResult | No reemplaza validaciones runtime, autorización, integridad criptográfica ni límites físicos |
-| Platform API | FastAPI con registros Site/Asset/Device/Signal y endpoint de ingesta/consulta de MeasurementEvent; modelos SQLAlchemy y migraciones Alembic | CI con 6 pruebas SQLite y upgrade/downgrade Alembic; no demuestra integración PostgreSQL real, RLS ni identidad productiva |
+| Platform API | FastAPI con registros Site/Asset/Device/Signal, ingesta/consulta MeasurementEvent, separación de credenciales de runtime/migración y scripts de roles PostgreSQL | CI con 6 pruebas SQLite y upgrade/downgrade Alembic; los scripts de roles no se han ejecutado en la instancia local |
 | CI | Workflows separados de WebRTC, contratos y Platform API | No sustituye commissioning de hardware ni pruebas integrales |
 
 ## 2. Pruebas automatizadas
@@ -55,6 +55,7 @@ Pendiente antes de integrar con PostgreSQL real o desplegar:
 - Aprovisionar una base y roles dedicados; inspeccionar primero la instancia existente.
 - Ejecutar upgrade/downgrade de Alembic en una base de prueba vacía y probar actualización.
 - Verificar constraints de integridad y aislamiento también en el nivel de base de datos.
+- Ejecutar los scripts de aprovisionamiento contra la base de desarrollo dedicada y validar conexión real con PostgreSQL 17 usando los dos roles separados.
 - PostgreSQL Row-Level Security, persistencia de audit events, integración real de IdP, rotación de claves, rate limits y revisión de seguridad.
 - Prueba de carga, observabilidad, backups y recuperación.
 
