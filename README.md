@@ -92,6 +92,8 @@ Configura `VITE_OMNI_SIGNALING_SERVER` en el archivo `.env`. En desarrollo, el c
 - [Desarrollo del cliente Omniverse Streaming](docs/development/omniverse-streaming.md)
 - [Desarrollo del Edge Acquisition Runtime](docs/development/edge-runtime.md)
 - [Contrato de telemetría Edge/MQTT](docs/engineering/edge-telemetry-interface.md)
+- [Desarrollo del Edge Acquisition Runtime](docs/development/edge-runtime.md)
+- [Contrato de telemetría Edge/MQTT](docs/engineering/edge-telemetry-interface.md)
 - [Diagrama de contexto](diagrams/architecture/nomoyra-system-context.puml)
 - [Diagrama de planos de datos y comandos](diagrams/architecture/nomoyra-data-and-command-planes.puml)
 
