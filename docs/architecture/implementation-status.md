@@ -169,14 +169,22 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 
 ## 14. Embedded Acquisition + Weather Ingestion — baseline físico/digital
 
-- **ESP32-S3:** firmware de telemetría sin control de actuadores; compilación PlatformIO ESP32-S3 CI aprobada en run `46281613908`, commit `6f469472`.
+- **ESP32-S3:** firmware de telemetría sin control de actuadores; compilación PlatformIO ESP32-S3 CI aprobada en run `46282535159`, commit `69ec70e`.
 - **Sensor físico único:** DS18B20 en backsheet del CSUN165-36M, 1-Wire, GPIO4, muestreo 10 s, USB CDC JSONL a 115200 baud. No mide temperatura de aire ni irradiancia.
 - **Edge serial:** valida el frame, asigna timestamps en host (la placa no inventa reloj), produce `MeasurementEvent` `ONEWIRE/MEASURED`, usa ID determinista para deduplicación y lo persiste en SQLite antes de publicar.
-- **Edge Runtime CI:** run `46281607155`, commit `6f469472`: **24 passed en Ubuntu y 24 passed en Windows**.
+- **Edge Runtime CI:** run `46282535285`, commit `69ec70e`: **24 passed en Ubuntu y 24 passed en Windows**.
 - **Weather Ingestion:** Open-Meteo Satellite Radiation GHI se mantiene como dataset externo `ESTIMATED`; temperatura 2 m/RH2m/nubes/viento proceden de NWP y se etiquetan `FORECAST`. No se envían por MQTT como MeasurementEvent.
-- **Weather CI:** run `46281857903`, commit `7786399`: **5 passed en Ubuntu y 5 passed en Windows**. La suite usa transporte simulado; no significa que se haya hecho una consulta real a las coordenadas del sitio.
-- **Open-Meteo comercial/licencia:** pricing matrix actual marca Satellite Radiation API sólo en Professional/Enterprise; el precio monetario exacto no figura en la página. La licencia comercial exige plan pagado y atribución CC BY 4.0.
+- **Weather CI:** run `46284954134`, commit `54189032`: **6 passed en Ubuntu y 6 passed en Windows**. Incluye modo forecast-only --skip-satellite, que no invoca Satellite Radiation. La suite usa transporte simulado; no implica consulta real de las coordenadas del sitio.
+- **Open-Meteo comercial/licencia:** Satellite Radiation API sólo está disponible en Professional/Enterprise; Standard no la incluye. Professional anuncia presupuesto de 5M llamadas/mes, pero la página no publica precio monetario. Forecast no comercial dispone del tier gratuito con límite de 10.000 llamadas/día y 300.000/mes. Usar --skip-satellite hasta autorizar el producto de pago. Atribución CC BY 4.0.
 - **Decisión de instrumentación:** diferir SHT31/estación ambiente, humedad, viento y piranómetro. Mantener DS18B20 opcional para calibrar temperatura posterior del módulo. La fuente satelital no sustituye Vdc/Idc/Pdc/Wh medidos.
 - **Limitación de integración:** el adaptador meteorológico produce JSON snapshots; todavía no existe persistencia de weather feature store ni conexión al forecast model. En el árbol de esta rama no aparece el código/artefacto AutoGluon; no se ha reemplazado el baseline ERA5-Land del manuscrito.
-- **Estado global CI a este corte:** Platform API 15 passed (run `46281613883`); Twin Core 9 passed Windows + 9 passed Ubuntu (run `46281613940`); Platform Web build Windows + Ubuntu (run `46281614044`); contracts, WebRTC y ESP32 compile pass.
+- **Estado global CI a este corte (commit 69ec70e):** Platform API 15 passed (46282535336); Edge 24 Windows + 24 Ubuntu (46282535285); Weather 5 Windows + 5 Ubuntu (46282535155); Twin Core 9/9 por SO (46282535153); Platform Web build Windows + Ubuntu (46282535201); ESP32 PlatformIO compile (46282535159); Contracts y WebRTC pass. Para forecast-only CLI, CI posterior 46284954134: 6/6 Windows y 6/6 Ubuntu.
 - **Falta validación física:** no se ha conectado una placa/sensor real, no se ha medido salida eléctrica PV, no se ha calibrado DS18B20 con referencia ni ejecutado commissioning.
+
+## 15. Decisión de compra por etapas — NG-ENG-EMB-001
+
+- **Etapa 1 inmediata:** ESP32-S3 DevKitC-1 N16R8, DS18B20 impermeable, pull-up 4.7 kΩ, protoboard 400 puntos y 40 jumpers macho-hembra. Precio de referencia observado: **S/68.10** antes de envío; cable USB-C de datos añade S/10 sólo si no se tiene uno. Ver el documento docs/engineering/embedded-node-and-instrumentation-plan.md.
+- **Meteorología local:** SHT31, humedad, viento, piranómetro y estación ambiental quedan aplazados. Open-Meteo Forecast puede cubrir covariables NWP en evaluación no comercial; GHI satelital requiere Professional/Enterprise.
+- **Etapa 2:** medidor DC PZEM-017 con shunt como candidato de preselección (listado local S/110 con shunt 100 A). No aprobado: confirmar rango/shunt, topología, punto de medida, alimentación auxiliar y aislamiento RS485 antes de compra o conexión. La referencia 100 A puede estar sobredimensionada para el panel de 165 W.
+- **No comprar en este corte:** batería/BESS, PCS/inversor, MPPT, PLC, relés/contactor, driver de potencia ni enclosure final. Su selección depende de perfil físico, cargas, unifilar, MPS y documentación OEM.
+- **Estado de la placa:** firmware compila; no hay evidencia de que el propietario haya adquirido/flasheado la placa ni conectado/calibrado la sonda.
