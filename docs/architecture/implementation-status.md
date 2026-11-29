@@ -1,46 +1,82 @@
 # Estado de implementación y evidencia
 
 **Corte documental:** 29-11-2026.  
-Este registro separa lo observado en el repositorio, lo probado localmente y lo que sólo está diseñado o declarado.
+Este registro separa lo observado en el repositorio, lo probado automáticamente, lo reportado en el equipo local y lo que sólo está diseñado o declarado.
 
 ## 1. Evidencia verificada en el repositorio
 
 | Elemento | Evidencia | Lo que no demuestra |
 |---|---|---|
-| Base NVIDIA Kit | `source/apps/nomoyra.grid_twin.kit`, `nomoyra.grid_twin_streaming.kit`, tooling Repo/Packman | No demuestra extensiones específicas de producto ni commissioning de Kit |
+| Base NVIDIA Kit | Aplicaciones `.kit`, tooling Repo/Packman | No demuestra extensiones específicas completas de producto |
 | Escena 3D | `assets/scenes/nomoyra_grid_twin_v001.usda` | No demuestra un gemelo sincronizado ni un modelo validado |
-| WebRTC client | React/TypeScript, `OVAppStreamer`, `StreamVideoElement`, SDK NVIDIA | No demuestra conectividad remota, robustez de red ni integración con un backend |
-| Contrato de streaming | Configuración en `src/main.tsx` y configuración por entorno introducida después | Requiere ejecutar pruebas nuevas y conectar a una instancia Kit real |
-| Tests previos | Un test smoke inicial | No verifica SDK/WebRTC, reconexión ni señalización |
-| Configuración de compilación | Vite, TypeScript, package lock y patch TypeDoc | No equivale a validación de despliegue de producción |
+| WebRTC client | React/TypeScript, `OVAppStreamer`, `StreamVideoElement`, SDK NVIDIA | No demuestra reconexión, recuperación ante pérdida de red ni operación de producción |
+| Configuración de streaming | `VITE_OMNI_SIGNALING_SERVER` y perfil del stream mediante entorno | No valida todas las topologías de red ni despliegues |
+| Contratos canónicos | JSON Schema Draft 2020-12 con nueve definiciones: Site, Asset, Device, Signal, MeasurementEvent, ModelManifest, CommandIntent, AuthorizedCommandEnvelope, CommandResult | No reemplaza validaciones runtime, autorización, integridad criptográfica ni límites físicos |
+| Platform API | FastAPI Registry API, modelos SQLAlchemy, migración Alembic y endpoints Site/Asset/Device/Signal | No demuestra integración PostgreSQL real, RLS ni identidad productiva |
+| CI | Workflows separados de WebRTC, contratos y Platform API | No sustituye commissioning de hardware ni pruebas integrales |
 
-## 2. Pruebas locales reportadas antes de la configuración por entorno
+## 2. Pruebas automatizadas
 
-El propietario ejecutó en Windows, dentro de la carpeta original y luego en `apps/omniverse-streaming`:
+Resultados observados en GitHub Actions para el commit `70041890d97fcf8fd10c99924c422267b626d376`:
+
+- **WebRTC client:** `npm ci`, `npm test` (5 tests) y `npm run build`: correctos.
+- **Canonical contracts:** validación de esquema y ejemplos, incluidas condiciones negativas: correcta.
+- **Platform API:** 5 pruebas superadas sobre SQLite en memoria: flujo Site → Asset → Device → Signal, aislamiento entre tenants, denegación de rol, unicidad semántica y rechazo de token ausente.
+
+En la prueba de API se presenta una advertencia de deprecación de Starlette TestClient/HTTPX; no falla la CI, pero debe resolverse al actualizar la estrategia de cliente de pruebas.
+
+## 3. Validación local reportada por el propietario
 
 - Node.js 24.22.2 y npm 11.19.1.
 - `npm ci`: 198 paquetes instalados; 0 vulnerabilidades reportadas por npm.
-- `npm test`: 1 prueba smoke pasada.
+- `npm test`: 5 pruebas superadas.
 - `npm run build`: compilación Vite exitosa.
-- Vite reportó un chunk JavaScript de 807,78 kB minificado (241,33 kB gzip), por encima del aviso de 500 kB.
+- El bundle JavaScript sigue siendo grande (~809 kB minificado, ~242 kB gzip); la advertencia de 500 kB permanece.
+- `repo.bat build`: éxito local.
+- `nomoyra.grid_twin_streaming.kit`: iniciado con `app ready` y `RTX ready`.
+- Chrome mostró el viewport Kit; el propietario reportó interacción de cámara remota satisfactoria.
 
-Estas pruebas se ejecutaron antes de añadir `resolveStreamSettings` y sus pruebas unitarias. Deben repetirse después de sincronizar el nuevo commit.
+La prueba del propietario valida el caso local observado. No equivale a pruebas sistemáticas de desconexión, reconexión, pérdida de red, múltiples clientes ni despliegue remoto.
 
-## 3. Declarado en documentación, pendiente de inspección
+## 4. Estado del Platform API
 
-| Elemento | Estado real de evidencia |
+Implementado en el primer vertical slice:
+
+- Registro de Site, Asset, Device y Signal.
+- Endpoints de creación/listado, consulta individual de Asset y health checks.
+- Verificación de JWT RS256 con clave pública, issuer y audience configurables.
+- Scoping por tenant y site en la capa API.
+- Validación de entrada/salida contra los contratos canónicos.
+- Migración Alembic inicial para las cuatro tablas.
+- Referencias protegidas para configuración/credenciales de dispositivos; no se aceptan contraseñas o claves directamente como credenciales.
+
+Pendiente antes de integrar con PostgreSQL real o desplegar:
+
+- Aprovisionar una base y roles dedicados; inspeccionar primero la instancia existente.
+- Ejecutar upgrade/downgrade de Alembic en una base de prueba vacía y probar actualización.
+- Verificar constraints de integridad y aislamiento también en el nivel de base de datos.
+- PostgreSQL Row-Level Security, persistencia de audit events, integración real de IdP, rotación de claves, rate limits y revisión de seguridad.
+- Prueba de carga, observabilidad, backups y recuperación.
+
+Las pruebas actuales usan SQLite en memoria y no conectan ni modifican el PostgreSQL local del propietario.
+
+## 5. Declarado o diseñado, pendiente de inspección/implementación
+
+| Elemento | Estado de evidencia |
 |---|---|
+| Frontend principal de producto | Pendiente; el cliente WebRTC no es el frontend energético |
+| Telemetría/ingesta Edge | No se han verificado drivers, mapas OEM, buffer ni commissioning |
+| PostgreSQL real | Servicio local reportado; no se ha validado esquema/migración del API sobre él |
+| MQTT/Mosquitto | Servicio local reportado; integración de plataforma pendiente |
 | Modelo físico FV existente | Declarado; falta inspección de código, parámetros, interfaz y validación |
-| Forecast AutoGluon-TimeSeries | Declarado/documentado en manuscrito; falta auditoría del artefacto, datos, reproducibilidad, API y despliegue |
-| PostgreSQL/Mosquitto/Grafana instalados | Servicios locales reportados; no demuestra esquema canónico ni conexión integrada |
-| Backend/API/ingesta/servicios Twin Core | No se ha verificado código propio en este repositorio |
-| Adquisición física/Edge adapters | No se han verificado drivers, mapas OEM, buffer ni commissioning |
+| Forecast AutoGluon-TimeSeries | Declarado/documentado; falta auditoría de artefacto, datos, reproducibilidad, API y despliegue |
+| Gemelos PCS/BESS/Load/System Energy | Arquitectura especificada; modelos y servicios pendientes |
 | Hardware M&A | Requisitos pendientes; no existe SKU/BOM aprobados |
 | PCS/BESS/BMS | Sin selección aprobada en la revisión |
 | Control supervisado Option B | Decisión arquitectónica; no implementación física verificada |
 | HIL/FAT/SAT | Evidencia de pruebas pendiente |
 
-## 4. Condición para declarar una capacidad implementada
+## 6. Condición para declarar una capacidad implementada
 
 Una capacidad sólo pasa a IMPLEMENTED cuando hay código versionado, configuración reproducible, pruebas automatizadas pertinentes, evidencia de ejecución y contrato de interfaz documentado. Las capacidades que interactúan con hardware requieren además manual/mapa OEM aplicable, pruebas de commissioning y V&V del sistema.
 
