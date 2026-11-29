@@ -38,3 +38,16 @@ The local SQLite outbox uses event_id as a unique key and retains published deli
 ## 6. Not in scope for revision 0.1
 
 Physical Modbus/CAN drivers, register maps, calibration, hardware commissioning, MQTT-to-PostgreSQL ingestion, command dispatch and safety functions.
+
+
+## 7. Consumer delivery/acknowledgement
+
+The gateway consumer uses MQTT 5 manual acknowledgement and a persistent session. A QoS 1 PUBLISH is acknowledged only after Platform API returns 200/201 with the same event_id, or after a permanently rejected envelope is durably written to the local quarantine store.
+
+- HTTP 401/403: identity/configuration error; do not ACK.
+- Network timeout, HTTP 408/425/429/5xx: transient; do not ACK and disconnect to allow broker redelivery.
+- Invalid schema/topic/payload or permanent API 4xx: quarantine first, then ACK.
+- QoS 0 input is quarantined but has no broker redelivery guarantee.
+- Platform API returns 200 for an identical event replay, 409 for same event_id with different content.
+
+This delivery design is at-least-once, not exactly-once. Downstream event_id deduplication is mandatory. A broker topic tenant segment is not an authenticated identity; API JWT verification, site scope and PostgreSQL RLS remain authoritative.

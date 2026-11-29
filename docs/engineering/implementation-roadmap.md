@@ -93,7 +93,7 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 ### Sprint B — contratos y Data Platform
 
-**Base añadida:** contrato MQTT/Edge, topic por tenant/site/asset/signal, publisher QoS 1 y outbox local ya están en repositorio. Aún no existe consumidor autenticado MQTT→PostgreSQL; no declarar la ruta de extremo a extremo cerrada.
+**Base añadida:** contrato MQTT/Edge, topic por tenant/site/asset/signal, publisher QoS 1, outbox local y consumidor MQTT→Platform API autenticado con JWT de gateway, manual ACK, sesión persistente, quarantine y retry-on-transient. API idempotente por event_id. CI aprobada (Platform API 9 tests; Edge 18 tests en cada SO). Queda ejecutar con IdP real, broker con TLS/ACL y entidades registradas.
 
 1. Fijar envelope canónico de telemetría y reglas de calidad/procedencia.
 2. Incorporar broker MQTT 5/TLS y ACL, sin mezclar WebRTC.
@@ -101,7 +101,7 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 4. Definir retención, particionamiento, índices y estrategia de archivado a partir de tasa real de eventos.
 5. Añadir auditoría y métricas de ingestión/latencia/pérdida.
 
-**Salida:** evento desde simulador → Edge adapter → MQTT → ingestion → PostgreSQL → API, con trazabilidad.
+**Salida:** evento sintético → Edge outbox → MQTT → subscriber autenticado → Platform API/RLS → PostgreSQL → API, con trazabilidad. La CI verifica componentes y contratos; el end-to-end local con IdP real sigue siendo una validación pendiente.
 
 ### Sprint C — Edge Acquisition
 

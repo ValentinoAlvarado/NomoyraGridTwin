@@ -29,3 +29,8 @@ No se habilitan drivers Modbus/CAN, registros escribibles ni comandos. Cada prot
     python -m pytest services/edge-runtime/tests -q
     python -m edge_runtime.cli simulate --count 10
     python -m edge_runtime.cli status
+
+
+## Estado de la integración MQTT → Platform API
+
+El consumidor ya está implementado y su CI pasa en Windows/Linux. Requiere un JWT RS256 emitido por el IdP real con role `telemetry_ingestor`, tenant_id y site_ids correctos. El cliente no tiene credenciales DB. Ver [NG-EDGE-IF-001](../engineering/edge-telemetry-interface.md) para semántica ACK/quarantine/retry. La configuración anónima local de Mosquitto no es adecuada para una red compartida.

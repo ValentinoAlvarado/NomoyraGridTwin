@@ -21,7 +21,8 @@ Resultados observados en GitHub Actions para Platform API CI run `46246404371`, 
 
 - **WebRTC client:** `npm ci`, `npm test` (5 tests) y `npm run build`: correctos.
 - **Canonical contracts:** validación de esquema y ejemplos, incluidas condiciones negativas: correcta.
-- **Platform API:** **9 passed in 1.47s**. CI ejecutó el smoke test runtime contra PostgreSQL 17 efímero (identidad/privilegios, cinco tablas RLS, tenant A/B, fail-closed y DDL denial), la suite SQLite y la prueba PostgreSQL de integridad/aislamiento. Health checks prueban respuesta 200 y readiness 503 sin filtrar detalles de conexión.
+- **Platform API:** **9 passed in 1.07s** en run `46248890871`, commit `5d4398d`. CI ejecutó smoke test runtime PostgreSQL 17, suite SQLite e integración PostgreSQL; además verifica idempotencia por `event_id` (replay idéntico HTTP 200; mismo ID con contenido distinto HTTP 409).
+- **Edge Runtime:** **18 passed in 0.88s en Ubuntu** y **18 passed in 3.98s en Windows** en run `46248890752`, mismo commit.
 - **Edge Runtime CI:** run `46247936868`, commit `0ec79a3`, finalizó correctamente: **10 passed in 0.26s en Ubuntu** y **10 passed in 0.54s en Windows**. La instalación de dependencias incluyó paho-mqtt 2.2.0.
 
 La advertencia de compatibilidad/deprecación del cliente de pruebas debe seguir vigilándose al actualizar FastAPI/Starlette/HTTPX.
@@ -80,7 +81,7 @@ La API recibe eventos ya normalizados y autenticados, valida su correspondencia 
 | Elemento | Estado de evidencia |
 |---|---|
 | Frontend principal de producto | Pendiente; el cliente WebRTC no es el frontend energético |
-| Edge Acquisition Runtime | Scaffold simulation-first: serie sintética, validación contra contrato MeasurementEvent, outbox SQLite, MQTT 5/QoS 1, reintento y TLS para brokers no locales; Edge Runtime CI: **10 passed en Ubuntu y 10 passed en Windows** | Sin drivers Modbus/CAN, consumidor MQTT→PostgreSQL, IDs de registro reales ni commissioning |
+| Edge Acquisition Runtime | Simulación, outbox SQLite, publisher MQTT 5/QoS 1 y consumidor MQTT→Platform API autenticado; quarantine durable y manual ACK; Edge CI: **18 passed en Windows y 18 passed en Ubuntu** | Sin drivers Modbus/CAN ni commissioning físico; la prueba con IdP/tokens reales queda pendiente |
 | PostgreSQL real | PostgreSQL 17 local; `nomoyra_grid_twin_dev` migrada hasta `0003_tenant_integrity_rls`; RLS/policies y smoke test de rol runtime verificados localmente |
 | MQTT/Mosquitto | Cliente MQTT 5 y configuración Mosquitto local loopback versionados; CI valida outbox y política TLS; broker local aún no probado en el equipo del propietario |
 | Modelo físico FV existente | Declarado; falta inspección de código, parámetros, interfaz y validación |
@@ -118,3 +119,15 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - Canonical Contracts CI: éxito.
 - Omniverse Streaming Client CI: pruebas unitarias y build de producción exitosos.
 - Alcance de esta evidencia: CI sobre un servicio PostgreSQL descartable. La evidencia local de migración/RLS y smoke test runtime está registrada por separado arriba; la CI no acredita el arranque HTTP local, la integración IdP ni pruebas físicas.
+
+
+## 11. MQTT gateway → Platform API — evidencia CI 29-11-2026
+
+- Commit `5d4398daf91550ed5c881055bc14c1d4d70e690e`.
+- Platform API CI run `46248890871`: **9 passed in 1.07s**, con PostgreSQL 17 efímero, RLS smoke test, integridad y pruebas de idempotencia de eventos.
+- Edge Runtime CI run `46248890752`: **18 passed in 0.88s (Ubuntu)** y **18 passed in 3.98s (Windows)**.
+- La ruta MQTT consume mensajes QoS 1 con manual acknowledgement. Sólo ACK tras la aceptación de Platform API o después de persistir una entrada permanente en quarantine SQLite.
+- Fallos 401/403, red, 408/425/429 y 5xx no se ACKean; el subscriber desconecta para que la sesión MQTT persistente permita redelivery.
+- Gateway config debe incluir tenant UUID, API URL y un RS256 bearer token real con rol `telemetry_ingestor` y scopes explícitos. El gateway no tiene DATABASE_URL ni PostgreSQL login.
+- El API aplica tenant desde principal JWT, verifica site/asset/device/signal, unidad, tipo, procedencia y protocolo; RLS sigue aplicando en PostgreSQL.
+- Queda pendiente prueba local end-to-end con IdP real, un Site/Asset/Device/Signal registrados y broker con credenciales/TLS/ACL. El broker anónimo/plaintext actual es loopback de desarrollo y no autentica gateways.
