@@ -61,6 +61,17 @@ def main() -> int:
                         rolcreaterole,
                         rolbypassrls,
                         has_schema_privilege(current_user, 'public', 'CREATE') AS schema_create,
+                        EXISTS (
+                            SELECT 1 FROM pg_class AS cls
+                            JOIN pg_namespace AS ns ON ns.oid = cls.relnamespace
+                            WHERE ns.nspname = 'public'
+                              AND cls.relkind IN ('r', 'p')
+                              AND cls.relowner = pg_roles.oid
+                        ) AS owns_public_table,
+                        EXISTS (
+                            SELECT 1 FROM pg_namespace AS ns
+                            WHERE ns.nspname = 'public' AND ns.nspowner = pg_roles.oid
+                        ) AS owns_public_schema,
                         has_table_privilege(current_user, 'public.sites', 'SELECT') AS can_select,
                         has_table_privilege(current_user, 'public.sites', 'INSERT') AS can_insert,
                         has_table_privilege(current_user, 'public.sites', 'UPDATE') AS can_update,
@@ -78,6 +89,8 @@ def main() -> int:
                         privileges.rolcreaterole,
                         privileges.rolbypassrls,
                         privileges.schema_create,
+                        privileges.owns_public_table,
+                        privileges.owns_public_schema,
                         privileges.can_delete,
                     )
                 ),
