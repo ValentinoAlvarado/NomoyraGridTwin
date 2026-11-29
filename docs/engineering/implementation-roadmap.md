@@ -28,13 +28,13 @@ La condición de cierre no es que las carpetas existan. Cada capacidad debe tene
 - Rama de trabajo: `feature/architecture-baseline-v0.2`; PR #1 permanece abierto y en borrador hacia `main`.
 - `main` no se modifica como parte de este plan.
 - La base Kit/Omniverse y la escena OpenUSD inicial existen.
-- El cliente React/TypeScript WebRTC conecta con una sesión Kit; su alcance es streaming remoto, no la UI energética principal.
+- El cliente React/TypeScript WebRTC conecta con una sesión Kit; su alcance es streaming remoto, no la UI energética principal. `apps/platform-web` ya ofrece consola React read-only para inventario/mediciones; CI typecheck/build Windows + Ubuntu correctos. IdP/OIDC y browser E2E pendientes.
 - `packages/contracts` contiene contratos JSON Schema.
 - `services/platform-api` contiene el primer vertical slice FastAPI de Site, Asset, Device, Signal y MeasurementEvent.
-- PostgreSQL 17 local: la base dedicada `nomoyra_grid_twin_dev` migró hasta `0003_tenant_integrity_rls`; cinco tablas de dominio tienen RLS y sus políticas tenant.
+- PostgreSQL 17 local: la base dedicada `nomoyra_grid_twin_dev` migró hasta `0003_tenant_integrity_rls`; cinco tablas de dominio tienen RLS y sus políticas tenant. CI API run `46249488084` pasó 11 pruebas, incluidos CORS restringido e idempotencia.
 - El smoke test del rol runtime pasó localmente: identidad `nomoyra_app`, DML permitido, DDL/DELETE/BYPASSRLS/ownership no permitidos, aislamiento de tenants y fail-closed sin contexto.
 - CI PostgreSQL 17 ha validado el smoke test y la suite de seguridad; la ejecución Platform API CI `46246404371` terminó con **9 passed**.
-- El propietario verificó en Windows Uvicorn: `/health/live`=200, `/health/ready`=200 y `/v1/sites` sin token=401. La suite local de la última revisión reportó **8 passed, 1 skipped** (el test PostgreSQL integrado queda activo en CI); `pip check` limpio y CUDA disponible en RTX 4060.
+- El propietario verificó en Windows Uvicorn: `/health/live`=200, `/health/ready`=200 y `/v1/sites` sin token=401. Suite local de una revisión anterior: **8 passed, 1 skipped**; pendiente repetir contra el último commit con idempotencia/CORS. `pip check` limpio y CUDA disponible en RTX 4060.
 - Se incorporó un Edge Acquisition Runtime simulation-first: perfil de señal sintética, validación del contrato canónico, outbox SQLite y publisher MQTT 5/QoS 1. CI multiso se agregó; todavía debe confirmar resultado.
 - Entorno local compartido: `.venv`, Python 3.13.2, PyTorch 2.9.0+cu128, torchvision 0.24.0+cu128; CUDA disponible en NVIDIA GeForce RTX 4060 Laptop GPU. No crear otro venv ni sustituir el runtime CUDA sin revisión.
 
@@ -81,7 +81,7 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 ### Sprint A — cerrar plataforma local (software)
 
-**Evidencia local completada:** Uvicorn arranca en Windows; health live/ready 200; rutas protegidas sin token 401; PostgreSQL runtime smoke PASS; suite local 8 passed, 1 skipped; CI Platform API 9 passed. Pendientes de Sprint A: IdP real, auditoría persistente, observabilidad/backup y endurecimiento de producción.
+**Evidencia:** Uvicorn local, health live/ready 200, bearer ausente 401, PostgreSQL runtime smoke PASS; CI Platform API más reciente 11 passed e incluye CORS. La suite local debe repetirse tras CORS/idempotencia. Pendientes de Sprint A: IdP/OIDC real, auditoría persistente, observabilidad/backups y endurecimiento de producción.
 
 1. Cerrar comportamiento de `/health/live` y `/health/ready`; readiness debe responder 503 sin filtrar detalles cuando PostgreSQL no responde.
 2. Ejecutar suite local, CI y verificación runtime PostgreSQL.
@@ -128,15 +128,15 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 **Salida:** cada gemelo posee contrato, modelo, parámetros/versionado, dominio de validez, evidencia y residuales.
 
-### Sprint E — frontend y visualización
+### Sprint E — frontend y visualización\n\n**Base añadida:** `apps/platform-web` contiene primera consola read-only: health API/DB, sites, activos, dispositivos, señales e histórico de mediciones. Typecheck/build CI correctos en Windows/Ubuntu. Token sólo en memoria y origen CORS restringido. OIDC Authorization Code + PKCE y browser E2E con proveedor real permanecen pendientes.
 
-1. Crear la UI principal de gestión energética, separada de la aplicación WebRTC.
+1. Ampliar la UI principal ya creada con tendencias, alarmas, filtros, exportaciones y visualización de balances, separada de la aplicación WebRTC.
 2. Implementar inventario, estado/calidad, históricos, alarmas, configuración y workflow.
 3. Enlazar entidades visuales mediante `asset_id`; Babylon.js/GLB para web y Kit/OpenUSD para ingeniería.
 4. Añadir roles y scopes desde el proveedor de identidad.
 5. Mantener comandos deshabilitados hasta G8/G9.
 
-**Salida:** interfaz usable de lectura/supervisión con visualización sincronizada y calidad visible.
+**Salida:** la consola read-only inicial está disponible; cierre G7 exige OIDC, UX/roles completos, tendencias/alarmas y vista 3D sincronizada a asset_id.
 
 ### Sprint F — control, hardware y liberación
 

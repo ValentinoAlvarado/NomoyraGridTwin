@@ -33,7 +33,7 @@ Nomoyra Grid Twin integra activos energéticos físicos, adquisición de datos, 
 |---|---|---|
 | Omniverse Kit | Aplicaciones `.kit` y escena `.usda` inicial | Base presente; extensiones de producto por auditar |
 | Streaming web | React + TypeScript + `@nvidia/ov-web-rtc` | Cliente integrado; prueba local Kit → Chrome e interacción de cámara reportada; reconexión y pérdida de red pendientes |
-| Frontend de producto | No se ha verificado una plataforma de gestión energética completa | Pendiente |
+| Frontend de producto | `apps/platform-web`: React/TypeScript, health, site context, inventario, señales y mediciones; bearer token en memoria; UI exclusivamente GET/solo lectura | Typecheck/build CI OK Windows + Ubuntu; IdP/OIDC y uso local con token real pendientes |
 | Backend y API | Platform API con registros Site/Asset/Device/Signal y eventos de medición normalizados; JWT RS256, SQLAlchemy, Alembic, PostgreSQL RLS y roles separados | Primer vertical slice; migración local `nomoyra_grid_twin_dev` hasta `0003_tenant_integrity_rls`; smoke test runtime local PASS; CI PostgreSQL valida aislamiento, DDL denial y suite de integración. IdP real y despliegue pendientes |
 | Edge Acquisition | Runtime simulation-first, outbox SQLite, MQTT 5/QoS 1 y consumidor tenant-scoped que reenvía por JWT a Platform API; quarantine y manual ACK | CI Edge 18/18 en Windows y Ubuntu; no hay drivers Modbus/CAN ni commissioning físico; IdP y broker production pendientes |
 | Twin Core / System Energy | Kernel de balance perfil-aware v0.1 con estados BALANCED/DEGRADED/IMBALANCED/INCOMPLETE; CI 9/9 en Windows y Ubuntu | Sin parámetros físicos hardcodeados; calibración y conexión a señales reales pendientes |
@@ -58,7 +58,23 @@ NomoyraGridTwin/
 └── diagrams/architecture/        # Fuentes PlantUML vigentes
 ```
 
-El frontend principal `apps/platform-web`, servicios de modelos/Twin Core, Command Service y despliegue reproducible aún están pendientes. Edge puede reenviar por MQTT a Platform API cuando se configura un JWT real de gateway; la integración con hardware real y el broker production siguen pendientes. `services/platform-api` y `packages/contracts` ya contienen el primer corte funcional y sus contratos, pero no representan la plataforma completa.
+El frontend `apps/platform-web` ya contiene una primera consola de consulta para el inventario, estado y telemetría; aún requiere integración OIDC real y validación local del propietario. Twin Core sólo dispone del kernel inicial de balance energético; PCS/BESS/Load, Command Service y despliegue reproducible siguen pendientes. Edge puede reenviar por MQTT a Platform API con un JWT real de gateway; hardware real y broker de producción siguen pendientes. `services/platform-api` y `packages/contracts` ya contienen el primer corte funcional y sus contratos, pero no representan la plataforma completa.
+
+## Ejecutar la consola de producto
+
+La consola principal de lectura es independiente de WebRTC/Omniverse. Desde la raíz:
+
+```powershell
+cd apps/platform-web
+Copy-Item .env.example .env
+npm install
+npm run build
+npm run dev
+```
+
+Abre `http://127.0.0.1:5173`. La API local en `APP_ENV=development` permite CORS sólo desde `localhost:5173` y `127.0.0.1:5173`. En otros entornos, define `CORS_ALLOWED_ORIGINS` con orígenes exactos, separados por comas; no uses `*` con bearer authentication.
+
+La consola requiere un token RS256 válido emitido por el IdP y lo mantiene únicamente en memoria. La entrada manual es un mecanismo temporal de desarrollo; OIDC Authorization Code + PKCE queda pendiente de seleccionar/configurar con el IdP real. No introduzcas tokens en variables `VITE_*`.
 
 ## Ejecutar el cliente de streaming
 

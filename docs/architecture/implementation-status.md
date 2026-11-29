@@ -12,16 +12,17 @@ Este registro separa lo observado en el repositorio, lo probado automáticamente
 | WebRTC client | React/TypeScript, `OVAppStreamer`, `StreamVideoElement`, SDK NVIDIA | No demuestra reconexión, recuperación ante pérdida de red ni operación de producción |
 | Configuración de streaming | `VITE_OMNI_SIGNALING_SERVER` y perfil del stream mediante entorno | No valida todas las topologías de red ni despliegues |
 | Contratos canónicos | JSON Schema Draft 2020-12 con nueve definiciones: Site, Asset, Device, Signal, MeasurementEvent, ModelManifest, CommandIntent, AuthorizedCommandEnvelope, CommandResult | No reemplaza validaciones runtime, autorización, integridad criptográfica ni límites físicos |
-| Platform API | FastAPI con registros Site/Asset/Device/Signal, ingesta/consulta MeasurementEvent, health checks y separación de credenciales runtime/migración | CI PostgreSQL 17: **9 pruebas superadas**; verificación PostgreSQL runtime local PASS; Uvicorn local arrancó y `/health/live` + `/health/ready` respondieron 200; `/v1/sites` sin token respondió 401 |
+| Platform API | FastAPI con registros Site/Asset/Device/Signal y MeasurementEvent, health, JWT RS256, tenant RLS, CORS restringido | CI PostgreSQL 17: **11 passed**; verificación runtime DB y Uvicorn/health local PASS; IdP real y browser E2E pendientes |\n| Platform Web | Consola React/TypeScript de consulta para sites, assets, devices, signals, mediciones y health; token sólo en memoria; CORS API de sólo lectura | Typecheck/build CI OK Windows + Ubuntu; integración OIDC y validación browser/local con IdP real pendientes |
 | CI | Workflows separados de WebRTC, contratos y Platform API | No sustituye commissioning de hardware ni pruebas integrales |
 
 ## 2. Pruebas automatizadas
 
-Resultados observados en GitHub Actions para Platform API CI run `46246404371`, commit `09dd3f7739d00fc236a1220c831289791c906ffe`, 29-11-2026:
+Resultados observados en GitHub Actions, 29-11-2026:
 
 - **WebRTC client:** `npm ci`, `npm test` (5 tests) y `npm run build`: correctos.
 - **Canonical contracts:** validación de esquema y ejemplos, incluidas condiciones negativas: correcta.
-- **Platform API:** **9 passed in 1.07s** en run `46248890871`, commit `5d4398d`. CI ejecutó smoke test runtime PostgreSQL 17, suite SQLite e integración PostgreSQL; además verifica idempotencia por `event_id` (replay idéntico HTTP 200; mismo ID con contenido distinto HTTP 409).
+- **Platform API:** **11 passed in 1.33s** en run `46249488084`, commit `4effe196`. CI ejecutó smoke test PostgreSQL 17, RLS, tenant scope, event_id idempotency, readiness fail-closed y CORS permitido/rechazado.
+- **Platform Web:** typecheck y build de producción correctos en Windows y Ubuntu, run `46249443996` (commit `c3c7d1b`). El run duplicado `pull_request` se canceló por concurrencia; el run `push` fue exitoso.
 - **Edge Runtime:** **18 passed in 0.88s en Ubuntu** y **18 passed in 3.98s en Windows** en run `46248890752`, mismo commit.
 - **Edge Runtime CI:** run `46247936868`, commit `0ec79a3`, finalizó correctamente: **10 passed in 0.26s en Ubuntu** y **10 passed in 0.54s en Windows**. La instalación de dependencias incluyó paho-mqtt 2.2.0.
 
@@ -64,23 +65,23 @@ Pendiente antes de despliegue/producción:
 
 La base de desarrollo local sí se migró y el smoke test de permisos/RLS pasó en Windows. Aún no se ha demostrado localmente el arranque HTTP con `nomoyra_app`, los endpoints health sobre PostgreSQL y el flujo completo de autorización mediante un IdP real. La CI PostgreSQL y la verificación local cubren ámbitos distintos.
 
-## 5. Edge Acquisition Runtime — revisión 0.1
+## 5. Platform Web — primera consola de producto\n\n- Aplicación separada en `apps/platform-web`; no reutiliza la pantalla de streaming Omniverse.\n- Navegación por resumen, activos, dispositivos, señales y mediciones; health de API/DB y contexto Site.\n- Los datos proceden de endpoints GET existentes; no hay POST, setpoints, mandos PCS/BESS ni ruta al actuador.\n- El bearer token se almacena sólo en estado React en memoria; se elimina al desconectar o recargar. No se escribe en localStorage, sessionStorage, cookies ni variables VITE.\n- La entrada manual de bearer es temporal; OIDC Authorization Code + PKCE requiere IdP real seleccionado.\n- Platform API restringe CORS: en desarrollo permite `localhost:5173` y `127.0.0.1:5173`; los otros entornos exigen una allowlist explícita. Métodos permitidos GET/OPTIONS y headers Authorization/Content-Type.\n- CI Platform Web run `46249443996`: typecheck/build exitosos en Windows y Ubuntu. No acredita aún la experiencia de browser contra un IdP real.\n\n## 6. Edge Acquisition Runtime — revisión 0.1
 
 - Código en `services/edge-runtime/`: perfil sintético, generador determinista, fábrica de MeasurementEvent con validación JSON Schema canónica, SQLite outbox, backoff y publisher MQTT 5/QoS 1.
 - El perfil de demostración está marcado `simulation_only=true`; los IDs son ficticios, la procedencia es SIMULATED y los valores no son mediciones ni límites físicos.
 - Broker local opcional en `infra/mqtt/compose.yaml`, con listener de desarrollo anónimo limitado a publicación de loopback en el host. No usar fuera del entorno local.
 - Los brokers no locales requieren CA TLS verificada; client certificate y credenciales se configuran externamente.
-- No existe todavía consumidor MQTT→PostgreSQL, validación de identidad del gateway, ACL real de tenant, driver Modbus/CAN, mapeo OEM, calibración ni commissioning.
+- El consumidor MQTT ya reenvía a Platform API con JWT de gateway y sin credenciales SQL; CI valida tenant/topic/payload, quarantine, manual ACK y retry. Quedan token real de IdP, broker TLS/ACL de producción, drivers Modbus/CAN, mapa OEM, calibración y commissioning.
 
-## 6. Alcance exacto de la ingesta de mediciones
+## 7. Alcance exacto de la ingesta de mediciones
 
-La API recibe eventos ya normalizados y autenticados, valida su correspondencia con tenant/site/asset/signal/device, unidad, tipo de valor, protocolo y política de procedencia, y registra timestamps separados junto con calidad y procedencia. Permite consultar por site, asset, signal y ventana temporal. Alembic tiene tres revisiones (`0001_registry`, `0002_measurements`, `0003_tenant_integrity_rls`); CI valida migraciones PostgreSQL y las pruebas funcionales ejercitan upgrade/downgrade sobre SQLite temporal. La tabla inicial no está particionada por tiempo; el diseño de particiones/retención queda sujeto a volumen real y política de conservación. El scaffold Edge genera muestras SIMULATED y conserva el outbox local con reintento; todavía no existe polling Modbus/CAN, consumidor MQTT→PostgreSQL, gateway físico, calibración ni commissioning de instrumentación.
+La API recibe eventos ya normalizados y autenticados, valida su correspondencia con tenant/site/asset/signal/device, unidad, tipo de valor, protocolo y política de procedencia, y registra timestamps separados junto con calidad y procedencia. Permite consultar por site, asset, signal y ventana temporal. Alembic tiene tres revisiones (`0001_registry`, `0002_measurements`, `0003_tenant_integrity_rls`); CI valida migraciones PostgreSQL y las pruebas funcionales ejercitan upgrade/downgrade sobre SQLite temporal. La tabla inicial no está particionada por tiempo; el diseño de particiones/retención queda sujeto a volumen real y política de conservación. El scaffold Edge genera muestras SIMULATED y conserva el outbox local con reintento. El consumidor MQTT→API está implementado; todavía no hay polling Modbus/CAN, gateway físico, calibración ni commissioning.
 
-## 7. Declarado o diseñado, pendiente de inspección/implementación
+## 8. Declarado o diseñado, pendiente de inspección/implementación
 
 | Elemento | Estado de evidencia |
 |---|---|
-| Frontend principal de producto | Pendiente; el cliente WebRTC no es el frontend energético |
+| Frontend de producto | Consola de lectura `apps/platform-web` implementada; CI typecheck/build aprobada. IdP/OIDC y browser E2E pendientes |
 | Edge Acquisition Runtime | Simulación, outbox SQLite, publisher MQTT 5/QoS 1 y consumidor MQTT→Platform API autenticado; quarantine durable y manual ACK; Edge CI: **18 passed en Windows y 18 passed en Ubuntu** | Sin drivers Modbus/CAN ni commissioning físico; la prueba con IdP/tokens reales queda pendiente |
 | Twin Core / System Energy | Kernel de balance por perfil off-grid/grid-connected con timestamps, freshness, skew, calidad, procedencia, residuo y estado de completitud | **9 passed en Windows y 9 passed en Ubuntu**; parámetros y señales proceden del caller; no es un modelo físico calibrado |
 | PostgreSQL real | PostgreSQL 17 local; `nomoyra_grid_twin_dev` migrada hasta `0003_tenant_integrity_rls`; RLS/policies y smoke test de rol runtime verificados localmente |
@@ -93,21 +94,21 @@ La API recibe eventos ya normalizados y autenticados, valida su correspondencia 
 | Control supervisado Option B | Decisión arquitectónica; no implementación física verificada |
 | HIL/FAT/SAT | Evidencia de pruebas pendiente |
 
-## 8. Condición para declarar una capacidad implementada
+## 9. Condición para declarar una capacidad implementada
 
 Una capacidad sólo pasa a IMPLEMENTED cuando hay código versionado, configuración reproducible, pruebas automatizadas pertinentes, evidencia de ejecución y contrato de interfaz documentado. Las capacidades que interactúan con hardware requieren además manual/mapa OEM aplicable, pruebas de commissioning y V&V del sistema.
 
 Los diagramas, archivos de configuración, carpetas, modelos CAD y especificaciones no acreditan por sí solos una función ejecutable.
 
 
-## 9. PostgreSQL tenant isolation (feature branch)
+## 10. PostgreSQL tenant isolation (feature branch)
 
 - Migration `0003_tenant_integrity_rls` enables RLS for Site, Asset, Device, Signal and MeasurementEvent on PostgreSQL.
 - The API derives `tenant_id` only from the verified RS256 principal and sets it as a transaction-local GUC. SQLAlchemy reapplies the setting after every transaction begins; commit/rollback clears it automatically.
 - Composite tenant/site foreign keys prevent cross-tenant and cross-site references between parent and child records.
 - `nomoyra_app` is separate from the non-login owner and migrator; it has no DDL or BYPASSRLS privilege.
 - GitHub Actions provisions a disposable PostgreSQL 17 database to validate migrations, RLS, referential integrity and runtime DDL denial.
-- Developer-local PostgreSQL (2026-11-29): roles `nomoyra_owner`, `nomoyra_migrator`, `nomoyra_app` and dedicated `nomoyra_grid_twin_dev` were provisioned and verified. Alembic successfully applied all three migrations; `alembic_version` reports `0003_tenant_integrity_rls`. RLS and all five tenant policies are active. Local `verify_local_postgres.py` passed all seven checks, including runtime role identity, effective grants, tenant A/B isolation, fail-closed behavior without context and DDL denial. Synthetic data was rolled back. The original `nomoyra_grid_twin` database was not modified. Pending: run the latest local health tests, start Uvicorn on Windows, and verify `/health/live` and `/health/ready` against this database.
+- Developer-local PostgreSQL (2026-11-29): roles `nomoyra_owner`, `nomoyra_migrator`, `nomoyra_app` and dedicated `nomoyra_grid_twin_dev` were provisioned and verified. Alembic successfully applied all three migrations; `alembic_version` reports `0003_tenant_integrity_rls`. RLS and all five tenant policies are active. Local `verify_local_postgres.py` passed all seven checks, including runtime role identity, effective grants, tenant A/B isolation, fail-closed behavior without context and DDL denial. Synthetic data was rolled back. The original `nomoyra_grid_twin` database was not modified. Pending: rerun the latest CORS/API tests locally and validate the Platform Web browser session with a real IdP-issued token.
 
 
 ### Evidencia CI — ejecución actualizada 29-11-2026
@@ -143,3 +144,12 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - Los estados `BALANCED`, `DEGRADED` e `IMBALANCED` distinguen el residual del estado/calidad de las fuentes. La tolerancia, freshness y skew son parámetros obligatorios del evaluador, no defaults universales.
 - CI run `46249150038`: **9 passed in 0.02s en Windows y 9 passed in 0.04s en Ubuntu**.
 - No constituye modelo PV/PCS/BESS calibrado, estimador SOC/SOH, optimizador, protección ni autorización de control. Las validaciones físicas quedan pendientes de señales reales y equipos.
+
+
+## 13. Platform Web + CORS — evidencia CI
+
+- Frontend read-only separado del viewer WebRTC, con consultas a sites/assets/devices/signals/measurements y health.
+- CI run `46249443996`: typecheck/build de Platform Web completados correctamente en Windows y Ubuntu.
+- Platform API CI run `46249488084`: **11 passed in 1.33s**, incluidos los dos casos CORS (localhost permitido y origen externo no incluido rechazado).
+- En desarrollo, CORS permite sólo los dos orígenes locales explícitos; en staging/production se requiere `CORS_ALLOWED_ORIGINS` exacto. Métodos GET/OPTIONS, headers Authorization/Content-Type, `allow_credentials=false`.
+- No se ha validado todavía el login con un IdP real. La consola usa entrada manual temporal de token y no conserva el bearer tras recargar.
