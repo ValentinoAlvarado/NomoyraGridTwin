@@ -120,13 +120,13 @@
       "model": "SDM120-M MID",
       "role": "AC_ENERGY_METER",
       "dimensions_mm_xyz": [
+        18,
         118,
-        64,
-        18
+        64
       ],
       "geometry_status": "CATALOG_ENVELOPE_VARIANT_CHECK_REQUIRED",
       "source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html",
-      "source_note": "Eastron catalog envelope indicates 118 mm length, 64 mm height and 18 mm width. Confirm this envelope against the exact SDM120-M MID order code and hardware revision before DIN layout.",
+      "source_note": "Eastron product/catalog documentation describes a 118 mm height, 18 mm width and 64 mm depth for the SDM120 family. Confirm this envelope against the exact SDM120-M MID order code and hardware revision before DIN layout.",
       "asset_id": null,
       "signal_ids": []
     },
