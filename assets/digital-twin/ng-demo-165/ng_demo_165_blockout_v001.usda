@@ -151,13 +151,14 @@ def Xform "World"
             custom string nomoyra:assetKey = "METER-DC-BAT-001"
             custom string nomoyra:manufacturer = "Eastron"
             custom string nomoyra:model = "DCM230-2"
-            custom string nomoyra:role = "LEGACY_REJECTED_DC_METER_PLACEHOLDER"
-            custom string nomoyra:selectionStatus = "REJECTED_FOR_12V_DC_VOLTAGE_MEASUREMENT"
+            custom string nomoyra:role = "DC_ENERGY_METER_CANDIDATE"
+            custom string nomoyra:selectionStatus = "HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED"
             custom bool nomoyra:activeInSystem = false
-            custom string nomoyra:replacementCandidate = "Eastron DCM230 (without -2)"
-            custom string nomoyra:warning = "DCM230-2 voltage input starts at 100 V DC; this nominal 12.8 V branch is incompatible."
-            custom string nomoyra:geometryStatus = "LEGACY_REJECTED_BLOCKOUT_ENVELOPE"
-            custom float3 nomoyra:dimensionsMm = (100, 63, 36)
+            custom bool nomoyra:includedInCandidateConfiguration = true
+            custom string nomoyra:candidateVariant = "DCM230-2 standard DC auxiliary variant described in 2024 series datasheet; exact full order code pending"
+            custom string nomoyra:warning = "2024 DCM230 series datasheet specifies DCM230-2 DC auxiliary supply 9-40V and voltage measurement 5-1000V DC; 2025 DCM230-2-150 manual lists 100-1000V. Exact SKU/revision must be confirmed by Eastron before purchase or wiring."
+            custom string nomoyra:geometryStatus = "LEGACY_ENVELOPE_VARIANT_NOT_CONFIRMED"
+            custom float3 nomoyra:dimensionsMm = (36, 100, 63)
             custom string nomoyra:assetId = "UNREGISTERED"
             double3 xformOp:translate = (42, 132, 13)
             uniform token[] xformOpOrder = ["xformOp:translate"]
@@ -166,7 +167,7 @@ def Xform "World"
                 double size = 1
                 color3f[] primvars:displayColor = [(0.80, 0.83, 0.85)]
                 uniform token primvars:displayColor:interpolation = "constant"
-                double3 xformOp:scale = (10, 6.3, 3.6)
+                double3 xformOp:scale = (3.6, 10, 6.3)
                 uniform token[] xformOpOrder = ["xformOp:scale"]
             }
         }
