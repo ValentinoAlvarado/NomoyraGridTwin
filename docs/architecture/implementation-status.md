@@ -82,11 +82,12 @@ La API recibe eventos ya normalizados y autenticados, valida su correspondencia 
 |---|---|
 | Frontend principal de producto | Pendiente; el cliente WebRTC no es el frontend energético |
 | Edge Acquisition Runtime | Simulación, outbox SQLite, publisher MQTT 5/QoS 1 y consumidor MQTT→Platform API autenticado; quarantine durable y manual ACK; Edge CI: **18 passed en Windows y 18 passed en Ubuntu** | Sin drivers Modbus/CAN ni commissioning físico; la prueba con IdP/tokens reales queda pendiente |
+| Twin Core / System Energy | Kernel de balance por perfil off-grid/grid-connected con timestamps, freshness, skew, calidad, procedencia, residuo y estado de completitud | **9 passed en Windows y 9 passed en Ubuntu**; parámetros y señales proceden del caller; no es un modelo físico calibrado |
 | PostgreSQL real | PostgreSQL 17 local; `nomoyra_grid_twin_dev` migrada hasta `0003_tenant_integrity_rls`; RLS/policies y smoke test de rol runtime verificados localmente |
 | MQTT/Mosquitto | Cliente MQTT 5 y configuración Mosquitto local loopback versionados; CI valida outbox y política TLS; broker local aún no probado en el equipo del propietario |
 | Modelo físico FV existente | Declarado; falta inspección de código, parámetros, interfaz y validación |
 | Forecast AutoGluon-TimeSeries | Declarado/documentado; falta auditoría de artefacto, datos, reproducibilidad, API y despliegue |
-| Gemelos PCS/BESS/Load/System Energy | Arquitectura especificada; modelos y servicios pendientes |
+| Gemelos PCS/BESS/Load/System Energy | Kernel System Energy balance v0.1 implementado; modelos físicos PCS/BESS/Load y modelo FV existente pendientes de auditoría/integración |
 | Hardware M&A | Requisitos pendientes; no existe SKU/BOM aprobados |
 | PCS/BESS/BMS | Sin selección aprobada en la revisión |
 | Control supervisado Option B | Decisión arquitectónica; no implementación física verificada |
@@ -131,3 +132,14 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - Gateway config debe incluir tenant UUID, API URL y un RS256 bearer token real con rol `telemetry_ingestor` y scopes explícitos. El gateway no tiene DATABASE_URL ni PostgreSQL login.
 - El API aplica tenant desde principal JWT, verifica site/asset/device/signal, unidad, tipo, procedencia y protocolo; RLS sigue aplicando en PostgreSQL.
 - Queda pendiente prueba local end-to-end con IdP real, un Site/Asset/Device/Signal registrados y broker con credenciales/TLS/ACL. El broker anónimo/plaintext actual es loopback de desarrollo y no autentica gateways.
+
+
+## 12. Twin Core — System Energy Balance v0.1
+
+- Servicio puro en `services/twin-core`; no depende de CUDA, FastAPI, broker ni equipo físico.
+- Sign convention: supply = PV + BESS discharge + grid import; demand = load + BESS charge + grid export + system losses.
+- Grid import/export sólo se permiten en `NG-GRID-CONNECTED-REF`; se rechazan dentro de `NG-OFFGRID-REF`.
+- Todos los canales requeridos se entregan explícitamente; las pérdidas nunca se asumen cero. Faltantes, timestamps fuera de freshness/future-skew, skew temporal excesivo, calidad inválida o procedencia no admitida producen `INCOMPLETE`.
+- Los estados `BALANCED`, `DEGRADED` e `IMBALANCED` distinguen el residual del estado/calidad de las fuentes. La tolerancia, freshness y skew son parámetros obligatorios del evaluador, no defaults universales.
+- CI run `46249150038`: **9 passed in 0.02s en Windows y 9 passed in 0.04s en Ubuntu**.
+- No constituye modelo PV/PCS/BESS calibrado, estimador SOC/SOH, optimizador, protección ni autorización de control. Las validaciones físicas quedan pendientes de señales reales y equipos.

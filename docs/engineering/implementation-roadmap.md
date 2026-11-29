@@ -117,11 +117,13 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 ### Sprint D — gemelos/modelos
 
+**Base añadida:** `services/twin-core` contiene System Energy Balance v0.1, con perfiles separados, freshness, timestamp skew, procedencia/calidad, incertidumbre y estados incomplete/degraded/imbalanced. CI pasa 9/9 en Windows y Ubuntu. No reemplaza modelo FV ni implementa todavía PCS/BESS/Load.
+
 1. Localizar e inspeccionar el código ejecutable del modelo FV declarado; no basta el manuscrito.
 2. Auditar el artefacto AutoGluon-TimeSeries, dataset, covariables, horizonte, splits temporales, reproducibilidad y API.
 3. Preservar ambos sistemas como artefactos separados; comparar salidas con mediciones.
 4. Implementar modelos PCS/BESS/Load/M&A basados en datasheets, manuales y ensayos.
-5. Construir System Energy Twin con signos explícitos, pérdidas, residuales, incertidumbre y balance por perfil.
+5. Extender el kernel System Energy Balance ya implementado con señales registradas, parámetros de sitio, incertidumbre metrológica y evidencia independiente.
 6. Probar co-simulación y FMI/FMU sólo cuando modelo, solver, timestep, licencia y necesidad estén definidos.
 
 **Salida:** cada gemelo posee contrato, modelo, parámetros/versionado, dominio de validez, evidencia y residuales.
