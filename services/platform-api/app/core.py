@@ -83,18 +83,6 @@ class Principal:
     site_ids: frozenset[str]
 
 
-def get_tenant_db(
-    session: Session = Depends(get_db),
-    principal: Principal = Depends(get_current_principal),
-) -> Generator[Session, None, None]:
-    """Yield a session scoped to the JWT tenant; scope is reapplied per transaction."""
-    session.info["nomoyra_tenant_id"] = str(principal.tenant_id)
-    try:
-        yield session
-    finally:
-        session.info.pop("nomoyra_tenant_id", None)
-
-
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -142,6 +130,17 @@ def get_current_principal(
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
+
+def get_tenant_db(
+    session: Session = Depends(get_db),
+    principal: Principal = Depends(get_current_principal),
+) -> Generator[Session, None, None]:
+    """Yield a session scoped to the JWT tenant; scope is reapplied per transaction."""
+    session.info["nomoyra_tenant_id"] = str(principal.tenant_id)
+    try:
+        yield session
+    finally:
+        session.info.pop("nomoyra_tenant_id", None)
 
 def require_roles(*allowed: str):
     def dependency(principal: Principal = Depends(get_current_principal)) -> Principal:
