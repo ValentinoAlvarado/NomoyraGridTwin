@@ -100,6 +100,7 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 ### Evidencia CI — commit `d4ad24360bc953e44d66dbd6cd7086eec969531f`
 
 - Platform API CI: PostgreSQL 17 efímero provisionado con roles separados; Alembic aplicó `0003_tenant_integrity_rls` con el rol migrator; suite completa: **7 passed**.
+- Platform API CI run `46245729025` (commit `6922d0ae7180d4439ab7a6b69e5e21e80a3c1a44`): nuevo `verify_local_postgres.py` terminó con todos los checks **PASS** (rol runtime, privilegios DML, ownership/DDL denegados, cinco tablas RLS/policies, aislamiento tenant A/B y contexto ausente); suite posterior: **7 passed in 0.99s**.
 - Las pruebas verificaron lectura aislada por tenant, re-aplicación del contexto de tenant en sesiones API, rechazo de una relación Asset→Site entre tenants y denegación de DDL al rol runtime `nomoyra_app`.
 - Los mensajes de error de PostgreSQL observados durante la prueba negativa corresponden a las violaciones esperadas de FK y permisos; el job terminó en éxito.
 - Canonical Contracts CI: éxito.
