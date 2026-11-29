@@ -12,18 +12,18 @@ Este registro separa lo observado en el repositorio, lo probado automáticamente
 | WebRTC client | React/TypeScript, `OVAppStreamer`, `StreamVideoElement`, SDK NVIDIA | No demuestra reconexión, recuperación ante pérdida de red ni operación de producción |
 | Configuración de streaming | `VITE_OMNI_SIGNALING_SERVER` y perfil del stream mediante entorno | No valida todas las topologías de red ni despliegues |
 | Contratos canónicos | JSON Schema Draft 2020-12 con nueve definiciones: Site, Asset, Device, Signal, MeasurementEvent, ModelManifest, CommandIntent, AuthorizedCommandEnvelope, CommandResult | No reemplaza validaciones runtime, autorización, integridad criptográfica ni límites físicos |
-| Platform API | FastAPI con registros Site/Asset/Device/Signal, ingesta/consulta MeasurementEvent, separación de credenciales de runtime/migración y scripts de roles PostgreSQL | CI PostgreSQL 17 con 7 pruebas de seguridad; base local dedicada migrada hasta `0003_tenant_integrity_rls`; quedan pruebas locales del rol runtime y de los endpoints |
+| Platform API | FastAPI con registros Site/Asset/Device/Signal, ingesta/consulta MeasurementEvent, health checks y separación de credenciales runtime/migración | CI PostgreSQL 17 con smoke test RLS/DDL y **9 pruebas superadas**; base local dedicada migrada hasta `0003_tenant_integrity_rls`; smoke test runtime local PASS. Health HTTP local pendiente |
 | CI | Workflows separados de WebRTC, contratos y Platform API | No sustituye commissioning de hardware ni pruebas integrales |
 
 ## 2. Pruebas automatizadas
 
-Resultados observados en GitHub Actions para el commit `d4ad24360bc953e44d66dbd6cd7086eec969531f` (y evidencia documental posterior en `931989d`):
+Resultados observados en GitHub Actions para Platform API CI run `46246404371`, commit `09dd3f7739d00fc236a1220c831289791c906ffe`, 29-11-2026:
 
 - **WebRTC client:** `npm ci`, `npm test` (5 tests) y `npm run build`: correctos.
 - **Canonical contracts:** validación de esquema y ejemplos, incluidas condiciones negativas: correcta.
-- **Platform API:** suite con **7 pruebas superadas** en CI usando PostgreSQL 17 efímero para migraciones, RLS, aislamiento multi-tenant, FK tenant/site compuestas y denegación DDL al rol runtime. La suite funcional SQLite mantiene cobertura de los endpoints, contratos y migraciones.
+- **Platform API:** **9 passed in 1.47s**. CI ejecutó el smoke test runtime contra PostgreSQL 17 efímero (identidad/privilegios, cinco tablas RLS, tenant A/B, fail-closed y DDL denial), la suite SQLite y la prueba PostgreSQL de integridad/aislamiento. Health checks prueban respuesta 200 y readiness 503 sin filtrar detalles de conexión.
 
-En la prueba de API se presenta una advertencia de deprecación de Starlette TestClient/HTTPX; no falla la CI, pero debe resolverse al actualizar la estrategia de cliente de pruebas.
+La advertencia de compatibilidad/deprecación del cliente de pruebas debe seguir vigilándose al actualizar FastAPI/Starlette/HTTPX.
 
 ## 3. Validación local reportada por el propietario
 
@@ -52,13 +52,12 @@ Implementado en el primer vertical slice:
 
 Pendiente antes de despliegue/producción:
 
-- Ejecutar la prueba de humo local `services/platform-api/scripts/verify_local_postgres.py` con la credencial runtime `nomoyra_app`; verificar identidad, privilegios efectivos, RLS fail-closed, aislamiento sintético y denegación DDL.
-- Ejecutar localmente la suite `python -m pytest services/platform-api/tests -q` y resolver cualquier diferencia Windows/PostgreSQL.
+- Repetir después de cada cambio la prueba local `services/platform-api/scripts/verify_local_postgres.py` con `nomoyra_app` y la suite local `python -m pytest services/platform-api/tests -q`; la última ejecución local reportada fue **6 passed, 1 skipped** antes de añadir los dos nuevos health tests. La nueva revisión requiere repetirla.
 - Completar integración del proveedor de identidad (IdP), obtener clave pública RS256, issuer y audience reales; validar tokens de extremo a extremo.
 - Añadir persistencia de audit events, rotación de claves, rate limits y revisión formal de seguridad.
 - Añadir pruebas de carga, observabilidad, backups y recuperación.
 
-La base de desarrollo local sí se migró; aún no se ha demostrado localmente el flujo completo de autorización HTTP ni la denegación DDL/RLS bajo la identidad runtime. La CI PostgreSQL y la verificación local cubren ámbitos distintos.
+La base de desarrollo local sí se migró y el smoke test de permisos/RLS pasó en Windows. Aún no se ha demostrado localmente el arranque HTTP con `nomoyra_app`, los endpoints health sobre PostgreSQL y el flujo completo de autorización mediante un IdP real. La CI PostgreSQL y la verificación local cubren ámbitos distintos.
 
 ## 5. Alcance exacto de la ingesta de mediciones
 
@@ -70,7 +69,7 @@ La API recibe eventos ya normalizados y autenticados, valida su correspondencia 
 |---|---|
 | Frontend principal de producto | Pendiente; el cliente WebRTC no es el frontend energético |
 | Telemetría/ingesta Edge | No se han verificado drivers, mapas OEM, buffer ni commissioning |
-| PostgreSQL real | PostgreSQL 17 local; `nomoyra_grid_twin_dev` migrada hasta `0003_tenant_integrity_rls`; RLS activo y cinco políticas verificadas; pruebas runtime todavía pendientes |
+| PostgreSQL real | PostgreSQL 17 local; `nomoyra_grid_twin_dev` migrada hasta `0003_tenant_integrity_rls`; RLS/policies y smoke test de rol runtime verificados localmente |
 | MQTT/Mosquitto | Servicio local reportado; integración de plataforma pendiente |
 | Modelo físico FV existente | Declarado; falta inspección de código, parámetros, interfaz y validación |
 | Forecast AutoGluon-TimeSeries | Declarado/documentado; falta auditoría de artefacto, datos, reproducibilidad, API y despliegue |
@@ -94,15 +93,16 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - Composite tenant/site foreign keys prevent cross-tenant and cross-site references between parent and child records.
 - `nomoyra_app` is separate from the non-login owner and migrator; it has no DDL or BYPASSRLS privilege.
 - GitHub Actions provisions a disposable PostgreSQL 17 database to validate migrations, RLS, referential integrity and runtime DDL denial.
-- Developer-local PostgreSQL (2026-11-29): roles `nomoyra_owner`, `nomoyra_migrator`, `nomoyra_app` and dedicated `nomoyra_grid_twin_dev` were provisioned and verified in prior local inspection. Alembic successfully applied `0001_registry`, `0002_measurements`, and `0003_tenant_integrity_rls` using the configured migration URL. `alembic_version` reports `0003_tenant_integrity_rls`. `pg_tables` confirms `rowsecurity=true` for `sites`, `assets`, `devices`, `signals`, and `measurement_events`; `pg_policies` confirms the matching five `FOR ALL` tenant policies. The original `nomoyra_grid_twin` database was not modified. Pending: verify runtime login/privileges and local RLS fail-closed behavior under `nomoyra_app`, run the API test suite against this configuration, and perform local HTTP health checks.
+- Developer-local PostgreSQL (2026-11-29): roles `nomoyra_owner`, `nomoyra_migrator`, `nomoyra_app` and dedicated `nomoyra_grid_twin_dev` were provisioned and verified. Alembic successfully applied all three migrations; `alembic_version` reports `0003_tenant_integrity_rls`. RLS and all five tenant policies are active. Local `verify_local_postgres.py` passed all seven checks, including runtime role identity, effective grants, tenant A/B isolation, fail-closed behavior without context and DDL denial. Synthetic data was rolled back. The original `nomoyra_grid_twin` database was not modified. Pending: run the latest local health tests, start Uvicorn on Windows, and verify `/health/live` and `/health/ready` against this database.
 
 
-### Evidencia CI — commit `d4ad24360bc953e44d66dbd6cd7086eec969531f`
+### Evidencia CI — ejecución actualizada 29-11-2026
 
 - Platform API CI: PostgreSQL 17 efímero provisionado con roles separados; Alembic aplicó `0003_tenant_integrity_rls` con el rol migrator; suite completa: **7 passed**.
-- Platform API CI run `46245729025` (commit `6922d0ae7180d4439ab7a6b69e5e21e80a3c1a44`): nuevo `verify_local_postgres.py` terminó con todos los checks **PASS** (rol runtime, privilegios DML, ownership/DDL denegados, cinco tablas RLS/policies, aislamiento tenant A/B y contexto ausente); suite posterior: **7 passed in 0.99s**.
+- Platform API CI run `46245729025` validated the runtime smoke check and **7 passed**.
+- Platform API CI run `46246404371` (commit `09dd3f7739d00fc236a1220c831289791c906ffe`): smoke check runtime con todos los checks **PASS**; suite completa **9 passed in 1.47s**, incluidos health live/ready y readiness failure sin filtrar detalles internos.
 - Las pruebas verificaron lectura aislada por tenant, re-aplicación del contexto de tenant en sesiones API, rechazo de una relación Asset→Site entre tenants y denegación de DDL al rol runtime `nomoyra_app`.
 - Los mensajes de error de PostgreSQL observados durante la prueba negativa corresponden a las violaciones esperadas de FK y permisos; el job terminó en éxito.
 - Canonical Contracts CI: éxito.
 - Omniverse Streaming Client CI: pruebas unitarias y build de producción exitosos.
-- Alcance de esta evidencia: CI sobre un servicio PostgreSQL descartable. La evidencia local de migración/RLS está registrada por separado arriba; la CI no acredita la ejecución del smoke test runtime en el equipo del propietario.
+- Alcance de esta evidencia: CI sobre un servicio PostgreSQL descartable. La evidencia local de migración/RLS y smoke test runtime está registrada por separado arriba; la CI no acredita el arranque HTTP local, la integración IdP ni pruebas físicas.
