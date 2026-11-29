@@ -26,6 +26,7 @@ import { DirectConfig, StreamEvent, StreamType, EventAction, EventStatus } from 
 import ReactDOM from 'react-dom/client';
 import OVAppStreamer from './react-component/OVAppStreamer';
 import type { ViewProps } from './react-component/OVAppStreamConfig';
+import { resolveStreamSettings } from './config/streamConfig';
 
 interface AppState {
     streamReady: boolean;
@@ -45,17 +46,25 @@ class StreamingApp {
         const reactStreamRoot = document.getElementById('react-stream-root');
         const loadingStreamMessage = document.getElementById('loading-stream-message');
         const errorMessage = document.getElementById('error-message');
+
         if (!reactStreamRoot || !loadingStreamMessage || !errorMessage) {
             console.error('Missing DOM elements');
             return;
         }
-        const setDisplay = (el, val) => { if (el) el.style.display = val; };
+
+        const setDisplay = (element: HTMLElement, display: string) => {
+            element.style.display = display;
+        };
+
         if (this.state.streamFailed) {
             setDisplay(reactStreamRoot, 'none');
             setDisplay(loadingStreamMessage, 'none');
             setDisplay(errorMessage, 'flex');
+
             const errorText = document.getElementById('error-message-text');
-            if (errorText) errorText.textContent = this.state.errorMessage;
+            if (errorText) {
+                errorText.textContent = this.state.errorMessage;
+            }
         } else if (this.state.streamReady) {
             setDisplay(reactStreamRoot, 'block');
             setDisplay(loadingStreamMessage, 'none');
@@ -65,8 +74,7 @@ class StreamingApp {
             setDisplay(loadingStreamMessage, 'flex');
             setDisplay(errorMessage, 'none');
         }
-        }
-
+    }
 
     public async initialize() {
         this.renderReactStreamView();
@@ -79,25 +87,46 @@ class StreamingApp {
             console.error('react-stream-root element not found');
             return;
         }
+
         if (!this.reactRoot) {
             this.reactRoot = ReactDOM.createRoot(host);
         }
+
+        const settingsResult = resolveStreamSettings(
+            {
+                VITE_OMNI_SIGNALING_SERVER: import.meta.env.VITE_OMNI_SIGNALING_SERVER,
+                VITE_OMNI_STREAM_WIDTH: import.meta.env.VITE_OMNI_STREAM_WIDTH,
+                VITE_OMNI_STREAM_HEIGHT: import.meta.env.VITE_OMNI_STREAM_HEIGHT,
+                VITE_OMNI_STREAM_FPS: import.meta.env.VITE_OMNI_STREAM_FPS,
+            },
+            import.meta.env.PROD
+        );
+
+        if (!settingsResult.ok) {
+            this.state.streamReady = false;
+            this.state.streamFailed = true;
+            this.state.errorMessage = settingsResult.error;
+            this.updateUI();
+            return;
+        }
+
+        const settings = settingsResult.settings;
         const streamConfig: DirectConfig = {
             videoElementId: 'remote-video',
-            signalingServer: '127.0.0.1',
-            width: 1920,
-            height: 1080,
-            fps: 60,
+            signalingServer: settings.signalingServer,
+            width: settings.width,
+            height: settings.height,
+            fps: settings.fps,
             onStart: (message: StreamEvent) => {
                 console.log('Stream start callback:', message);
+
                 if (message.action === EventAction.START) {
                     if (message.status === EventStatus.SUCCESS) {
                         console.log('Stream ready - updating UI');
                         this.state.streamReady = true;
                         this.state.streamFailed = false;
                         this.updateUI();
-                    }
-                    else if (message.status === EventStatus.ERROR) {
+                    } else if (message.status === EventStatus.ERROR) {
                         console.error('Stream start error:', message.info);
                         this.state.streamFailed = true;
                         this.state.errorMessage = `${message.info || 'Unknown error'}`;
@@ -105,7 +134,7 @@ class StreamingApp {
                     }
                 }
             },
-            onCustomEvent: (message: any) => {
+            onCustomEvent: (message: unknown) => {
                 console.log('Custom event:', message);
             },
             onStop: (message: StreamEvent) => {
@@ -115,16 +144,17 @@ class StreamingApp {
                 this.updateUI();
             },
         };
+
         const viewProps: ViewProps = {
             stream: {
                 streamSource: StreamType.DIRECT,
                 streamConfig,
-            }
+            },
         };
+
         this.reactRoot.render(<OVAppStreamer {...viewProps} />);
     }
 }
 
-// Initialize the application
 const app = new StreamingApp();
 void app.initialize();
