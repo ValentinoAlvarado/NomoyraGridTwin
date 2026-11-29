@@ -14,7 +14,7 @@ Documents:
 - 2024 DCM230 Series datasheet: https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf
 - DCM230-2 User Manual V2.0 (2025): https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf
 
-The 2024 series datasheet describes DCM230-2 as 9–40 V DC auxiliary supply and 5–1000 V DC measurement input. The 2025 user manual lists DCM230-2-150 at 100–1000 V DC and other current models with no voltage range in the model table.
+The 2024 DCM230 series datasheet describes standard DCM230-2 as 9–40 V DC auxiliary supply and 5–1000 V DC measurement input. The 2025 DCM230-2 V2.0 user manual lists DCM230-2-150 at 100–1000 V DC and other current-rated models without a voltage range in the model table. The 2024 wiring drawings also appear to swap the labels/terminal arrangements of DCM230-1 and DCM230-2 relative to the ordering table.
 
 Please provide:
 1. The exact complete order code(s) for a meter that measures DC voltage starting below 12.8 V and supports the intended low-voltage branch.
@@ -27,7 +27,7 @@ Please provide:
 8. Dimensioned mechanical drawing and STEP/IGES, or a direct official CAD download.
 9. CAD use/redistribution terms and current lead time/quotation.
 
-Please clearly distinguish DCM230, DCM230-1, DCM230-2 and any DCM230-2 MID/ETL variants.
+Please clearly distinguish the standard DCM230 series, DCM230-1, standard DCM230-2, DCM230-2-150/200/300 etc., and separately certified DCM230-2 MID/ETL variants. Confirm which exact full order code has a 5V minimum measured DC voltage, which has the 9–40V DC auxiliary, the correct terminal wiring (the 2024 diagram appears label-reversed), and provide the corrected wiring drawing. We will not accept a generic family answer.
 
 Best regards,
 Nomoyra Grid Twin — NG-DEMO-165
@@ -105,3 +105,7 @@ Solicitar cotización únicamente después del unifilar/layout aprobado:
 - Shunt exacto del medidor y accesorios de montaje.
 - Prensaestopas, conectores, ferrules, terminales, cables y etiquetado con MPN y ratings.
 Exigir marca/fabricante, datasheet, curva/ratings, certificaciones aplicables, lote, disponibilidad, IGV y condiciones de garantía. No aceptar “equivalente” sin revisión del ingeniero eléctrico.
+
+
+### Document-control note — Eastron
+The 2024 DCM230 datasheet is internally inconsistent: its ordering-options table says DCM230-1 has 85–276VAC auxiliary and DCM230-2 has 9–40VDC auxiliary, but the page-2 wiring diagrams label a DC auxiliary next to DCM230-1 and AC L/N terminals next to DCM230-2, opposite to the table. Eastron must explicitly confirm/correct the wiring diagram as well as the exact order-code range. Do not wire from that drawing until corrected.
