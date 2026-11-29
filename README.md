@@ -32,9 +32,9 @@ Nomoyra Grid Twin integra activos energéticos físicos, adquisición de datos, 
 | Área | Evidencia en el repositorio | Estado |
 |---|---|---|
 | Omniverse Kit | Aplicaciones `.kit` y escena `.usda` inicial | Base presente; extensiones de producto por auditar |
-| Streaming web | React + TypeScript + `@nvidia/ov-web-rtc` | Cliente integrado; conexión remota y operación real pendientes de prueba |
+| Streaming web | React + TypeScript + `@nvidia/ov-web-rtc` | Cliente integrado; prueba local Kit → Chrome e interacción de cámara reportada; reconexión y pérdida de red pendientes |
 | Frontend de producto | No se ha verificado una plataforma de gestión energética completa | Pendiente |
-| Backend y API | No se ha verificado implementación de servicios propios | Pendiente |
+| Backend y API | Platform API inicial con registros Site/Asset/Device/Signal, JWT RS256, SQLAlchemy y migración Alembic | Primer vertical slice; CI con 5 pruebas superadas sobre SQLite en memoria; PostgreSQL real pendiente |
 | Telemetría OT | No se han verificado drivers, mapas OEM ni commissioning | Pendiente |
 | Modelos FV/forecast | Declarados en documentación y manuscrito | Código, artefactos y reproducibilidad pendientes de auditoría |
 | Supervisión BESS/PCS | Decisión de arquitectura | Implementación física no verificada |
@@ -56,7 +56,7 @@ NomoyraGridTwin/
 └── diagrams/architecture/        # Fuentes PlantUML vigentes
 ```
 
-Los directorios `apps/platform-web`, `services`, `packages/contracts`, `database` e `infrastructure` se incorporarán cuando existan módulos, contratos y despliegues verificables. No se crean carpetas vacías como sustituto de implementación.
+El frontend principal `apps/platform-web`, los servicios de telemetría/modelos/control y la infraestructura de despliegue aún están pendientes. `services/platform-api` y `packages/contracts` ya contienen el primer corte funcional y sus contratos, pero no representan la plataforma completa.
 
 ## Ejecutar el cliente de streaming
 
