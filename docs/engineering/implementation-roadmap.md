@@ -33,7 +33,9 @@ La condición de cierre no es que las carpetas existan. Cada capacidad debe tene
 - `services/platform-api` contiene el primer vertical slice FastAPI de Site, Asset, Device, Signal y MeasurementEvent.
 - PostgreSQL 17 local: la base dedicada `nomoyra_grid_twin_dev` migró hasta `0003_tenant_integrity_rls`; cinco tablas de dominio tienen RLS y sus políticas tenant.
 - El smoke test del rol runtime pasó localmente: identidad `nomoyra_app`, DML permitido, DDL/DELETE/BYPASSRLS/ownership no permitidos, aislamiento de tenants y fail-closed sin contexto.
-- CI PostgreSQL 17 ha validado el smoke test y la suite de seguridad. Los resultados de la ejecución más reciente con las pruebas de health quedan vinculados al último workflow de CI, no se presuponen aquí.
+- CI PostgreSQL 17 ha validado el smoke test y la suite de seguridad; la ejecución Platform API CI `46246404371` terminó con **9 passed**.
+- El propietario verificó en Windows Uvicorn: `/health/live`=200, `/health/ready`=200 y `/v1/sites` sin token=401. La suite local de la última revisión reportó **8 passed, 1 skipped** (el test PostgreSQL integrado queda activo en CI); `pip check` limpio y CUDA disponible en RTX 4060.
+- Se incorporó un Edge Acquisition Runtime simulation-first: perfil de señal sintética, validación del contrato canónico, outbox SQLite y publisher MQTT 5/QoS 1. CI multiso se agregó; todavía debe confirmar resultado.
 - Entorno local compartido: `.venv`, Python 3.13.2, PyTorch 2.9.0+cu128, torchvision 0.24.0+cu128; CUDA disponible en NVIDIA GeForce RTX 4060 Laptop GPU. No crear otro venv ni sustituir el runtime CUDA sin revisión.
 
 ### 2.2 Sistema físico y hardware
@@ -79,6 +81,8 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 ### Sprint A — cerrar plataforma local (software)
 
+**Evidencia local completada:** Uvicorn arranca en Windows; health live/ready 200; rutas protegidas sin token 401; PostgreSQL runtime smoke PASS; suite local 8 passed, 1 skipped; CI Platform API 9 passed. Pendientes de Sprint A: IdP real, auditoría persistente, observabilidad/backup y endurecimiento de producción.
+
 1. Cerrar comportamiento de `/health/live` y `/health/ready`; readiness debe responder 503 sin filtrar detalles cuando PostgreSQL no responde.
 2. Ejecutar suite local, CI y verificación runtime PostgreSQL.
 3. Ejecutar Uvicorn contra la base dedicada y comprobar ambos health endpoints.
@@ -89,6 +93,8 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 ### Sprint B — contratos y Data Platform
 
+**Base añadida:** contrato MQTT/Edge, topic por tenant/site/asset/signal, publisher QoS 1 y outbox local ya están en repositorio. Aún no existe consumidor autenticado MQTT→PostgreSQL; no declarar la ruta de extremo a extremo cerrada.
+
 1. Fijar envelope canónico de telemetría y reglas de calidad/procedencia.
 2. Incorporar broker MQTT 5/TLS y ACL, sin mezclar WebRTC.
 3. Implementar ingesta asíncrona, validación, idempotencia/deduplicación y DLQ.
@@ -98,6 +104,8 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 **Salida:** evento desde simulador → Edge adapter → MQTT → ingestion → PostgreSQL → API, con trazabilidad.
 
 ### Sprint C — Edge Acquisition
+
+**Base añadida:** fuente de temperatura sintética, normalizador MeasurementEvent v1.0, calidad BAD fuera de rango, persistencia SQLite y retry/backoff. Todo el perfil de ejemplo está marcado simulation-only y usa IDs ficticios.
 
 1. Implementar primero interfaces/adaptadores simulados con contratos.
 2. Añadir registro de dispositivos, mapa de señales y configuración versionada.
