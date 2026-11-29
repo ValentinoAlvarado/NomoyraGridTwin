@@ -1,0 +1,53 @@
+name: Omniverse Streaming Client CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/architecture-baseline-v0.2
+    paths:
+      - "apps/omniverse-streaming/**"
+      - ".github/workflows/omniverse-streaming-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "apps/omniverse-streaming/**"
+      - ".github/workflows/omniverse-streaming-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omniverse-streaming-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Install, test and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/omniverse-streaming
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/omniverse-streaming/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build production bundle
+        env:
+          VITE_OMNI_SIGNALING_SERVER: ci.invalid
+        run: npm run build
