@@ -40,7 +40,7 @@ Desde C:\Projects\NomoyraGridTwin:
 
 ## Respaldo seguro fuera del repositorio
 
-El script adjunto LOCAL_UNTRACKED_BACKUP.ps1:
+El script versionado scripts/LOCAL_UNTRACKED_BACKUP.ps1:
 - Confirma que se ejecuta dentro del repo esperado.
 - Copia sólo los seis paths reportados a una carpeta hermana con timestamp.
 - Crea inventario SHA-256 de origen y copia.
@@ -48,7 +48,7 @@ El script adjunto LOCAL_UNTRACKED_BACKUP.ps1:
 - Se niega a sobrescribir una carpeta de backup existente.
 
 Ejecutar desde el root:
-    powershell -ExecutionPolicy Bypass -File .\LOCAL_UNTRACKED_BACKUP.ps1
+    powershell -ExecutionPolicy Bypass -File .\scripts\LOCAL_UNTRACKED_BACKUP.ps1
 
 Después revisar que las sumas SHA-256 de origen/copia coincidan. Sólo entonces inspeccionar los archivos y clasificarlos como fuente, generado reproducible o artefacto que debe versionarse. Revisar package-lock.json, SQL, SVG, UML y public/ individualmente.
 
