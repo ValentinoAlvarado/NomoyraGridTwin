@@ -7,7 +7,7 @@ Status: L0 conceptual visual blockout
 
 ## What this is
 
-A first native OpenUSD scene for the proposed NG-DEMO-165 energy bench. It places envelope proxies for the CSUN165-36M PV module, EPEVER XTRA2210N-XDS2 MPPT, LiTech LP12100GB001 battery, EPEVER IP500-12-Plus inverter, two legacy Eastron DCM230-2 placeholders (now rejected for the 12.8 V DC branches), Eastron SDM120-M MID AC meter, conceptual Nomoyra NG-DAQ-S3-R1 PCB and conceptual resistive load bank.
+A first native OpenUSD scene for the proposed NG-DEMO-165 energy bench. It places envelope proxies for the CSUN165-36M PV module, EPEVER XTRA2210N-XDS2 MPPT, LiTech LP12100GB001 battery, EPEVER IP500-12-Plus inverter, two Eastron DCM230-series candidate placeholders (both on HOLD pending exact order-code, voltage-range and wiring confirmation from OEM), Eastron SDM120-M MID AC meter, conceptual Nomoyra NG-DAQ-S3-R1 PCB and conceptual resistive load bank.
 
 Each asset is a separate USD prim with custom semantic metadata: assetKey, manufacturer, model, role, geometry status, dimensions and an unregistered asset-ID placeholder.
 
