@@ -362,3 +362,24 @@ C:\Projects\NomoyraGridTwin_local_untracked_backup_20261129_150246
 El comando Remove-Item se ejecutó dentro de la rama if y PowerShell imprimió "Carpeta de backup eliminada.". Los errores posteriores "elseif is not recognized" y "else is not recognized" ocurrieron porque el usuario introdujo esas cláusulas después de que el bloque if ya había terminado y ejecutado en la consola interactiva. Son errores de sintaxis/flujo de entrada de la consola y no revierten la eliminación ni implican daño al repositorio. No pedir que repita la eliminación.
 
 El script scripts/LOCAL_UNTRACKED_BACKUP.ps1 y los archivos originales/untracked del repositorio no se borraron por esa acción. El inventario de archivos pendientes y de la carpeta preexistente C:\Projects\nomoyra-grid-twin-web sigue pendiente. Mantener una sola copia de trabajo activa en C:\Projects\NomoyraGridTwin; no crear más backups/clones ni duplicar apps.
+
+## 23. Consolidación de aplicaciones web — corrección de comparación y decisión (2026-11-29)
+
+El inventario local de C:\Projects\nomoyra-grid-twin-web se comparó incorrectamente contra apps/platform-web. Esa comparación no sirve para decidir duplicación: son dos productos diferentes.
+- apps/platform-web es la consola de plataforma de lectura/gestión, con OIDC y vistas de sites/assets/devices/signals/measurements.
+- apps/omniverse-streaming es el cliente React/Vite que conecta y muestra el stream WebRTC de una aplicación Kit, basado en @nvidia/ov-web-rtc.
+- C:\Projects\nomoyra-grid-twin-web es el proyecto antiguo independiente del cliente WebRTC, no un duplicado de apps/platform-web.
+
+La comparación correcta es C:\Projects\nomoyra-grid-twin-web ↔ C:\Projects\NomoyraGridTwin\apps\omniverse-streaming. En la rama remota feature/architecture-baseline-v0.2 se confirmó que apps/omniverse-streaming ya contiene:
+- package.json y package-lock.json (120141 bytes), .npmrc, .oxlintrc.json, .prettierrc, eslint.config.js, index.html, tsconfig*.json, typedoc.json, vite.config.ts, CHANGELOG, LICENSE y README;
+- src/main.tsx, src/index.css, src/config/streamConfig.ts;
+- src/react-component/OVAppStreamConfig.ts, OVAppStreamer.tsx y StreamVideoElement.tsx;
+- src/tests/register.cjs, sample.test.ts y streamConfig.test.ts;
+- patches/typedoc+0.28.20.patch.
+La raíz local apps/omniverse-streaming/public/ tiene favicon.svg e icons.svg y quedó reportada como untracked; son recursos del cliente y deben conservarse/incorporarse al repo, no confundirse con residuos.
+
+Por tanto la app antigua es una copia separada/legacy del cliente streaming y el destino canónico de ese código es apps/omniverse-streaming. apps/platform-web debe conservarse como app distinta.
+
+El inventario legacy también mostró node_modules, dist y docs HTML TypeDoc generados. Son artefactos regenerables, no fuente canónica. .dockerignore y Dockerfile son piezas de empaquetado Docker; no son requisito para Kit ni para ejecutar Vite en local y no justifican mantener una segunda raíz de proyecto. Si se requiere despliegue Docker en el futuro, definirlo dentro de apps/omniverse-streaming y probarlo contra el flujo canónico.
+
+DECISIÓN: eliminar localmente C:\Projects\nomoyra-grid-twin-web después de que un script verifique que las rutas fuente esenciales existen en apps\omniverse-streaming. No borrar C:\Projects\NomoyraGridTwin, C:\OmniKit, apps/platform-web ni apps/omniverse-streaming. No clonar ni crear otra copia. El backup temporal ya se eliminó.
