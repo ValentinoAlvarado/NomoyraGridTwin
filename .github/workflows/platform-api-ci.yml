@@ -7,6 +7,7 @@ on:
       - feature/architecture-baseline-v0.2
     paths:
       - "services/platform-api/**"
+      - "database/roles/**"
       - "packages/contracts/schemas/**"
       - ".github/workflows/platform-api-ci.yml"
   pull_request:
@@ -14,6 +15,7 @@ on:
       - main
     paths:
       - "services/platform-api/**"
+      - "database/roles/**"
       - "packages/contracts/schemas/**"
       - ".github/workflows/platform-api-ci.yml"
   workflow_dispatch:
@@ -28,6 +30,20 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,7 +51,25 @@ jobs:
           python-version: "3.13"
       - name: Install API test dependencies
         run: python -m pip install -r services/platform-api/requirements-dev.txt
-      - name: Run registry API tests
+      - name: Provision disposable PostgreSQL roles and database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f database/roles/00_create_roles.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f database/roles/01_create_development_database.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f database/roles/02_configure_development_database.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER ROLE nomoyra_migrator WITH PASSWORD 'migrator-ci-secret'"
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER ROLE nomoyra_app WITH PASSWORD 'app-ci-secret'"
+      - name: Apply migrations with the dedicated migrator role
         env:
           PYTHONPATH: services/platform-api
+          DATABASE_URL: postgresql+psycopg://nomoyra_app:app-ci-secret@localhost:5432/nomoyra_grid_twin_dev
+          MIGRATION_DATABASE_URL: postgresql+psycopg://nomoyra_migrator:migrator-ci-secret@localhost:5432/nomoyra_grid_twin_dev
+        run: python -m alembic -c services/platform-api/alembic.ini upgrade head
+      - name: Run SQLite and PostgreSQL integration tests
+        env:
+          PYTHONPATH: services/platform-api
+          DATABASE_URL: postgresql+psycopg://nomoyra_app:app-ci-secret@localhost:5432/nomoyra_grid_twin_dev
+          MIGRATION_DATABASE_URL: postgresql+psycopg://nomoyra_migrator:migrator-ci-secret@localhost:5432/nomoyra_grid_twin_dev
+          NOMOYRA_POSTGRES_INTEGRATION: "1"
         run: python -m pytest services/platform-api/tests -q

@@ -50,7 +50,9 @@ Use different strong passwords and keep them in a local secret manager or protec
 - Never run the API as the PostgreSQL superuser.
 - Never run migrations through the runtime application credentials.
 - Do not grant the application role CREATE, ALTER, DROP, superuser, role-management or database-creation privileges.
-- PostgreSQL Row-Level Security is not yet configured. Current tenant/site isolation is enforced in the API layer and must not be represented as production-grade DB isolation.
+- PostgreSQL Row-Level Security is enabled on `sites`, `assets`, `devices`, `signals` and `measurement_events`. Policies require the transaction-local `nomoyra.tenant_id` setting supplied by the API from the verified RS256 principal. SQLAlchemy reapplies it at every transaction start; missing context denies row visibility and writes.
+- Composite tenant/site foreign keys ensure records cannot reference a site, asset, device or signal belonging to another tenant/site.
+- These controls are exercised on an ephemeral PostgreSQL 17 instance in CI. They are not yet deployed to the developer's local PostgreSQL.
 - The old local `database/sql/01_grafana_reader_permissions.sql` remains unapproved and is not part of this database baseline. It assumes `postgres` as default object owner and grants broad read permissions; do not execute it.
 
 ## Current persistence scope

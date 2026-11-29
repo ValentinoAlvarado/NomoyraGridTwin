@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core import Principal, assert_site_access, get_db, require_roles, validate_contract
+from app.core import Principal, assert_site_access, get_tenant_db, require_roles, validate_contract
 from app.models import Asset, Device, MeasurementEvent, Signal, Site
 
 
@@ -211,7 +211,7 @@ def read_record(model_type, entity, definition: str):
 
 
 @router.post("/sites", response_model=SiteRead, status_code=status.HTTP_201_CREATED)
-def create_site(payload: SiteCreate, session: Session = Depends(get_db), principal: Principal = Depends(require_roles("tenant_admin"))):
+def create_site(payload: SiteCreate, session: Session = Depends(get_tenant_db), principal: Principal = Depends(require_roles("tenant_admin"))):
     now = utc_now()
     entity = Site(
         site_id=uuid4(), tenant_id=principal.tenant_id, name=payload.name, timezone=payload.timezone,
@@ -226,7 +226,7 @@ def create_site(payload: SiteCreate, session: Session = Depends(get_db), princip
 
 @router.get("/sites", response_model=list[SiteRead])
 def list_sites(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0),
-               session: Session = Depends(get_db),
+               session: Session = Depends(get_tenant_db),
                principal: Principal = Depends(require_roles("tenant_admin", "site_admin", "energy_engineer", "ot_engineer", "viewer"))):
     query = select(Site).where(Site.tenant_id == principal.tenant_id)
     if not principal.roles.intersection({"platform_admin", "tenant_admin"}) and "*" not in principal.site_ids:
@@ -236,7 +236,7 @@ def list_sites(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=
 
 
 @router.post("/assets", response_model=AssetRead, status_code=status.HTTP_201_CREATED)
-def create_asset(payload: AssetCreate, session: Session = Depends(get_db),
+def create_asset(payload: AssetCreate, session: Session = Depends(get_tenant_db),
                  principal: Principal = Depends(require_roles("tenant_admin", "site_admin", "energy_engineer"))):
     require_site(session, principal, payload.site_id)
     if payload.parent_asset_id:
@@ -261,7 +261,7 @@ def create_asset(payload: AssetCreate, session: Session = Depends(get_db),
 
 @router.get("/assets", response_model=list[AssetRead])
 def list_assets(site_id: UUID | None = None, limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0),
-                session: Session = Depends(get_db),
+                session: Session = Depends(get_tenant_db),
                 principal: Principal = Depends(require_roles("tenant_admin", "site_admin", "energy_engineer", "ot_engineer", "viewer"))):
     query = select(Asset).where(Asset.tenant_id == principal.tenant_id)
     if site_id:
@@ -274,7 +274,7 @@ def list_assets(site_id: UUID | None = None, limit: int = Query(100, ge=1, le=50
 
 
 @router.get("/assets/{asset_id}", response_model=AssetRead)
-def get_asset(asset_id: UUID, session: Session = Depends(get_db),
+def get_asset(asset_id: UUID, session: Session = Depends(get_tenant_db),
               principal: Principal = Depends(require_roles("tenant_admin", "site_admin", "energy_engineer", "ot_engineer", "viewer"))):
     entity = session.scalar(select(Asset).where(Asset.asset_id == asset_id, Asset.tenant_id == principal.tenant_id))
     if entity is None:
@@ -284,7 +284,7 @@ def get_asset(asset_id: UUID, session: Session = Depends(get_db),
 
 
 @router.post("/devices", response_model=DeviceRead, status_code=status.HTTP_201_CREATED)
-def create_device(payload: DeviceCreate, session: Session = Depends(get_db),
+def create_device(payload: DeviceCreate, session: Session = Depends(get_tenant_db),
                   principal: Principal = Depends(require_roles("tenant_admin", "site_admin", "ot_engineer"))):
     require_site(session, principal, payload.site_id)
     if payload.asset_id:
@@ -309,7 +309,7 @@ def create_device(payload: DeviceCreate, session: Session = Depends(get_db),
 
 @router.get("/devices", response_model=list[DeviceRead])
 def list_devices(site_id: UUID | None = None, limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0),
-                 session: Session = Depends(get_db),
+                 session: Session = Depends(get_tenant_db),
                  principal: Principal = Depends(require_roles("tenant_admin", "site_admin", "energy_engineer", "ot_engineer", "viewer"))):
     query = select(Device).where(Device.tenant_id == principal.tenant_id)
     if site_id:
@@ -322,7 +322,7 @@ def list_devices(site_id: UUID | None = None, limit: int = Query(100, ge=1, le=5
 
 
 @router.post("/signals", response_model=SignalRead, status_code=status.HTTP_201_CREATED)
-def create_signal(payload: SignalCreate, session: Session = Depends(get_db),
+def create_signal(payload: SignalCreate, session: Session = Depends(get_tenant_db),
                   principal: Principal = Depends(require_roles("tenant_admin", "site_admin", "energy_engineer"))):
     require_site(session, principal, payload.site_id)
     asset = session.scalar(select(Asset).where(
@@ -347,7 +347,7 @@ def create_signal(payload: SignalCreate, session: Session = Depends(get_db),
 @router.get("/signals", response_model=list[SignalRead])
 def list_signals(site_id: UUID | None = None, asset_id: UUID | None = None,
                  limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0),
-                 session: Session = Depends(get_db),
+                 session: Session = Depends(get_tenant_db),
                  principal: Principal = Depends(require_roles("tenant_admin", "site_admin", "energy_engineer", "ot_engineer", "viewer"))):
     query = select(Signal).where(Signal.tenant_id == principal.tenant_id)
     if site_id:
@@ -441,7 +441,7 @@ def value_matches_signal_type(value: Any, value_type: str) -> bool:
 @router.post("/measurements", response_model=MeasurementEventRead, status_code=status.HTTP_201_CREATED)
 def ingest_measurement(
     payload: MeasurementEventCreate,
-    session: Session = Depends(get_db),
+    session: Session = Depends(get_tenant_db),
     principal: Principal = Depends(require_roles("telemetry_ingestor", "ot_engineer")),
 ):
     require_site(session, principal, payload.site_id)
@@ -521,7 +521,7 @@ def list_measurements(
     to_acquired: datetime | None = None,
     limit: int = Query(500, ge=1, le=5000),
     offset: int = Query(0, ge=0),
-    session: Session = Depends(get_db),
+    session: Session = Depends(get_tenant_db),
     principal: Principal = Depends(require_roles("tenant_admin", "site_admin", "energy_engineer", "ot_engineer", "viewer", "telemetry_ingestor")),
 ):
     if from_acquired and (from_acquired.tzinfo is None or from_acquired.utcoffset() is None):

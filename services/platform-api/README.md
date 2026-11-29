@@ -57,7 +57,9 @@ Every Site, Asset, Device and Signal response is checked against the shared JSON
 - Queries are tenant-filtered and site-scoped for non-admin roles.
 - Parent asset, device/asset and signal/asset relationships are checked against the same tenant and site.
 - Connection and credential fields are references to protected configuration/secrets, never raw passwords, tokens, IP credentials or private keys.
-- This first slice applies tenant/site isolation in the API layer. PostgreSQL Row-Level Security, production identity-provider integration, audit-event persistence, rate limiting, key rotation, field-level policy and formal security review remain required before production.
+- Tenant scope is derived only from the verified RS256 principal and applied transaction-locally to PostgreSQL with `set_config('nomoyra.tenant_id', ..., true)`. PostgreSQL Row-Level Security policies cover sites, assets, devices, signals and measurement events.
+- Composite tenant/site foreign keys prevent child records from referencing a parent object in another tenant or site. The runtime role is neither a table owner nor a `BYPASSRLS` role.
+- Production identity-provider integration, audit-event persistence, rate limiting, key rotation, field-level policy and formal security review remain required before production.
 - The API registers metadata and accepts normalized measurement events from an authenticated ingestion client. It does not open Modbus/CAN connections, poll physical devices, operate an Edge buffer or dispatch device commands. The initial measurement table is not yet time-partitioned; partitioning/retention must be designed from measured volume and retention requirements.
 
 ## Tests

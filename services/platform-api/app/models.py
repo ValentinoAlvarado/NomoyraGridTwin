@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 from typing import Any
 
-from sqlalchemy import DateTime, Float, ForeignKey, Index, JSON, String, UniqueConstraint, Uuid
+from sqlalchemy import DateTime, Float, ForeignKeyConstraint, Index, JSON, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core import Base
@@ -32,11 +32,16 @@ class Site(Base):
 
 class Asset(Base):
     __tablename__ = "assets"
-    __table_args__ = (Index("ix_assets_tenant_site", "tenant_id", "site_id"),)
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "site_id", "asset_id", name="uq_assets_tenant_site_asset"),
+        ForeignKeyConstraint(["tenant_id", "site_id"], ["sites.tenant_id", "sites.site_id"], name="fk_assets_site_tenant", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["tenant_id", "site_id", "parent_asset_id"], ["assets.tenant_id", "assets.site_id", "assets.asset_id"], name="fk_assets_parent_scope", ondelete="RESTRICT"),
+        Index("ix_assets_tenant_site", "tenant_id", "site_id"),
+    )
     asset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
-    site_id: Mapped[UUID] = mapped_column(ForeignKey("sites.site_id", ondelete="RESTRICT"), nullable=False)
-    parent_asset_id: Mapped[UUID | None] = mapped_column(ForeignKey("assets.asset_id", ondelete="RESTRICT"))
+    site_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    parent_asset_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
     asset_type: Mapped[str] = mapped_column(String(40), nullable=False)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     description: Mapped[str | None] = mapped_column(String(2000))
@@ -53,11 +58,16 @@ class Asset(Base):
 
 class Device(Base):
     __tablename__ = "devices"
-    __table_args__ = (Index("ix_devices_tenant_site", "tenant_id", "site_id"),)
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "site_id", "device_id", name="uq_devices_tenant_site_device"),
+        ForeignKeyConstraint(["tenant_id", "site_id"], ["sites.tenant_id", "sites.site_id"], name="fk_devices_site_tenant", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["tenant_id", "site_id", "asset_id"], ["assets.tenant_id", "assets.site_id", "assets.asset_id"], name="fk_devices_asset_scope", ondelete="RESTRICT"),
+        Index("ix_devices_tenant_site", "tenant_id", "site_id"),
+    )
     device_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
-    site_id: Mapped[UUID] = mapped_column(ForeignKey("sites.site_id", ondelete="RESTRICT"), nullable=False)
-    asset_id: Mapped[UUID | None] = mapped_column(ForeignKey("assets.asset_id", ondelete="RESTRICT"))
+    site_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    asset_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
     device_type: Mapped[str] = mapped_column(String(40), nullable=False)
     protocol: Mapped[str] = mapped_column(String(24), nullable=False)
     manufacturer: Mapped[str | None] = mapped_column(String(160))
@@ -75,13 +85,16 @@ class Device(Base):
 class Signal(Base):
     __tablename__ = "signals"
     __table_args__ = (
+        UniqueConstraint("tenant_id", "site_id", "signal_id", name="uq_signals_tenant_site_signal"),
         UniqueConstraint("tenant_id", "asset_id", "semantic_name", name="uq_signals_asset_semantic"),
+        ForeignKeyConstraint(["tenant_id", "site_id"], ["sites.tenant_id", "sites.site_id"], name="fk_signals_site_tenant", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["tenant_id", "site_id", "asset_id"], ["assets.tenant_id", "assets.site_id", "assets.asset_id"], name="fk_signals_asset_scope", ondelete="RESTRICT"),
         Index("ix_signals_tenant_site", "tenant_id", "site_id"),
     )
     signal_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
-    site_id: Mapped[UUID] = mapped_column(ForeignKey("sites.site_id", ondelete="RESTRICT"), nullable=False)
-    asset_id: Mapped[UUID] = mapped_column(ForeignKey("assets.asset_id", ondelete="RESTRICT"), nullable=False)
+    site_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    asset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
     semantic_name: Mapped[str] = mapped_column(String(128), nullable=False)
     display_name: Mapped[str | None] = mapped_column(String(160))
     description: Mapped[str | None] = mapped_column(String(2000))
@@ -103,6 +116,10 @@ class Signal(Base):
 class MeasurementEvent(Base):
     __tablename__ = "measurement_events"
     __table_args__ = (
+        ForeignKeyConstraint(["tenant_id", "site_id"], ["sites.tenant_id", "sites.site_id"], name="fk_measurements_site_tenant", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["tenant_id", "site_id", "asset_id"], ["assets.tenant_id", "assets.site_id", "assets.asset_id"], name="fk_measurements_asset_scope", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["tenant_id", "site_id", "device_id"], ["devices.tenant_id", "devices.site_id", "devices.device_id"], name="fk_measurements_device_scope", ondelete="RESTRICT"),
+        ForeignKeyConstraint(["tenant_id", "site_id", "signal_id"], ["signals.tenant_id", "signals.site_id", "signals.signal_id"], name="fk_measurements_signal_scope", ondelete="RESTRICT"),
         Index("ix_measurements_tenant_site_acquired", "tenant_id", "site_id", "timestamp_acquired"),
         Index("ix_measurements_asset_acquired", "asset_id", "timestamp_acquired"),
         Index("ix_measurements_signal_acquired", "signal_id", "timestamp_acquired"),
@@ -110,10 +127,10 @@ class MeasurementEvent(Base):
 
     event_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
     tenant_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
-    site_id: Mapped[UUID] = mapped_column(ForeignKey("sites.site_id", ondelete="RESTRICT"), nullable=False)
-    asset_id: Mapped[UUID] = mapped_column(ForeignKey("assets.asset_id", ondelete="RESTRICT"), nullable=False)
-    device_id: Mapped[UUID | None] = mapped_column(ForeignKey("devices.device_id", ondelete="RESTRICT"))
-    signal_id: Mapped[UUID] = mapped_column(ForeignKey("signals.signal_id", ondelete="RESTRICT"), nullable=False)
+    site_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    asset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    device_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True), nullable=True)
+    signal_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
     timestamp_device: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     timestamp_acquired: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     timestamp_received: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)

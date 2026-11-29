@@ -11,7 +11,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jsonschema import Draft202012Validator, FormatChecker
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 
@@ -46,6 +46,18 @@ class Base(DeclarativeBase):
     pass
 
 
+@event.listens_for(Session, "after_begin")
+def _apply_postgres_tenant_context(session: Session, transaction, connection) -> None:
+    """Apply tenant scope to each PostgreSQL transaction from the verified principal."""
+    tenant_id = session.info.get("nomoyra_tenant_id")
+    if tenant_id is None or connection.dialect.name != "postgresql":
+        return
+    connection.execute(
+        text("SELECT set_config('nomoyra.tenant_id', :tenant_id, true)"),
+        {"tenant_id": str(tenant_id)},
+    )
+
+
 @lru_cache
 def get_engine():
     url = get_settings().database_url
@@ -69,6 +81,18 @@ class Principal:
     tenant_id: UUID
     roles: frozenset[str]
     site_ids: frozenset[str]
+
+
+def get_tenant_db(
+    session: Session = Depends(get_db),
+    principal: Principal = Depends(get_current_principal),
+) -> Generator[Session, None, None]:
+    """Yield a session scoped to the JWT tenant; scope is reapplied per transaction."""
+    session.info["nomoyra_tenant_id"] = str(principal.tenant_id)
+    try:
+        yield session
+    finally:
+        session.info.pop("nomoyra_tenant_id", None)
 
 
 bearer_scheme = HTTPBearer(auto_error=False)

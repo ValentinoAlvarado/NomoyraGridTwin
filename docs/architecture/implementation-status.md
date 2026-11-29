@@ -86,3 +86,13 @@ La API recibe eventos ya normalizados y autenticados, valida su correspondencia 
 Una capacidad sólo pasa a IMPLEMENTED cuando hay código versionado, configuración reproducible, pruebas automatizadas pertinentes, evidencia de ejecución y contrato de interfaz documentado. Las capacidades que interactúan con hardware requieren además manual/mapa OEM aplicable, pruebas de commissioning y V&V del sistema.
 
 Los diagramas, archivos de configuración, carpetas, modelos CAD y especificaciones no acreditan por sí solos una función ejecutable.
+
+
+## 8. PostgreSQL tenant isolation (feature branch)
+
+- Migration `0003_tenant_integrity_rls` enables RLS for Site, Asset, Device, Signal and MeasurementEvent on PostgreSQL.
+- The API derives `tenant_id` only from the verified RS256 principal and sets it as a transaction-local GUC. SQLAlchemy reapplies the setting after every transaction begins; commit/rollback clears it automatically.
+- Composite tenant/site foreign keys prevent cross-tenant and cross-site references between parent and child records.
+- `nomoyra_app` is separate from the non-login owner and migrator; it has no DDL or BYPASSRLS privilege.
+- GitHub Actions provisions a disposable PostgreSQL 17 database to validate migrations, RLS, referential integrity and runtime DDL denial.
+- Developer-local PostgreSQL: NOT MIGRATED. It must be inspected read-only before any local provisioning or migration.
