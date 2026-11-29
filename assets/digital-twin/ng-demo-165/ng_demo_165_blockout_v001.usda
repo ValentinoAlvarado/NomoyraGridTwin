@@ -169,7 +169,7 @@ def Xform "World"
             custom string nomoyra:model = "SDM120-M MID"
             custom string nomoyra:role = "AC_ENERGY_METER"
             custom string nomoyra:geometryStatus = "CATALOG_ENVELOPE_VARIANT_CHECK_REQUIRED"
-            custom float3 nomoyra:dimensionsMm = (118, 64, 18)
+            custom float3 nomoyra:dimensionsMm = (18, 118, 64)
             custom string nomoyra:assetId = "UNREGISTERED"
             double3 xformOp:translate = (51, 130, 13)
             uniform token[] xformOpOrder = ["xformOp:translate"]
@@ -178,7 +178,7 @@ def Xform "World"
                 double size = 1
                 color3f[] primvars:displayColor = [(0.91, 0.92, 0.93)]
                 uniform token primvars:displayColor:interpolation = "constant"
-                double3 xformOp:scale = (11.8, 6.4, 1.8)
+                double3 xformOp:scale = (1.8, 11.8, 6.4)
                 uniform token[] xformOpOrder = ["xformOp:scale"]
             }
         }
