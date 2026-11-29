@@ -95,4 +95,6 @@ Los gates no se consideran cerrados por la existencia de carpetas o diagramas; r
 - [Requisitos del Measurement & Acquisition Subsystem](measurement-acquisition-requirements.md)
 - [Estado de implementación y evidencia](implementation-status.md)
 - [Plan maestro de ejecución de ingeniería (software y hardware)](../engineering/implementation-roadmap.md)
+- [Contrato de telemetría Edge/MQTT](../engineering/edge-telemetry-interface.md)
+- [Desarrollo del Edge Acquisition Runtime](../development/edge-runtime.md)
 - [Hoja de captura de sitio, equipos y puntos de medición](../engineering/site-and-equipment-data-capture.md)
