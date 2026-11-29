@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { beginOidcLogin, completeOidcCallback, oidcConfigured, signOutOidc } from "./auth";
 import {
   health,
   listAssets,
@@ -86,13 +87,7 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
-  async function connect(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const candidate = tokenInput.trim();
-    if (!candidate) {
-      setError("Introduce un bearer token emitido por el proveedor de identidad.");
-      return;
-    }
+  async function activateSession(candidate: string) {
     setLoading(true);
     setError("");
     try {
@@ -109,6 +104,35 @@ export default function App() {
     }
   }
 
+  useEffect(() => {
+    let active = true;
+    void completeOidcCallback().then(async candidate => {
+      if (active && candidate) await activateSession(candidate);
+    }).catch(cause => {
+      if (active) setError(cause instanceof Error ? cause.message : "Falló el callback OIDC.");
+    });
+    return () => { active = false; };
+  }, []);
+
+  async function connect(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const candidate = tokenInput.trim();
+    if (!candidate) {
+      setError("Introduce un bearer token emitido por el proveedor de identidad.");
+      return;
+    }
+    await activateSession(candidate);
+  }
+
+  async function loginWithOidc() {
+    setError("");
+    try {
+      await beginOidcLogin();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo iniciar OIDC.");
+    }
+  }
+
   function disconnect() {
     setToken("");
     setTokenInput("");
@@ -119,6 +143,11 @@ export default function App() {
     setSignals([]);
     setMeasurements([]);
     setError("");
+    if (oidcConfigured) {
+      void signOutOidc().catch(cause => {
+        setError(cause instanceof Error ? cause.message : "No se pudo cerrar la sesión OIDC.");
+      });
+    }
   }
 
   async function refresh(siteId = selectedSiteId) {
@@ -231,29 +260,45 @@ export default function App() {
                   <span><b>03</b> Históricos de medición</span>
                 </div>
               </div>
-              <form className="connect-card" onSubmit={connect}>
-                <div className="card-kicker">IDENTIDAD</div>
+              <div className="connect-card">
+                <div className="card-kicker">{oidcConfigured ? "OPENID CONNECT / PKCE" : "DEVELOPMENT ACCESS"}</div>
                 <h3>Conectar sesión</h3>
-                <p>Utiliza un token de acceso válido emitido por el IdP configurado en Platform API.</p>
-                <label htmlFor="bearer-token">Bearer token</label>
-                <input
-                  id="bearer-token"
-                  type="password"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={tokenInput}
-                  onChange={event => setTokenInput(event.target.value)}
-                  placeholder="eyJhbGciOiJSUzI1NiIs..."
-                />
-                <button className="button button-primary" disabled={loading} type="submit">
-                  {loading ? "Verificando…" : "Conectar"}
-                </button>
-                <div className="security-note">
-                  El token permanece en memoria durante esta sesión. No se almacena en localStorage ni en cookies.
-                </div>
+                {oidcConfigured ? (
+                  <>
+                    <p>Inicia sesión con el proveedor de identidad configurado. El flujo utiliza Authorization Code + PKCE y un cliente público, sin client secret en el navegador.</p>
+                    <button className="button button-primary" disabled={loading} onClick={() => void loginWithOidc()} type="button">
+                      {loading ? "Conectando…" : "Iniciar sesión"}
+                    </button>
+                    <div className="security-note">
+                      El access token sólo permanece en memoria. El almacenamiento de usuario OIDC es volátil; sessionStorage conserva únicamente el estado temporal del intercambio PKCE durante la redirección.
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p>OIDC no está configurado. Para desarrollo local, utiliza un bearer RS256 de corta duración emitido por tu IdP.</p>
+                    <form onSubmit={connect}>
+                      <label htmlFor="bearer-token">Bearer token</label>
+                      <input
+                        id="bearer-token"
+                        type="password"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={tokenInput}
+                        onChange={event => setTokenInput(event.target.value)}
+                        placeholder="Pega aquí un token real de desarrollo"
+                      />
+                      <button className="button button-primary" disabled={loading} type="submit">
+                        {loading ? "Verificando…" : "Conectar"}
+                      </button>
+                    </form>
+                    <div className="security-note">
+                      El token permanece en memoria durante esta sesión. No se guarda en localStorage, sessionStorage ni cookies.
+                    </div>
+                  </>
+                )}
                 {error ? <div className="error-banner">{error}</div> : null}
                 <div className="endpoint-note">API endpoint <code>{apiBase}</code></div>
-              </form>
+              </div>
             </div>
           ) : (
             <>
