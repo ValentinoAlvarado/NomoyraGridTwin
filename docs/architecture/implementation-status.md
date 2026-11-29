@@ -22,7 +22,7 @@ Resultados observados en GitHub Actions, 29-11-2026:
 - **WebRTC client:** `npm ci`, `npm test` (5 tests) y `npm run build`: correctos.
 - **Canonical contracts:** validación de esquema y ejemplos, incluidas condiciones negativas: correcta.
 - **Platform API:** **11 passed in 1.33s** en run `46249488084`, commit `4effe196`. CI ejecutó smoke test PostgreSQL 17, RLS, tenant scope, event_id idempotency, readiness fail-closed y CORS permitido/rechazado.
-- **Platform Web:** typecheck y build de producción correctos en Windows y Ubuntu, run `46249443996` (commit `c3c7d1b`). El run duplicado `pull_request` se canceló por concurrencia; el run `push` fue exitoso.
+- **Platform Web:** typecheck y build de producción correctos en Windows y Ubuntu, run `46249930592` (commit `3439ab5`), que incorpora OIDC Authorization Code + PKCE genérico con access token en memoria.
 - **Edge Runtime:** **18 passed in 0.88s en Ubuntu** y **18 passed in 3.98s en Windows** en run `46248890752`, mismo commit.
 - **Edge Runtime CI:** run `46247936868`, commit `0ec79a3`, finalizó correctamente: **10 passed in 0.26s en Ubuntu** y **10 passed in 0.54s en Windows**. La instalación de dependencias incluyó paho-mqtt 2.2.0.
 
@@ -71,9 +71,9 @@ La base de desarrollo local sí se migró y el smoke test de permisos/RLS pasó 
 - Navegación de resumen, activos, dispositivos, señales e histórico de mediciones; incluye estado de API/DB y contexto Site.
 - Sólo invoca endpoints GET. No contiene POST, setpoints, mandos PCS/BESS ni ruta de actuación.
 - El bearer token se mantiene en memoria React y se elimina al desconectar o recargar; no se guarda en localStorage, sessionStorage, cookies ni variables VITE.
-- La entrada manual de bearer es temporal. OIDC Authorization Code + PKCE requiere seleccionar y configurar un IdP real.
+- OIDC Authorization Code + PKCE genérico implementado con `oidc-client-ts` 3.5.0. El issuer/authority, client ID y redirect URI son configuración local; selección/registro del IdP y prueba browser E2E están pendientes.
 - Platform API restringe CORS: en desarrollo permite `localhost:5173` y `127.0.0.1:5173`; otros entornos requieren allowlist explícita. Métodos GET/OPTIONS, headers Authorization/Content-Type y sin credenciales CORS.
-- CI Platform Web run `46249443996`: typecheck/build correctos en Windows y Ubuntu. Falta prueba browser local con IdP real.
+- CI Platform Web run `46249930592`: typecheck/build correctos en Windows y Ubuntu tras integrar `oidc-client-ts` 3.5.0. Falta registro/configuración del proveedor y browser E2E con usuario/tenant reales.
 
 ## 6. Edge Acquisition Runtime — revisión 0.1
 
@@ -161,6 +161,6 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 
 - Frontend read-only separado del viewer WebRTC, con consultas a sites/assets/devices/signals/measurements y health.
 - CI run `46249443996`: typecheck/build de Platform Web completados correctamente en Windows y Ubuntu.
-- Platform API CI run `46249488084`: **11 passed in 1.33s**, incluidos los dos casos CORS (localhost permitido y origen externo no incluido rechazado).
+- Platform API CI run `46249488084`: **11 passed in 1.33s**, incluidos CORS local/external. Endurecimiento adicional que rechaza wildcard y URL origins malformados está en run posterior y pendiente de resultado al corte.
 - En desarrollo, CORS permite sólo los dos orígenes locales explícitos; en staging/production se requiere `CORS_ALLOWED_ORIGINS` exacto. Métodos GET/OPTIONS, headers Authorization/Content-Type, `allow_credentials=false`.
-- No se ha validado todavía el login con un IdP real. La consola usa entrada manual temporal de token y no conserva el bearer tras recargar.
+- No se ha validado el login con un IdP real. La consola admite OIDC genérico pero no está configurada con autoridad/client ID/redirect reales; el bearer sólo vive en memoria y una recarga requiere autenticar de nuevo. Entrada manual disponible únicamente cuando OIDC no está configurado.

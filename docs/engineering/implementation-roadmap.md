@@ -81,7 +81,7 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 ### Sprint A — cerrar plataforma local (software)
 
-**Evidencia:** Uvicorn local, health live/ready 200, bearer ausente 401, PostgreSQL runtime smoke PASS; CI Platform API más reciente 11 passed e incluye CORS. La suite local debe repetirse tras CORS/idempotencia. Pendientes de Sprint A: IdP/OIDC real, auditoría persistente, observabilidad/backups y endurecimiento de producción.
+**Evidencia:** Uvicorn local, health live/ready 200, bearer ausente 401, PostgreSQL runtime smoke PASS; CI Platform API más reciente 11 passed e incluye CORS. La suite local debe repetirse tras CORS/idempotencia. Pendientes de Sprint A: authority/client registration/redirect del IdP real y prueba de browser, auditoría persistente, observabilidad/backups y endurecimiento de producción.
 
 1. Cerrar comportamiento de `/health/live` y `/health/ready`; readiness debe responder 503 sin filtrar detalles cuando PostgreSQL no responde.
 2. Ejecutar suite local, CI y verificación runtime PostgreSQL.
@@ -93,7 +93,7 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 ### Sprint B — contratos y Data Platform
 
-**Base añadida:** contrato MQTT/Edge, topic por tenant/site/asset/signal, publisher QoS 1, outbox local y consumidor MQTT→Platform API autenticado con JWT de gateway, manual ACK, sesión persistente, quarantine y retry-on-transient. API idempotente por event_id. CI aprobada (Platform API 9 tests; Edge 18 tests en cada SO). Queda ejecutar con IdP real, broker con TLS/ACL y entidades registradas.
+**Base añadida:** contrato MQTT/Edge, topic por tenant/site/asset/signal, publisher QoS 1, outbox local y consumidor MQTT→Platform API autenticado con JWT de gateway, manual ACK, sesión persistente, quarantine y retry-on-transient. API idempotente por event_id. CI aprobada (Platform API 11 tests; Edge 18 tests en cada SO). Queda ejecutar con IdP real, broker con TLS/ACL y entidades registradas.
 
 1. Fijar envelope canónico de telemetría y reglas de calidad/procedencia.
 2. Incorporar broker MQTT 5/TLS y ACL, sin mezclar WebRTC.
@@ -128,7 +128,7 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 **Salida:** cada gemelo posee contrato, modelo, parámetros/versionado, dominio de validez, evidencia y residuales.
 
-### Sprint E — frontend y visualización\n\n**Base añadida:** `apps/platform-web` contiene primera consola read-only: health API/DB, sites, activos, dispositivos, señales e histórico de mediciones. Typecheck/build CI correctos en Windows/Ubuntu. Token sólo en memoria y origen CORS restringido. OIDC Authorization Code + PKCE y browser E2E con proveedor real permanecen pendientes.
+### Sprint E — frontend y visualización\n\n**Base añadida:** `apps/platform-web` contiene consola read-only para health, sites, activos, dispositivos, señales e histórico. OIDC Authorization Code + PKCE genérico implementado con token en memoria (`oidc-client-ts` 3.5.0); sólo el estado temporal PKCE vive en sessionStorage durante redirect. Typecheck/build CI correctos en Windows/Ubuntu. Configuración del IdP real y browser E2E pendientes.
 
 1. Ampliar la UI principal ya creada con tendencias, alarmas, filtros, exportaciones y visualización de balances, separada de la aplicación WebRTC.
 2. Implementar inventario, estado/calidad, históricos, alarmas, configuración y workflow.

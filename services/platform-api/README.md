@@ -49,7 +49,7 @@ $env:PYTHONPATH = Join-Path $PWD "services\platform-api"
 python -m uvicorn app.main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs`. Protected endpoints return 503 until JWT verification is configured and 401 when a valid bearer token is absent. This is fail-closed behavior; there is no anonymous write mode or hardcoded development token.
+Open `http://127.0.0.1:8000/docs`. Protected endpoints return 503 until JWT verification is configured and 401 when a valid bearer token is absent. In development the API CORS allowlist is restricted to `http://127.0.0.1:5173` and `http://localhost:5173`; non-development environments must set exact `CORS_ALLOWED_ORIGINS`, and wildcard/malformed origins are rejected. This is fail-closed behavior; there is no anonymous write mode or hardcoded development token.
 
 ## Local PostgreSQL verification
 
