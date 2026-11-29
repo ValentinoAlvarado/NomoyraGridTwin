@@ -108,7 +108,7 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 **Base física incorporada:** ESP32-S3 + DS18B20 trasero de módulo FV, USB JSONL a Edge, persistencia SQLite, deduplicación y transporte MQTT/API. No contiene control de potencia ni drivers eléctricos. El siguiente equipo debe medir Vdc/Idc/Pdc/Wh mediante instrumento DC adecuado y una interfaz aislada/documentada, tras cerrar MPS y revisión eléctrica.
 
-**Clima digital:** Open-Meteo Satellite GHI y NWP weather están implementados como covariables externas. La estación meteorológica local se difiere. La radiación satelital no sustituye el medidor eléctrico ni la temperatura de backsheet.
+**Clima digital:** Open-Meteo Forecast puede ejecutarse en modo gratuito no comercial; el CLI soporta --skip-satellite. GHI satelital requiere Professional/Enterprise y cotización, por lo que no es gasto obligatorio de Etapa 1. La estación meteorológica local se difiere. GHI no sustituye Vdc/Idc/Pdc/Wh ni DS18B20 de backsheet.
 
 **Base añadida:** fuente de temperatura sintética, normalizador MeasurementEvent v1.0, calidad BAD fuera de rango, persistencia SQLite y retry/backoff. Todo el perfil de ejemplo está marcado simulation-only y usa IDs ficticios.
 
@@ -122,7 +122,7 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 ### Sprint D — gemelos/modelos
 
-**Weather Ingestion:** Open-Meteo GHI satelital y variables NWP están disponibles como JSON snapshots. La integración al modelo probabilístico sigue pendiente de benchmark leakage-safe con ERA5-Land como baseline. No reemplazar AutoGluon ni el modelo FV existente por este adaptador.
+**Weather Ingestion:** Open-Meteo GHI satelital y variables NWP están disponibles como snapshots separados; el CLI ya tiene --skip-satellite para Forecast-only. GHI requiere Professional/Enterprise (precio por cotización). La integración al modelo probabilístico sigue pendiente de benchmark leakage-safe con ERA5-Land como baseline. No reemplazar AutoGluon ni el modelo FV existente por este adaptador.
 
 **Base añadida:** `services/twin-core` contiene System Energy Balance v0.1, con perfiles separados, freshness, timestamp skew, procedencia/calidad, incertidumbre y estados incomplete/degraded/imbalanced. CI pasa 9/9 en Windows y Ubuntu. No reemplaza modelo FV ni implementa todavía PCS/BESS/Load.
 
@@ -196,3 +196,10 @@ Nomoyra Grid Twin sólo puede declararse completo para un sitio/configuración c
 - operación, backups, actualización, soporte y respuesta a fallos están probados.
 
 Una plataforma completa no equivale a que una escena 3D abra, una API responda o una prueba CI pase. Es la trazabilidad de extremo a extremo entre equipo, señal, modelo, estado digital, usuario y evidencia física la que determina el cierre.
+
+### Paquete de compra por etapas
+
+- Etapa 1 (S/68.10 más envío): ESP32-S3 N16R8 (S/49.90), DS18B20 (S/8.50), resistor 4.7 kΩ (S/0.20), protoboard (S/5.00), jumpers 40x (S/4.50). Cable USB-C de datos S/10 sólo si no se tiene uno.
+- Etapa 2 candidata (no comprar): PZEM-017 + shunt 100 A a S/110 listado localmente. Aprobación pendiente de MPS, topología, shunt dimensionado, 5 V auxiliar y RS485 aislado.
+- Open-Meteo Forecast-only puede usarse en evaluación no comercial dentro de límites; Satellite Radiation/GHI está en Professional/Enterprise y requiere cotización.
+- No se compran aún estación ambiental, BESS, PCS, MPPT, PLC, relés ni enclosure industrial.
