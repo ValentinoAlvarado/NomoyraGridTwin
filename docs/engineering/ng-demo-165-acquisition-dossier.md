@@ -33,24 +33,27 @@ No se han inventado precios o stock. Los proveedores locales se identifican como
 
 **Propiedad:** sólo el panel se marca como declarado por el propietario. Los demás equipos no deben marcarse como comprados/poseídos hasta inspeccionar físicamente sus placas y números de serie.
 
-## 3. Consulta crítica Eastron — no emitir orden de compra aún
+## 3. Consulta crítica Eastron — no emitir orden todavía
 
-Hay que enviar a Eastron estos dos documentos oficiales:
-- Datasheet DCM230 series 2024: https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf
-- Manual DCM230-2 V2.0 2025: https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf
+Hay una discrepancia OEM que impide cerrar el SKU:
 
-El primero indica para DCM230-2 auxiliar 9–40 V DC y medida 5–1000 V DC. El segundo lista DCM230-2-150 con rango 100–1000 V DC y modelos de corriente adicionales con rango de tensión no listado. No se puede concluir por el prefijo de modelo.
+- [Ficha de serie DCM230 de 2024](https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf): el cuadro de opciones dice que DCM230-1 usa auxiliar 85–276 VAC y DCM230-2 usa auxiliar 9–40 VDC; la familia mide desde 5 V DC (opciones 5–300/600/1000 V DC) y usa shunt 75/60/45 mV.
+- [Manual DCM230-2 V2.0 de 2025](https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf): lista DCM230-2-150 (150 A/75 mV) con medida 100–1000 V DC y otros modelos actuales de shunt con rango de tensión no indicado; la especificación general dice mínimo 100 V DC.
+- Además, el plano de conexiones de la ficha 2024 parece intercambiar las etiquetas de DCM230-1 y DCM230-2: muestra auxiliar DC en un dibujo rotulado DCM230-1 y terminales L/N en otro rotulado DCM230-2, a diferencia de la tabla de pedido.
 
-Pedir respuesta por escrito:
-- Código de pedido completo para dos medidores, versión y firmware.
-- Tensión DC mínima que mide cada código, confirmación expresa de que mide desde tensión inferior a 12,8 V.
-- Confirmación si tiene medición de tensión y corriente/energía o sólo shunt/corriente para cada variante.
-- Alimentación auxiliar y si 12,8 V del banco puede alimentar la variante DC sin exceder límites.
-- Shunt exacto: mV, corriente primaria, sobrecarga, ubicación positiva o negativa.
-- Terminales y wiring diagram, RS485 Modbus register map, escalas, signos, endianess, defaults.
-- Dimensiones acotadas/STEP/IGES y derechos de uso de CAD.
+**Conclusión de ingeniería:** el DCM230-2 estándar descrito en la tabla OEM de 2024 podría ser compatible con el bus de 12,8 V. No se ha identificado el código de pedido que demuestra que esa es la variante ofertada; el DCM230-2-150 del manual 2025 no sirve para medir tensión a 12,8 V. Estado de ambas posiciones: HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED.
 
-No comprar medidores ni conectarlos a ninguna rama hasta recibir esa confirmación.
+Pedir a Eastron respuesta escrita que identifique:
+1. Código completo de pedido y revisión del modelo ofertado.
+2. Tensión DC mínima medible real para ese código; confirmar medición desde 5 V.
+3. Fuente auxiliar exacta y bornes correctos; confirmar/corregir el diagrama 2024.
+4. Si ese SKU mide tensión, corriente, potencia y energía o es una variante sólo de corriente.
+5. Shunt exacto: 75/60/45 mV y corriente primaria, sobrecarga, polaridad, conexión positiva/negativa.
+6. Mapa Modbus que corresponda exactamente al código y firmware, escalas, signedness, endian, baud/parity/address.
+7. Plano de dimensiones/STEP y permiso de uso de CAD.
+8. Precio unitario, stock real, lead time, garantía, MOQ y costo de envío a Lima.
+
+No comprar ni cablear hasta tener respuesta escrita. La plantilla específica está en el documento de RFQ.
 
 ## 4. Lista de materiales de integración mecánica y eléctrica
 
