@@ -108,7 +108,7 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 **Base física incorporada:** ESP32-S3 + DS18B20 trasero de módulo FV, USB JSONL a Edge, persistencia SQLite, deduplicación y transporte MQTT/API. No contiene control de potencia ni drivers eléctricos. El siguiente equipo debe medir Vdc/Idc/Pdc/Wh mediante instrumento DC adecuado y una interfaz aislada/documentada, tras cerrar MPS y revisión eléctrica.
 
-**Clima digital:** Open-Meteo Forecast puede ejecutarse en modo gratuito no comercial; el CLI soporta --skip-satellite. GHI satelital requiere Professional/Enterprise y cotización, por lo que no es gasto obligatorio de Etapa 1. La estación meteorológica local se difiere. GHI no sustituye Vdc/Idc/Pdc/Wh ni DS18B20 de backsheet.
+**Clima digital:** Open-Meteo Forecast puede ejecutarse en modo gratuito no comercial; el CLI opera Forecast-only por defecto y requiere --include-satellite para pedir GHI de pago. GHI satelital requiere Professional/Enterprise y cotización, por lo que no es gasto obligatorio de Etapa 1. La estación meteorológica local se difiere. GHI no sustituye Vdc/Idc/Pdc/Wh ni DS18B20 de backsheet.
 
 **Base añadida:** fuente de temperatura sintética, normalizador MeasurementEvent v1.0, calidad BAD fuera de rango, persistencia SQLite y retry/backoff. Todo el perfil de ejemplo está marcado simulation-only y usa IDs ficticios.
 
@@ -122,7 +122,7 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 ### Sprint D — gemelos/modelos
 
-**Weather Ingestion:** Open-Meteo GHI satelital y variables NWP están disponibles como snapshots separados; el CLI ya tiene --skip-satellite para Forecast-only. GHI requiere Professional/Enterprise (precio por cotización). La integración al modelo probabilístico sigue pendiente de benchmark leakage-safe con ERA5-Land como baseline. No reemplazar AutoGluon ni el modelo FV existente por este adaptador.
+**Weather Ingestion:** Open-Meteo GHI satelital y variables NWP están disponibles como snapshots separados; el CLI ya es Forecast-only por defecto; --include-satellite habilita Satellite Radiation con acceso licenciado. GHI requiere Professional/Enterprise (precio por cotización). La integración al modelo probabilístico sigue pendiente de benchmark leakage-safe con ERA5-Land como baseline. No reemplazar AutoGluon ni el modelo FV existente por este adaptador.
 
 **Base añadida:** `services/twin-core` contiene System Energy Balance v0.1, con perfiles separados, freshness, timestamp skew, procedencia/calidad, incertidumbre y estados incomplete/degraded/imbalanced. CI pasa 9/9 en Windows y Ubuntu. No reemplaza modelo FV ni implementa todavía PCS/BESS/Load.
 
