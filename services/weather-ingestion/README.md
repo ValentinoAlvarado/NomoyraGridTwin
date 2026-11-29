@@ -21,11 +21,11 @@ Global tilted irradiance is intentionally not requested: site panel tilt/azimuth
 
 ## Query
 
-From repository root. The following command uses forecast-only mode and deliberately skips the paid Satellite Radiation product:
+From repository root. The default mode retrieves forecasts only and never calls the paid Satellite Radiation product:
 
 ```powershell
 $env:PYTHONPATH = Join-Path $PWD "services\\weather-ingestion"
-python -m weather_ingestion.cli --latitude -12.03 --longitude -77.05 --forecast-days 3 --skip-satellite --output data\\weather\\forecast_snapshot.json
+python -m weather_ingestion.cli --latitude -12.03 --longitude -77.05 --forecast-days 3 --output data\\weather\\forecast_snapshot.json
 ```
 
 Replace the approximate coordinates with the coordinates of the actual panel location. Do not use the example coordinates as a registered Site location.
@@ -36,9 +36,9 @@ Optional server-side configuration:
 - `OPEN_METEO_API_KEY` (never place this in Vite/browser config)
 - `OPEN_METEO_TIMEOUT_SECONDS`
 
-The Forecast API is available on the free/open-access tier for non-commercial evaluation, subject to 10,000 calls/day and 300,000/month. Satellite Radiation is explicitly Professional or Enterprise only; Standard does not include it. Professional lists a 5 million calls/month budget. The public pricing page does not disclose a monetary subscription price. Do not assume satellite GHI is free: keep --skip-satellite enabled until a Professional/Enterprise subscription and customer-specific satellite endpoint/API key are approved. Obtain the endpoint and key from Open-Meteo support; configure OPEN_METEO_SATELLITE_URL and OPEN_METEO_API_KEY only on the server. Commercial hosted use requires a paid commercial licence. Data require CC BY 4.0 attribution; display “Weather data by Open-Meteo.com” next to weather/radiation visualisations.
+The Forecast API is available on the free/open-access tier for non-commercial evaluation, subject to 10,000 calls/day and 300,000/month. Satellite Radiation is explicitly Professional or Enterprise only; Standard does not include it. Professional lists a 5 million calls/month budget. The public pricing page does not disclose a monetary subscription price. Do not assume satellite GHI is free: the CLI defaults to forecast-only; pass --include-satellite only after a Professional/Enterprise subscription and customer-specific satellite endpoint/API key are approved. Obtain the endpoint and key from Open-Meteo support; configure OPEN_METEO_SATELLITE_URL and OPEN_METEO_API_KEY only on the server. Commercial hosted use requires a paid commercial licence. Data require CC BY 4.0 attribution; display “Weather data by Open-Meteo.com” next to weather/radiation visualisations.
 
-To request satellite GHI later, remove --skip-satellite only after an authorised Professional/Enterprise subscription and customer-specific endpoint are configured. The adapter does not silently substitute NWP shortwave radiation for satellite GHI.
+To request satellite GHI later, pass `--include-satellite` only after an authorised Professional/Enterprise subscription and customer-specific endpoint/API key are configured. The default is forecast-only and does not call the satellite product. The adapter does not silently substitute NWP shortwave radiation for satellite GHI.
 
 ## Boundaries
 
