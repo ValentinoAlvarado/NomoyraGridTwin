@@ -12,7 +12,7 @@ Este registro separa lo observado en el repositorio, lo probado automáticamente
 | WebRTC client | React/TypeScript, `OVAppStreamer`, `StreamVideoElement`, SDK NVIDIA | No demuestra reconexión, recuperación ante pérdida de red ni operación de producción |
 | Configuración de streaming | `VITE_OMNI_SIGNALING_SERVER` y perfil del stream mediante entorno | No valida todas las topologías de red ni despliegues |
 | Contratos canónicos | JSON Schema Draft 2020-12 con nueve definiciones: Site, Asset, Device, Signal, MeasurementEvent, ModelManifest, CommandIntent, AuthorizedCommandEnvelope, CommandResult | No reemplaza validaciones runtime, autorización, integridad criptográfica ni límites físicos |
-| Platform API | FastAPI con registros Site/Asset/Device/Signal, ingesta/consulta MeasurementEvent, health checks y separación de credenciales runtime/migración | CI PostgreSQL 17 con smoke test RLS/DDL y **9 pruebas superadas**; base local dedicada migrada hasta `0003_tenant_integrity_rls`; smoke test runtime local PASS. Health HTTP local pendiente |
+| Platform API | FastAPI con registros Site/Asset/Device/Signal, ingesta/consulta MeasurementEvent, health checks y separación de credenciales runtime/migración | CI PostgreSQL 17: **9 pruebas superadas**; verificación PostgreSQL runtime local PASS; Uvicorn local arrancó y `/health/live` + `/health/ready` respondieron 200; `/v1/sites` sin token respondió 401 |
 | CI | Workflows separados de WebRTC, contratos y Platform API | No sustituye commissioning de hardware ni pruebas integrales |
 
 ## 2. Pruebas automatizadas
@@ -22,11 +22,15 @@ Resultados observados en GitHub Actions para Platform API CI run `46246404371`, 
 - **WebRTC client:** `npm ci`, `npm test` (5 tests) y `npm run build`: correctos.
 - **Canonical contracts:** validación de esquema y ejemplos, incluidas condiciones negativas: correcta.
 - **Platform API:** **9 passed in 1.47s**. CI ejecutó el smoke test runtime contra PostgreSQL 17 efímero (identidad/privilegios, cinco tablas RLS, tenant A/B, fail-closed y DDL denial), la suite SQLite y la prueba PostgreSQL de integridad/aislamiento. Health checks prueban respuesta 200 y readiness 503 sin filtrar detalles de conexión.
+- **Edge Runtime CI:** nuevo workflow multiso Windows/Linux añadido con pruebas de contrato, serie sintética, outbox/reintento y política de transporte MQTT; resultado de la ejecución asociado al commit `0ec79a3` pendiente de cierre en el momento de esta actualización.
 
 La advertencia de compatibilidad/deprecación del cliente de pruebas debe seguir vigilándose al actualizar FastAPI/Starlette/HTTPX.
 
 ## 3. Validación local reportada por el propietario
 
+- Windows local: Platform API Uvicorn inició correctamente. `GET /health/live` y `GET /health/ready` devolvieron 200; `GET /v1/sites` sin bearer token devolvió 401. Las solicitudes a `/` y `/favicon.ico` devolvieron 404 porque no existe ruta web raíz/favicon en este servicio API.
+- La última ejecución local de API tests reportada por el propietario: **8 passed, 1 skipped**; el test omitido requiere activar `NOMOYRA_POSTGRES_INTEGRATION=1` y se ejecuta en CI PostgreSQL.
+- `pip check`: sin dependencias rotas; PyTorch 2.9.0+cu128 y CUDA disponible en RTX 4060 Laptop GPU.
 - Node.js 24.22.2 y npm 11.19.1.
 - `npm ci`: 198 paquetes instalados; 0 vulnerabilidades reportadas por npm.
 - `npm test`: 5 pruebas superadas.
@@ -61,14 +65,14 @@ La base de desarrollo local sí se migró y el smoke test de permisos/RLS pasó 
 
 ## 5. Alcance exacto de la ingesta de mediciones
 
-La API recibe eventos ya normalizados y autenticados, valida su correspondencia con tenant/site/asset/signal/device, unidad, tipo de valor, protocolo y política de procedencia, y registra timestamps separados junto con calidad y procedencia. Permite consultar por site, asset, signal y ventana temporal. Alembic tiene tres revisiones (`0001_registry`, `0002_measurements`, `0003_tenant_integrity_rls`); CI valida migraciones PostgreSQL y las pruebas funcionales ejercitan upgrade/downgrade sobre SQLite temporal. La tabla inicial no está particionada por tiempo; el diseño de particiones/retención queda sujeto a volumen real y política de conservación. No existe todavía polling Modbus/CAN, gateway Edge, store-and-forward ni commissioning de instrumentación.
+La API recibe eventos ya normalizados y autenticados, valida su correspondencia con tenant/site/asset/signal/device, unidad, tipo de valor, protocolo y política de procedencia, y registra timestamps separados junto con calidad y procedencia. Permite consultar por site, asset, signal y ventana temporal. Alembic tiene tres revisiones (`0001_registry`, `0002_measurements`, `0003_tenant_integrity_rls`); CI valida migraciones PostgreSQL y las pruebas funcionales ejercitan upgrade/downgrade sobre SQLite temporal. La tabla inicial no está particionada por tiempo; el diseño de particiones/retención queda sujeto a volumen real y política de conservación. El scaffold Edge genera muestras SIMULATED y conserva el outbox local con reintento; todavía no existe polling Modbus/CAN, consumidor MQTT→PostgreSQL, gateway físico, calibración ni commissioning de instrumentación.
 
 ## 6. Declarado o diseñado, pendiente de inspección/implementación
 
 | Elemento | Estado de evidencia |
 |---|---|
 | Frontend principal de producto | Pendiente; el cliente WebRTC no es el frontend energético |
-| Telemetría/ingesta Edge | No se han verificado drivers, mapas OEM, buffer ni commissioning |
+| Edge Acquisition Runtime | Scaffold simulation-first: serie sintética, validación contra contrato MeasurementEvent, outbox SQLite, MQTT 5/QoS 1, reintento y TLS para brokers no locales; CI nuevo en ejecución | Sin drivers Modbus/CAN, consumidor MQTT→PostgreSQL, IDs de registro reales ni commissioning |
 | PostgreSQL real | PostgreSQL 17 local; `nomoyra_grid_twin_dev` migrada hasta `0003_tenant_integrity_rls`; RLS/policies y smoke test de rol runtime verificados localmente |
 | MQTT/Mosquitto | Servicio local reportado; integración de plataforma pendiente |
 | Modelo físico FV existente | Declarado; falta inspección de código, parámetros, interfaz y validación |
