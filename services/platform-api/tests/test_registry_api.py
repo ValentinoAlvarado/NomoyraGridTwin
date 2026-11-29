@@ -2,11 +2,13 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.core import Base, get_db
+from app.core import Base, get_db, get_settings
 from app.main import app
 from app.core import get_current_principal, Principal
 from app import models as _models  # noqa: F401
@@ -203,3 +205,31 @@ def test_missing_bearer_token_is_rejected(client):
     app.dependency_overrides.pop(get_current_principal, None)
     response = client.get("/v1/sites")
     assert response.status_code == 401
+
+
+
+def test_alembic_upgrade_and_downgrade_on_empty_sqlite_database(tmp_path, monkeypatch):
+    database_file = tmp_path / "migration-validation.db"
+    database_url = f"sqlite+pysqlite:///{database_file.as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    get_settings.cache_clear()
+
+    config = Config("services/platform-api/alembic.ini")
+    try:
+        command.upgrade(config, "head")
+        engine = create_engine(database_url)
+        try:
+            tables = set(inspect(engine).get_table_names())
+            assert {"sites", "assets", "devices", "signals", "measurement_events"} <= tables
+        finally:
+            engine.dispose()
+
+        command.downgrade(config, "base")
+        engine = create_engine(database_url)
+        try:
+            tables = set(inspect(engine).get_table_names())
+            assert not {"sites", "assets", "devices", "signals", "measurement_events"}.intersection(tables)
+        finally:
+            engine.dispose()
+    finally:
+        get_settings.cache_clear()
