@@ -14,7 +14,7 @@ def main() -> int:
     parser.add_argument("--longitude", required=True, type=float)
     parser.add_argument("--past-days", type=int, default=1)
     parser.add_argument("--forecast-days", type=int, default=3)
-    parser.add_argument("--skip-satellite", action="store_true", help="run forecast-only mode; Satellite Radiation requires Open-Meteo Professional or Enterprise access")
+    parser.add_argument("--include-satellite", action="store_true", help="explicitly request Satellite Radiation; requires authorised Open-Meteo Professional/Enterprise access and customer endpoint")
     parser.add_argument("--output", type=Path, help="Optional JSON snapshot path")
     args = parser.parse_args()
 
@@ -25,7 +25,7 @@ def main() -> int:
             "status": "NOT_REQUESTED",
             "reason": "Satellite Radiation requires an authorised Professional/Enterprise subscription and customer endpoint.",
         }
-        if args.skip_satellite
+        if not args.include_satellite
         else client.fetch_satellite_radiation(location, past_days=args.past_days, forecast_days=0)
     )
     result = {
