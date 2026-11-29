@@ -18,9 +18,9 @@ No se han inventado precios o stock. Los proveedores locales se identifican como
 
 | Subsistema | Equipo / cantidad candidata | Datos publicados y estado | Acción antes de compra |
 |---|---|---|---|
-| Generación PV | 1 × CSUN165-36M | El propietario declara poseerlo. Ficha secundaria Red Solar para CSUN fabricado por CSUN: 165 W, Vmp 18,95 V, Imp 8,71 A, Voc 22,35 V, Isc 9,15 A, 1480×670×35 mm, 12,5 kg. | Fotografiar placa, serie, J-box y conectores; confirmar coincidencia con ficha. Solicitar STEP/IGES. |
+| Generación PV | 1 × CSUN165-36M | El propietario declara poseerlo. Ficha secundaria Red Solar para CSUN fabricado por CSUN: 165 W, Vmp 18,95 V, Imp 8,71 A, Voc 22,35 V, Isc 9,15 A, 1480×670×35 mm, 12,5 kg. Esa ficha no identifica la revisión del panel físico. | Fotografiar placa, serie, J-box y conectores; confirmar coincidencia con ficha. Solicitar STEP/IGES. |
 | Regulador | 1 × EPEVER XTRA2210N-XDS2 | Candidato 20 A, 12/24 V, 260 W PV nominales a 12 V en tabla de familia, RS485. Envolvente 217×158×56,5 mm de familia. | Verificar sufijo/revisión, perfil LiFePO4, plano STEP y mapa Modbus. |
-| Almacenamiento | 1 × LiTech LP12100GB001 | Candidato 12,8 V, 100 Ah, 1280 Wh, rango 10–14,6 V, descarga continua 100 A, pico 320 A, terminales M8, 282×225×225 mm, 13 kg. | Datasheet y revisión; modelo BMS; límites de carga; pinout; CAN/Modbus map coincidente; STEP y drawing M8. |
+| Almacenamiento | 1 × LiTech LP12100GB001 | Candidato 12,8 V, 100 Ah, 1280 Wh, rango 10–14,6 V, descarga continua 100 A, pico 320 A, terminales M8, 282×225×225 mm, 13 kg. | Datasheet y revisión; modelo BMS; límites de carga; pinout; CAN/Modbus map coincidente; STEP y drawing M8. La página de producto muestra «Disponible para reserva» y $0.00; no es stock ni precio cotizado. |
 | Conversión DC/AC | 1 × EPEVER IP500-12-Plus | Candidato 12 VDC, 220/230 VAC, 500 W continuos, 1000 W surge 5 s según tabla OEM. Dimensiones manual 286×163,5×78 mm. | Confirmar sufijo y hardware; STEP; protocolo/register map OEM. No basta con saber que tiene RS485. |
 | Medida PV DC | 1 × Eastron DCM230-series | Selección HOLD. Documentos OEM 2024/2025 tienen diferencias de rango para modelos/variantes con nombres cercanos. | Consultar Eastron con ambos documentos; obtener SKU completo y confirmar entrada de tensión inferior al rango operativo real del bus. |
 | Medida batería DC | 1 × Eastron DCM230-series | Selección HOLD. Shunt aún sin rating. | Igual que arriba; además dimensionar shunt por corriente, sobrecarga, caída y temperatura. |
@@ -140,23 +140,27 @@ Guardar cada archivo con nombre normalizado, revisión, URL de procedencia, perm
 
 ## 7. Proveedores y canales de adquisición en Lima
 
-Estos son canales para cotizar; ninguno tiene inventario confirmado de todos los SKU del banco. Pedir cotización con código completo, datasheet, marca, garantía, stock y comprobante.
+Estos son canales para cotizar; ninguno tiene inventario confirmado de todos los SKU del banco. La página de LiTech muestra el modelo LP12100GB001 como «Disponible para reserva» y presenta $0.00 en la ficha web; eso no es precio comercial ni prueba de disponibilidad. Solicitar oferta formal, plazo y stock físico. Pedir cotización con código completo, datasheet, marca, garantía, stock y comprobante.
 
 | Proveedor | Uso para el proyecto | Contacto / ubicación | Confirmación pendiente |
 |---|---|---|---|
 | [EPEVER Perú / REGE IMPORT SAC](https://www.epeversolarperu.com/) | MPPT e inversor EPEVER; se presenta como distribuidor autorizado | Calle 20 Mz X Lt 16 Urb. Coopip, SMP; ventas Av. Argentina 344 Int. L26–28; +51 998 343 708 / 977 361 711 / 991 771 057 | SKU, stock, precio, garantía, protocolo, CAD y autorización vigente |
 | [Villacontrol SAC](https://villacontrolperu.com/) | Diseño/fabricación/ensamble PCB SMD/THT e ingeniería inversa; también impresión 3D | Ca. Las Ortigas Mz D6 Lt 9, Santa Anita; +51 982 051 853; ventas@villacontrolperu.com | Cotizar después del release de esquemático/PCB, BOM MPN, Gerber/ODB++, CPL y DFM |
-| [DELCOMP](https://www.delcomp.pe/) | Segunda cotización de fabricación/ensamble/programación PCB | Jirón Belisario Flores 134, Lince; +51 1 497 5622 | Verificar servicios, capacidad, plazos, lotes y test incluido |
+| [DELCOMP](https://delcomp.pe/) | Segunda cotización de fabricación/ensamble/programación PCB | Jirón Belisario Flores 134, Lince; +51 1 497 5622 | Verificar servicios, capacidad, plazos, lotes y test incluido |
 | [Energit Group](https://energit.pe/nosotros/) | Fabricación de gabinetes y cajas metálicas; proveedor potencial de envolvente | Av. Nicolás de Piérola 1727, Tienda 109, Cercado; +51 998 228 687; ventas@energitperu.com | Su página indica IP20; no aceptar hasta definir IP, ventilación, accesos y plano del gabinete. Pedir material/espesor/acabado y cotización |
-| [MANELSA](https://manelsa.com.pe/) | Proveedor/ingeniería de tableros eléctricos y componentes, candidato para revisión o cotización de panel | Av. Óscar R. Benavides 1215, Lima; +51 1 619 6200 | Confirmar atención de gabinete pequeño de laboratorio, alcance, certificación y presupuesto |
-| [SOELHO Electricidad Industrial](https://soelho.com/) | Material eléctrico industrial, canalización, protección y puesta a tierra | Av. Franklin D. Roosevelt 379, Lima; +51 977 573 708 | Pedir datasheets y MPN de cada protección/bornera; verificar stock |
-| [IMPOSSOL Perú](https://imposol.com.pe/) | Segundo canal para equipos y accesorios solares; no se da por hecho que tenga el EPEVER exacto | Jr. Paruro 1353 Int.179, Cercado; +51 924 740 273 | Consultar compatibilidad/stock y ficha antes de cotizar |
-| [Electrónica Industrial del Sur (ELECSUR)](https://www.elecsur.com.pe/) | Componentes y accesorios electrónicos de Paruro; compras menores de prototipo | Jr. Paruro 1349, Cercado; +51 994 085 029 | Verificar MPN exacto, hoja técnica y procedencia; no usar como única fuente de piezas de seguridad |
+| [MANELSA](https://manelsa.com.pe/contacto/) | Proveedor/ingeniería de tableros eléctricos y componentes, candidato para revisión o cotización de panel | Av. Óscar R. Benavides 1215, Lima; +51 1 619 6200 | Confirmar atención de gabinete pequeño de laboratorio, alcance, certificación y presupuesto |
+| SOELHO Electricidad Industrial | Material eléctrico industrial, canalización, protección y puesta a tierra | Av. Franklin D. Roosevelt 379, Lima; +51 977 573 708 | Pedir datasheets y MPN de cada protección/bornera; verificar stock |
+| [IMPOSSOL Perú](https://imposolperu.com/nosotros/) | Segundo canal para equipos y accesorios solares; no se da por hecho que tenga el EPEVER exacto | Jr. Paruro 1353 Int.179, Cercado; +51 924 740 273 | Consultar compatibilidad/stock y ficha antes de cotizar |
+| [Electrónica Industrial del Sur (ELECSUR)](https://elecsur.com/) | Componentes y accesorios electrónicos de Paruro; compras menores de prototipo | Jr. Paruro 1349, Cercado; +51 994 085 029 | Verificar MPN exacto, hoja técnica y procedencia; no usar como única fuente de piezas de seguridad |
 
 Fuentes:
 - EPEVER Perú informa que REGE IMPORT SAC comercializa la marca y publica direcciones/teléfonos y delivery: https://www.epeversolarperu.com/
 - Villacontrol describe diseño PCB, fabricación, montaje y pruebas: https://villacontrolperu.com/servicios/
-- Energit Group indica fabricación de cajas y gabinetes de acero LAF, con especificación IP20 en su página; esto no alcanza para especificar el gabinete sin un diseño ambiental/térmico: https://energit.pe/nosotros/
+- Energit Group fabrica cajas y gabinetes de acero LAF y publica protección IP20, teléfono, dirección y correo. IP20 no se acepta automáticamente para la envolvente final del banco: https://energit.pe/nosotros/
+- DELCOMP declara diseño hardware, fabricación PCB, ensamblaje SMD/THT, telemetría/control y firmware: https://delcomp.pe/
+- MANELSA publica sus datos de ventas y dirección de Lima: https://manelsa.com.pe/contacto/
+- IMPOSSOL declara importación/comercialización de equipos fotovoltaicos y publica datos de contacto: https://imposolperu.com/nosotros/
+- ELECSUR publica datos de contacto y dirección en Paruro: https://elecsur.com/
 - Los datos de comercios son canales de contacto, no validación de stock, precio o calidad del componente exacto.
 
 No usar proveedores minoristas de componentes como fuente de dispositivos metrológicos/seguridad sin comprobar modelo, MPN, ratings y trazabilidad. Para DCM230/SDM120 y equipos EPEVER, el OEM o distribuidor autorizado debe proveer documentación y garantía.
