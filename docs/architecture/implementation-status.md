@@ -22,7 +22,7 @@ Resultados observados en GitHub Actions para Platform API CI run `46246404371`, 
 - **WebRTC client:** `npm ci`, `npm test` (5 tests) y `npm run build`: correctos.
 - **Canonical contracts:** validación de esquema y ejemplos, incluidas condiciones negativas: correcta.
 - **Platform API:** **9 passed in 1.47s**. CI ejecutó el smoke test runtime contra PostgreSQL 17 efímero (identidad/privilegios, cinco tablas RLS, tenant A/B, fail-closed y DDL denial), la suite SQLite y la prueba PostgreSQL de integridad/aislamiento. Health checks prueban respuesta 200 y readiness 503 sin filtrar detalles de conexión.
-- **Edge Runtime CI:** nuevo workflow multiso Windows/Linux añadido con pruebas de contrato, serie sintética, outbox/reintento y política de transporte MQTT; resultado de la ejecución asociado al commit `0ec79a3` pendiente de cierre en el momento de esta actualización.
+- **Edge Runtime CI:** run `46247936868`, commit `0ec79a3`, finalizó correctamente: **10 passed in 0.26s en Ubuntu** y **10 passed in 0.54s en Windows**. La instalación de dependencias incluyó paho-mqtt 2.2.0.
 
 La advertencia de compatibilidad/deprecación del cliente de pruebas debe seguir vigilándose al actualizar FastAPI/Starlette/HTTPX.
 
@@ -63,18 +63,26 @@ Pendiente antes de despliegue/producción:
 
 La base de desarrollo local sí se migró y el smoke test de permisos/RLS pasó en Windows. Aún no se ha demostrado localmente el arranque HTTP con `nomoyra_app`, los endpoints health sobre PostgreSQL y el flujo completo de autorización mediante un IdP real. La CI PostgreSQL y la verificación local cubren ámbitos distintos.
 
-## 5. Alcance exacto de la ingesta de mediciones
+## 5. Edge Acquisition Runtime — revisión 0.1
+
+- Código en `services/edge-runtime/`: perfil sintético, generador determinista, fábrica de MeasurementEvent con validación JSON Schema canónica, SQLite outbox, backoff y publisher MQTT 5/QoS 1.
+- El perfil de demostración está marcado `simulation_only=true`; los IDs son ficticios, la procedencia es SIMULATED y los valores no son mediciones ni límites físicos.
+- Broker local opcional en `infra/mqtt/compose.yaml`, con listener de desarrollo anónimo limitado a publicación de loopback en el host. No usar fuera del entorno local.
+- Los brokers no locales requieren CA TLS verificada; client certificate y credenciales se configuran externamente.
+- No existe todavía consumidor MQTT→PostgreSQL, validación de identidad del gateway, ACL real de tenant, driver Modbus/CAN, mapeo OEM, calibración ni commissioning.
+
+## 6. Alcance exacto de la ingesta de mediciones
 
 La API recibe eventos ya normalizados y autenticados, valida su correspondencia con tenant/site/asset/signal/device, unidad, tipo de valor, protocolo y política de procedencia, y registra timestamps separados junto con calidad y procedencia. Permite consultar por site, asset, signal y ventana temporal. Alembic tiene tres revisiones (`0001_registry`, `0002_measurements`, `0003_tenant_integrity_rls`); CI valida migraciones PostgreSQL y las pruebas funcionales ejercitan upgrade/downgrade sobre SQLite temporal. La tabla inicial no está particionada por tiempo; el diseño de particiones/retención queda sujeto a volumen real y política de conservación. El scaffold Edge genera muestras SIMULATED y conserva el outbox local con reintento; todavía no existe polling Modbus/CAN, consumidor MQTT→PostgreSQL, gateway físico, calibración ni commissioning de instrumentación.
 
-## 6. Declarado o diseñado, pendiente de inspección/implementación
+## 7. Declarado o diseñado, pendiente de inspección/implementación
 
 | Elemento | Estado de evidencia |
 |---|---|
 | Frontend principal de producto | Pendiente; el cliente WebRTC no es el frontend energético |
-| Edge Acquisition Runtime | Scaffold simulation-first: serie sintética, validación contra contrato MeasurementEvent, outbox SQLite, MQTT 5/QoS 1, reintento y TLS para brokers no locales; CI nuevo en ejecución | Sin drivers Modbus/CAN, consumidor MQTT→PostgreSQL, IDs de registro reales ni commissioning |
+| Edge Acquisition Runtime | Scaffold simulation-first: serie sintética, validación contra contrato MeasurementEvent, outbox SQLite, MQTT 5/QoS 1, reintento y TLS para brokers no locales; Edge Runtime CI: **10 passed en Ubuntu y 10 passed en Windows** | Sin drivers Modbus/CAN, consumidor MQTT→PostgreSQL, IDs de registro reales ni commissioning |
 | PostgreSQL real | PostgreSQL 17 local; `nomoyra_grid_twin_dev` migrada hasta `0003_tenant_integrity_rls`; RLS/policies y smoke test de rol runtime verificados localmente |
-| MQTT/Mosquitto | Servicio local reportado; integración de plataforma pendiente |
+| MQTT/Mosquitto | Cliente MQTT 5 y configuración Mosquitto local loopback versionados; CI valida outbox y política TLS; broker local aún no probado en el equipo del propietario |
 | Modelo físico FV existente | Declarado; falta inspección de código, parámetros, interfaz y validación |
 | Forecast AutoGluon-TimeSeries | Declarado/documentado; falta auditoría de artefacto, datos, reproducibilidad, API y despliegue |
 | Gemelos PCS/BESS/Load/System Energy | Arquitectura especificada; modelos y servicios pendientes |
@@ -83,14 +91,14 @@ La API recibe eventos ya normalizados y autenticados, valida su correspondencia 
 | Control supervisado Option B | Decisión arquitectónica; no implementación física verificada |
 | HIL/FAT/SAT | Evidencia de pruebas pendiente |
 
-## 7. Condición para declarar una capacidad implementada
+## 8. Condición para declarar una capacidad implementada
 
 Una capacidad sólo pasa a IMPLEMENTED cuando hay código versionado, configuración reproducible, pruebas automatizadas pertinentes, evidencia de ejecución y contrato de interfaz documentado. Las capacidades que interactúan con hardware requieren además manual/mapa OEM aplicable, pruebas de commissioning y V&V del sistema.
 
 Los diagramas, archivos de configuración, carpetas, modelos CAD y especificaciones no acreditan por sí solos una función ejecutable.
 
 
-## 8. PostgreSQL tenant isolation (feature branch)
+## 9. PostgreSQL tenant isolation (feature branch)
 
 - Migration `0003_tenant_integrity_rls` enables RLS for Site, Asset, Device, Signal and MeasurementEvent on PostgreSQL.
 - The API derives `tenant_id` only from the verified RS256 principal and sets it as a transaction-local GUC. SQLAlchemy reapplies the setting after every transaction begins; commit/rollback clears it automatically.
