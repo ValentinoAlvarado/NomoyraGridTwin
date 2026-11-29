@@ -10,7 +10,7 @@
 - USB-C data cable to the Windows Edge Runtime host.
 - Small low-voltage prototype board and strain relief for the sensor cable.
 
-Environmental temperature, humidity, irradiance and wind sensors are **deferred**. Irradiance and meteorological covariates are obtained digitally through the separate Open-Meteo weather ingestion source. The DS18B20 is not an ambient weather sensor: it measures the PV module backsheet temperature, which can help calibrate the panel thermal model.
+Local ambient temperature, humidity, irradiance and wind sensors are **deferred**. Forecast weather covariates can be obtained digitally through Open-Meteo Forecast. Satellite GHI is an optional Professional/Enterprise product, not assumed free. The DS18B20 is not an ambient sensor: it measures the module backsheet. The DS18B20 is not an ambient weather sensor: it measures the PV module backsheet temperature, which can help calibrate the panel thermal model.
 
 ## Wiring
 
@@ -75,6 +75,6 @@ python -m edge_runtime.cli --spool "$HOME\\.nomoyra\\edge-runtime\\esp32.sqlite3
 
 Run the separate `consume` process with a real gateway JWT to forward into Platform API. The ESP32 never holds a bearer token and never connects to PostgreSQL.
 
-## Excluded from this revision
+## Purchase scope\n\nStage 1 purchases are limited to the ESP32-S3 DevKitC-1 N16R8, one DS18B20 waterproof probe, one 4.7 kΩ pull-up, a small breadboard and a short jumper set (only if these materials are not already available). See the staged price list in docs/engineering/embedded-node-and-instrumentation-plan.md. A USB-C data cable is needed only if one is not already owned.\n\nDo not buy a local weather station or electrical meter in this first stage. PV voltage/current/energy metering is Stage 2 and requires an approved Measurement Point Schedule, verified panel/controller topology, shunt sizing, protective devices and isolated interface.\n\n## Excluded from this revision
 
 No voltage/current/energy measurement, PV switching, PWM, relay or contactor control, BESS, PCS, inverter, MPPT or BMS access. Electrical measurement is a separate stage using a specified DC meter/shunt or documented OEM interface. Never connect the panel, battery or AC conductors directly to ESP32 GPIO/ADC.
