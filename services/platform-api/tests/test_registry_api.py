@@ -1,10 +1,12 @@
 from uuid import uuid4
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -45,6 +47,36 @@ def client():
     app.dependency_overrides.clear()
     Base.metadata.drop_all(engine)
     engine.dispose()
+
+
+
+def test_health_endpoints_report_live_and_ready(client):
+    live = client.get("/health/live")
+    ready = client.get("/health/ready")
+
+    assert live.status_code == 200
+    assert live.json() == {"status": "alive"}
+    assert ready.status_code == 200
+    assert ready.json() == {"status": "ready", "database": "reachable"}
+
+
+def test_health_ready_returns_503_without_leaking_database_error(client):
+    unavailable_session = Mock()
+    unavailable_session.execute.side_effect = OperationalError(
+        "SELECT 1",
+        {},
+        RuntimeError("private database connection detail"),
+    )
+
+    def override_unavailable_db():
+        yield unavailable_session
+
+    app.dependency_overrides[get_db] = override_unavailable_db
+    response = client.get("/health/ready")
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Database unavailable"}
+    assert "private database connection detail" not in response.text
 
 
 def test_site_asset_device_signal_registration_flow(client):
