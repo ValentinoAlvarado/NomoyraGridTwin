@@ -396,3 +396,25 @@ Los seis grupos locales aún pendientes de integración selectiva en Git:
 - diagrams/architecture/NG_Data_And_Command_Planes.svg y NG_System_Context.svg: exportaciones visuales de fuentes PlantUML existentes, conservar como artefactos de consulta.
 - diagrams/uml/Nomoyra_Grid_Architecture.svg y Nomoyra_Grid_UML_Componentes_Arquitectura.puml: vista exportada y fuente editable de diagrama UML, conservar.
 No se deben eliminar estos seis grupos como duplicados. Próximo paso local: `git add` explícito de esos archivos/rutas, revisión `git diff --cached --check` y commit específico; no usar `git add .`.
+
+## 25. Corrección robusta del fallo v003 — 2026-11-29
+
+El propietario ejecutó la versión inicial de patch_ng_demo_165_eastron_metadata_v003.py. Falló antes de crear v003 porque su asset_manifest.json local contiene el estado histórico LEGACY_BLOCKOUT_REJECTED_FOR_12V_SYSTEM, mientras que el manifest remoto vigente ya contiene LEGACY_ENVELOPE_VARIANT_NOT_CONFIRMED. La validación posterior reportó FileNotFoundError para v003 porque el patch no llegó a generar el stage. No fue un fallo de pxr ni de composición USD.
+
+Se versiona una corrección robusta:
+- assets/digital-twin/ng-demo-165/patch_ng_demo_165_eastron_metadata_v003.py: acepta estados geométricos históricos LEGACY_ como entrada, mantiene fail-closed para paths/keys duplicadas y medidores activos, genera asset_manifest_v003.json y ng_demo_165_engineering_assembly_v003_metadata_fix.usda. No sobrescribe asset_manifest.json, v001 ni v002.
+- assets/digital-twin/ng-demo-165/validate_ng_demo_165_usd_v3.py: valida la cadena v003 → v002 → v001 y compara ambos DCM230 contra el manifest reconciliado v003.
+- assets/digital-twin/ng-demo-165/test_ng_demo_165_metadata_reconciliation.py: pruebas unitarias puras de reconciliación de manifest, sin depender de pxr.
+- docs/engineering/ng-demo-165-v003-metadata-and-architecture-alignment.md: causa raíz, ejecución y mapeo del UML 2 Component Wiring v1.0 a evidencia real.
+
+Metadata final para ambos prims DCM230:
+- geometryStatus = LEGACY_ENVELOPE_VARIANT_NOT_CONFIRMED
+- selectionStatus = HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED
+- activeInSystem = false
+- includedInCandidateConfiguration = true
+
+El HOLD permanece: no hay aprobación de compra, cableado ni activación física. La familia DCM230 no se rechaza globalmente.
+
+Pruebas ejecutadas al preparar los archivos: py_compile PASS y 5 pruebas unittest PASS. El entorno de autoría de esta actualización no dispone de pxr, por lo que la creación real del USD v003 y la validación de composición deben ejecutarse con el .venv existente del propietario, que ya ejecutó el builder y el validador anteriores.
+
+El diagrama UML 2 Component Wiring v1.0 aportado se interpreta como arquitectura objetivo del producto general. No demuestra implementación completa de los modelos FV/BESS, forecasting, optimización, command service ni Kit extension. NG-DEMO-165 sigue siendo off-grid 12.8 V y read-only/offline-first; no habilitar control físico por el diagrama.
