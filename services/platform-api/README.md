@@ -25,7 +25,11 @@ py -3.13 -m venv .venv-platform-api
 Copy-Item services/platform-api/.env.example services/platform-api/.env
 ```
 
+Before configuring the API, review and run the development role/database scripts in [`database/roles/`](../../database/roles/README.md) against a new, dedicated development database. The example database is `nomoyra_grid_twin_dev`; do not run the create-database script if that database already exists without first inspecting it.
+
 Edit `services/platform-api/.env` with two separate PostgreSQL URLs: `DATABASE_URL` for the runtime API role (`nomoyra_app`) and `MIGRATION_DATABASE_URL` for Alembic (`nomoyra_migrator`). Give the runtime role DML only; the migration role receives schema-change privileges through the dedicated owner role. Also configure the identity-provider issuer/audience and a local path to its RS256 public key. Do not commit `.env`, private keys or database passwords.
+
+Set role passwords interactively in `psql` using `\\password nomoyra_migrator` and `\\password nomoyra_app`; never put passwords in the SQL scripts.
 
 The database and roles must be provisioned separately. Do not point either URL at an existing database until its schema, ownership and contents have been inspected. Do not use the PostgreSQL superuser as the runtime or migration role. Alembic intentionally fails closed if `MIGRATION_DATABASE_URL` is absent.
 
