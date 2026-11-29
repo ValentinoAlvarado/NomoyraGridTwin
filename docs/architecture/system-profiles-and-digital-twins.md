@@ -46,3 +46,15 @@ El perfil conectado a red añade importación/exportación en PCC sin doble cont
 ## 5. Estado de evidencia
 
 La existencia de un documento, modelo declarado o configuración no demuestra despliegue. La auditoría debe inspeccionar código, artefactos, datos de entrada/salida, versiones, parámetros, reproducibilidad y pruebas. Los modelos PV y AutoGluon se auditan separadamente.
+
+
+## 6. Fuentes meteorológicas y térmicas para NG-DEMO-165
+
+La primera versión usa una estrategia digital-first:
+
+- `SATELLITE_RADIATION`: GHI satelital Open-Meteo, variable `shortwave_radiation`, con resolución nativa y procedencia `ESTIMATED`. No es medición del sitio ni potencia eléctrica del PV.
+- `NUMERICAL_WEATHER_FORECAST`: temperatura de aire 2 m, humedad relativa 2 m, nubosidad y viento de fuentes NWP, procedencia `FORECAST`.
+- `PV_MODULE_BACK_TEMPERATURE`: opcional DS18B20 montado en backsheet, procedencia `MEASURED`; no es un sensor ambiental.
+- La estación ambiental local (RH/temperatura de aire/viento/piranómetro) se difiere hasta que una validación del modelo demuestre que la diferencia microclimática con los productos remotos afecta materialmente al error.
+- Vdc, Idc, Pdc y energía PV deben medirse localmente con instrumento adecuado; no se reconstruyen desde GHI.
+- El adaptador Open-Meteo queda separado del baseline de AutoGluon/ERA5-Land. Integrar variables adicionales exige benchmark leakage-safe y validación out-of-sample.

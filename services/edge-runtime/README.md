@@ -1,6 +1,6 @@
 # Nomoyra Grid Twin — Edge Acquisition Runtime
 
-**Release:** 0.1.0 · **State:** simulation-first scaffold; no physical driver is enabled.
+**Release:** 0.1.1 · **State:** simulation-first runtime plus first ESP32-S3/DS18B20 USB-serial acquisition path; electrical meter/Modbus/CAN drivers remain disabled.
 
 The Edge runtime is separate from the Omniverse Kit runtime and from the Platform API. It reads a versioned signal profile, produces canonical MeasurementEvent records, stores them in a durable local SQLite outbox, and can publish them to MQTT 5 using QoS 1.
 
@@ -16,10 +16,10 @@ The Edge runtime is separate from the Omniverse Kit runtime and from the Platfor
 
 ## What it does not do
 
-- It does not read the CSUN165-36M or any physical instrument.
+- It can ingest DS18B20 rear-surface temperature frames from the first ESP32-S3 node over USB serial. It still does not read PV voltage/current/power or the CSUN module's electrical output.
 - It does not contain Modbus RTU/TCP or CAN drivers, register maps, calibration data, or electrical scaling for real hardware.
-- It does not write telemetry into PostgreSQL or call the protected Platform API.
-- It does not implement the MQTT-to-Platform-API ingestion consumer yet.
+- It never connects directly to PostgreSQL. Its MQTT consumer forwards events through the protected Platform API using a gateway JWT.
+- It does not implement Modbus RTU/TCP, CAN, BMS, PCS or MPPT drivers; those require verified OEM manuals, register maps and physical interface requirements.
 - It does not dispatch commands or write to PCS/BESS/BMS devices.
 
 The example IDs are synthetic and are not registered in nomoyra_grid_twin_dev. Do not use this profile to represent measured equipment data or operating limits. Replace it with IDs from the Site/Asset/Device/Signal registry before any authenticated ingestion integration.
@@ -89,3 +89,21 @@ python -m edge_runtime.cli consume
 QoS 1 messages are acknowledged only after API acceptance (201/200) or durable local quarantine of a permanent validation/4xx error. 401/403, network errors, 429 and 5xx remain unacknowledged; the consumer disconnects so the broker can redeliver from its persistent MQTT session. API ingestion is idempotent by `event_id`: identical replays return HTTP 200; conflicting content returns HTTP 409 and is quarantined.
 
 The development Mosquitto broker is anonymous/plaintext and loopback-only. It does not authenticate gateways and must not be exposed to a LAN, VPN or public interface. Shared deployments require TLS, per-gateway credentials or mTLS, and broker ACLs binding gateway identity to tenant/site topics.
+
+
+## Physical sensor input: ESP32-S3 + DS18B20
+
+The first real acquisition path is a USB CDC JSONL sensor frame from `services/esp32-node`. It measures only PV module rear-surface temperature. The host requires a versioned physical signal profile with non-placeholder registry UUIDs and converts the raw frame to a canonical MeasurementEvent:
+
+```powershell
+$env:PYTHONPATH = Join-Path $PWD "services\\edge-runtime"
+python -m edge_runtime.cli --spool "$HOME\\.nomoyra\\edge-runtime\\esp32.sqlite3" serial-ingest --port COM5 --baud 115200 --sensor-profile services/edge-runtime/profiles/physical_pv_temperature.json
+```
+
+Copy `services/edge-runtime/profiles/physical_pv_temperature.example.json` to `physical_pv_temperature.json` and replace every UUID with the actual Site/Asset/Device/Signal IDs issued by the protected API. The physical loader rejects all-zero IDs.
+
+The ESP32 emits a boot UUID, sequence, uptime, ROM address and status. The PC supplies acquisition/receipt timestamps because the initial firmware deliberately does not invent a device wall-clock timestamp. Event ID is deterministic from device UUID + boot UUID + sequence + signal UUID. A disconnected probe emits no value and the host stores no fabricated zero.
+
+The first prototype does not need local Wi-Fi, MQTT credentials, a database password or API token on the ESP32. USB connects it to the Edge PC; Edge owns the outbox and authenticated gateway integration. Local ambient temperature/humidity/wind/irradiance sensors are deferred; GHI satellite and NWP weather covariates are handled by the separate Weather Ingestion service.
+
+Firmware and sensor wiring: [ESP32-S3 node documentation](../esp32-node/README.md).

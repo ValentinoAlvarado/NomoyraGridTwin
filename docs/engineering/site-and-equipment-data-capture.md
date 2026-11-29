@@ -38,9 +38,24 @@ No se deben mezclar topologías o cálculos de los perfiles off-grid y grid-conn
 | Orientación / inclinación / azimut | |
 | Sombreado / obstáculos / horizonte | |
 | Temperatura ambiente esperada / ventilación | |
+| Fuente digital meteorológica prevista | Open-Meteo / ERA5-Land / otra: |
+| Coordenadas exactas para consulta meteorológica | |
+| Inclinación/azimut del módulo y horizonte para conversión POA | |
 | Datasheet y revisión | |
 
 Adjuntar fotografía frontal, parte posterior y placa, si es legible. No asumir que Voc/Vmp o Isc/Imp se pueden deducir de la potencia nominal.
+
+## B.1. Fuentes meteorológicas digitales
+
+La primera versión del demostrador no requiere comprar una estación ambiental. Registrar:
+- Coordenadas reales del módulo/site, no las coordenadas de ejemplo del CLI.
+- Fuente elegida para GHI satelital, modelo, resolución, intervalo y demora.
+- Fuentes NWP/reanálisis para temperatura 2 m, RH 2 m, nubosidad y viento.
+- Licencia/condiciones del proveedor y método de atribución.
+- Intervalo temporal y zona horaria usada para alinear GHI, meteorología y potencia FV.
+- Inclinación/azimut y sombreado medidos antes de solicitar o derivar GTI.
+
+GHI satelital es covariable estimada, no señal `MEASURED` de un instrumento local. La temperatura 2 m y la humedad provienen de productos meteorológicos NWP/reanálisis, no necesariamente del satélite. La medición posterior DS18B20 es una señal local de temperatura del módulo y puede usarse para validación térmica. Los sensores locales de ambiente quedan diferidos hasta que una validación del modelo demuestre que son necesarios.
 
 ## C. Equipos de conversión y almacenamiento
 
