@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "system_profile": "NG-DEMO-165",
   "asset_package": "NG-DEMO-165-USD-BLOCKOUT-001",
   "units": {
@@ -8,8 +8,8 @@
     "stage_unit": "cm",
     "up_axis": "Y"
   },
-  "status": "CONCEPTUAL_VISUAL_BLOCKOUT",
-  "warning": "Envelope blockout only. Not manufacturer CAD, not suitable for fabrication, enclosure clearance, mounting-hole design, electrical installation, thermal analysis, or safety approval.",
+  "status": "CONCEPTUAL_VISUAL_BLOCKOUT_WITH_INSTRUMENT_SELECTION_CORRECTION",
+  "warning": "The USDA remains a conceptual blockout. The two DCM230-2 placeholder meters are rejected for 12.8V DC voltage measurement and are not active system assets. The Eastron DCM230 (without -2) is the technically compatible candidate; it is not yet installed in the USDA because the exact order code, shunt and dimensional drawing must be confirmed.",
   "assets": [
     {
       "prim_path": "/World/Assets/PV_Module_Csun165_36M",
@@ -90,11 +90,13 @@
         63,
         36
       ],
-      "geometry_status": "DATASHEET_DRAWING_ENVELOPE",
-      "source_url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
-      "source_note": "Manufacturer dimensional drawing: overall length 100 mm, height 63 mm and depth 36 mm. Confirm exact DCM230-2 variant, auxiliary supply and shunt mV/current in the purchase order.",
+      "geometry_status": "LEGACY_BLOCKOUT_REJECTED_FOR_12V_SYSTEM",
+      "source_url": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+      "source_note": "Retained in v001 USDA only as a historical visual placeholder. Manufacturer specifies 100–1000 V DC voltage input, incompatible with nominal 12.8 V branch voltage. Do not procure or wire this model for this system.",
       "asset_id": null,
-      "signal_ids": []
+      "signal_ids": [],
+      "active_in_system": false,
+      "selection_status": "REJECTED_FOR_12V_DC_VOLTAGE_MEASUREMENT"
     },
     {
       "prim_path": "/World/Assets/DC_Meter_Battery_Eastron_DCM230_2",
@@ -107,11 +109,13 @@
         63,
         36
       ],
-      "geometry_status": "DATASHEET_DRAWING_ENVELOPE",
-      "source_url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
-      "source_note": "Manufacturer dimensional drawing: overall length 100 mm, height 63 mm and depth 36 mm. Confirm exact DCM230-2 variant, auxiliary supply and shunt mV/current in the purchase order.",
+      "geometry_status": "LEGACY_BLOCKOUT_REJECTED_FOR_12V_SYSTEM",
+      "source_url": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+      "source_note": "Retained in v001 USDA only as a historical visual placeholder. Manufacturer specifies 100–1000 V DC voltage input, incompatible with nominal 12.8 V branch voltage. Do not procure or wire this model for this system.",
       "asset_id": null,
-      "signal_ids": []
+      "signal_ids": [],
+      "active_in_system": false,
+      "selection_status": "REJECTED_FOR_12V_DC_VOLTAGE_MEASUREMENT"
     },
     {
       "prim_path": "/World/Assets/AC_Meter_Eastron_SDM120_M_MID",
@@ -179,9 +183,87 @@
     "Exact EPEVER XTRA2210N-XDS2 suffix/revision and mechanical drawing.",
     "Exact EPEVER IP500-12-Plus suffix and communication map/register documentation.",
     "LiTech LP12100GB001 exact ordered variant and BMS Modbus register map.",
-    "Exact DCM230-2 ordering code, auxiliary supply, shunt mV/current variant and calibration evidence.",
     "Exact SDM120-M MID order code and dimensional drawing.",
     "Approved NG-DAQ-S3-R1 schematic, pin map, PCB outline and component footprints.",
-    "Approved single-line diagram, mounting layout, clearances and enclosure dimensions."
+    "Approved single-line diagram, mounting layout, clearances and enclosure dimensions.",
+    "Eastron DCM230 (without -2) exact order code, auxiliary-supply variant, shunt full-scale/mV ratings, official dimensional drawing, STEP availability and DCM230-specific Modbus register map.",
+    "Manufacturer STEP/IGES responses and usage/redistribution terms for CSUN, EPEVER, LiTech and Eastron assets.",
+    "Complete system mechanical set: DIN rail, backplate, mounts, terminals, shunts, disconnects/protection, enclosure, cable routes, glands, airflow and load-bank assembly."
+  ],
+  "asset_acquisition_matrix": "asset_acquisition_matrix.json",
+  "planned_replacements": [
+    {
+      "asset_key": "METER-DC-PV-002",
+      "replaces_asset_key": "METER-DC-PV-001",
+      "manufacturer": "Eastron",
+      "model": "DCM230",
+      "role": "DC_ENERGY_METER_PV",
+      "selection_status": "TECHNICALLY_COMPATIBLE_CANDIDATE_AWAITING_ORDER_CODE",
+      "voltage_input_range_v": [
+        5,
+        1000
+      ],
+      "shunt_input_mv": [
+        75,
+        60,
+        45
+      ],
+      "communications": [
+        "RS485",
+        "Modbus RTU"
+      ],
+      "dimensions_mm_xyz": [
+        36,
+        100,
+        63
+      ],
+      "dimensions_note": "Catalog nominal X=width 36 mm, Y=height 100 mm, Z=depth 63 mm; verify exact ordered variant drawing.",
+      "source_url": "https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html",
+      "dimensional_source_url": "https://www.eastrongroup.com/eastrongroup/2023/05/19/eastronproductcatalog.pdf",
+      "next_step": "Confirm order code, external shunt full-scale current/mV, auxiliary-supply version, Modbus protocol file, exact dimensions and STEP availability."
+    },
+    {
+      "asset_key": "METER-DC-BAT-002",
+      "replaces_asset_key": "METER-DC-BAT-001",
+      "manufacturer": "Eastron",
+      "model": "DCM230",
+      "role": "DC_ENERGY_METER_BATTERY_BRANCH",
+      "selection_status": "TECHNICALLY_COMPATIBLE_CANDIDATE_AWAITING_ORDER_CODE",
+      "voltage_input_range_v": [
+        5,
+        1000
+      ],
+      "shunt_input_mv": [
+        75,
+        60,
+        45
+      ],
+      "communications": [
+        "RS485",
+        "Modbus RTU"
+      ],
+      "dimensions_mm_xyz": [
+        36,
+        100,
+        63
+      ],
+      "dimensions_note": "Catalog nominal X=width 36 mm, Y=height 100 mm, Z=depth 63 mm; verify exact ordered variant drawing.",
+      "source_url": "https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html",
+      "dimensional_source_url": "https://www.eastrongroup.com/eastrongroup/2023/05/19/eastronproductcatalog.pdf",
+      "next_step": "Confirm order code, external shunt full-scale current/mV (battery branch limit up to 100 A), auxiliary-supply version, Modbus protocol file, exact dimensions and STEP availability."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "NGD165-DEC-DCM-001",
+      "date": "2026-11-29",
+      "status": "DECIDED",
+      "decision": "Reject DCM230-2 for the nominal 12.8V DC branches; consider DCM230 (without -2) as replacement.",
+      "rationale": "DCM230-2 voltage input is specified as 100-1000V DC; DCM230 is specified as 5-1000V DC and has RS485 Modbus RTU.",
+      "sources": [
+        "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+        "https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html"
+      ]
+    }
   ]
 }
