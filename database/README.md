@@ -52,7 +52,7 @@ Use different strong passwords and keep them in a local secret manager or protec
 - Do not grant the application role CREATE, ALTER, DROP, superuser, role-management or database-creation privileges.
 - PostgreSQL Row-Level Security is enabled on `sites`, `assets`, `devices`, `signals` and `measurement_events`. Policies require the transaction-local `nomoyra.tenant_id` setting supplied by the API from the verified RS256 principal. SQLAlchemy reapplies it at every transaction start; missing context denies row visibility and writes.
 - Composite tenant/site foreign keys ensure records cannot reference a site, asset, device or signal belonging to another tenant/site.
-- These controls are exercised on an ephemeral PostgreSQL 17 instance in CI. They are not yet deployed to the developer's local PostgreSQL.
+- These controls are exercised on an ephemeral PostgreSQL 17 instance in CI. On 2026-11-29, the developer's dedicated local database `nomoyra_grid_twin_dev` was migrated successfully through `0003_tenant_integrity_rls`. Verification confirmed RLS enabled on `sites`, `assets`, `devices`, `signals` and `measurement_events`, with one `FOR ALL` tenant policy per table. The original `nomoyra_grid_twin` database was not targeted. Local runtime-role DDL-denial and end-to-end API tests remain pending.
 - The old local `database/sql/01_grafana_reader_permissions.sql` remains unapproved and is not part of this database baseline. It assumes `postgres` as default object owner and grants broad read permissions; do not execute it.
 
 ## Current persistence scope
