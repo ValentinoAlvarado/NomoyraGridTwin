@@ -37,7 +37,7 @@ Configure the following variables in `.env`:
 
 For a browser on a different computer, `127.0.0.1` refers to the browser's own computer, not the Kit host. Use the signaling address that is reachable from the browser and supported by the Kit streaming deployment.
 
-Production builds fail at client initialization with a clear configuration error when `VITE_OMNI_SIGNALING_SERVER` was not set at build time. Vite `VITE_*` values are embedded in browser assets; never place secrets in them.
+In a production-built application, initialization displays a clear configuration error when `VITE_OMNI_SIGNALING_SERVER` was not set at build time. Vite `VITE_*` values are embedded in browser assets; never place secrets in them.
 
 ## Validation
 

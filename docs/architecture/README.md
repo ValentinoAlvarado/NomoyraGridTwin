@@ -88,3 +88,9 @@ Niveles:
 | G10 | Operación, alarmas, respaldos, actualizaciones, soporte y ciberseguridad |
 
 Los gates no se consideran cerrados por la existencia de carpetas o diagramas; requieren evidencia reproducible.
+
+
+## 7. Documentos de ingeniería y evidencia
+
+- [Requisitos del Measurement & Acquisition Subsystem](measurement-acquisition-requirements.md)
+- [Estado de implementación y evidencia](implementation-status.md)
