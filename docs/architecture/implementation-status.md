@@ -188,3 +188,22 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - **Etapa 2:** medidor DC PZEM-017 con shunt como candidato de preselección (listado local S/110 con shunt 100 A). No aprobado: confirmar rango/shunt, topología, punto de medida, alimentación auxiliar y aislamiento RS485 antes de compra o conexión. La referencia 100 A puede estar sobredimensionada para el panel de 165 W.
 - **No comprar en este corte:** batería/BESS, PCS/inversor, MPPT, PLC, relés/contactor, driver de potencia ni enclosure final. Su selección depende de perfil físico, cargas, unifilar, MPS y documentación OEM.
 - **Estado de la placa:** firmware compila; no hay evidencia de que el propietario haya adquirido/flasheado la placa ni conectado/calibrado la sonda.
+
+## 10. NVIDIA Omniverse Kit Base Editor — prueba local del propietario (2026-11-29)
+
+El propietario ejecutó el launcher existente C:\OmniKit\omni.app.editor.base.bat. La instalación reporta VERSION 110.4.1-rc.1+production.7547.c3ee93d4.gl. El log local muestra:
+- omni.app.editor.base-110.4.1 startup;
+- app ready;
+- RTX ready;
+- Driver 616.56 y D3D12;
+- NVIDIA GeForce RTX 4060 Laptop activa;
+- extensiones USD/Hydra/RTX y PhysX 110.4.1 cargadas;
+- hardware/OS: Intel Core i7-14700HX, Windows 11 Pro 26H2, 16091 MB RAM total y 2225 MB RAM libre durante el arranque.
+
+Advertencias del log:
+- Intel UHD Graphics se omite como GPU RTX no compatible; RTX 4060 aparece activa.
+- Se emite warning de posible incompatibilidad de versión carb::ujitso IFactory v0.3 frente a v0.2, pero el editor alcanza app ready y RTX ready. Investigar sólo si causa fallos reproducibles de extensiones, USD, import/export o ejecución; registrar logs adicionales.
+
+**Límite:** esta evidencia prueba el arranque del Kit Base Editor y RTX, no prueba que NG-DEMO-165 USD ya se haya abierto, guardado o validado. El siguiente paso es cargar el archivo assets/digital-twin/ng-demo-165/ng_demo_165_blockout_v001.usda y comprobar Stage/viewport/units/axis/prim metadata; guardar nuevas revisiones sin sobrescribir v001.
+
+Recursos en el momento del arranque: C: dispone de 187.375 GB libres; la RAM libre observada tras iniciar Kit era 2225 MB. Trabajar con mallas y texturas moderadas, limitar procesos paralelos y medir recursos durante importación y simulación.
