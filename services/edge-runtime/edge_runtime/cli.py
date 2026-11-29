@@ -12,6 +12,8 @@ from edge_runtime.events import MeasurementEventFactory
 from edge_runtime.mqtt import MqttPublisher, MqttSettings
 from edge_runtime.pipeline import flush_outbox
 from edge_runtime.profile import SignalProfile
+from edge_runtime.sensor_profile import PhysicalSignalProfile
+from edge_runtime.serial_ingest import run_serial_ingest
 from edge_runtime.source import generate_samples
 from edge_runtime.spool import SqliteOutbox
 
@@ -40,6 +42,12 @@ def main() -> int:
     commands.add_parser("status", help="show local outbox counts")
     consume = commands.add_parser("consume", help="forward tenant-scoped MQTT messages to the authenticated Platform API")
     consume.add_argument("--quarantine", type=Path, default=DEFAULT_SPOOL.with_name("quarantine.sqlite3"))
+    serial = commands.add_parser("serial-ingest", help="read DS18B20 JSON frames from the ESP32-S3 USB serial port")
+    serial.add_argument("--port", required=True, help="Windows COM port, e.g. COM5")
+    serial.add_argument("--baud", type=int, default=115200)
+    serial.add_argument("--sensor-profile", type=Path, required=True)
+    serial.add_argument("--quarantine", type=Path, default=DEFAULT_SPOOL.with_name("serial-quarantine.sqlite3"))
+    serial.add_argument("--publish", action="store_true", help="publish each accepted event after durable SQLite enqueue")
 
     args = parser.parse_args()
     if args.command == "consume":
@@ -50,6 +58,15 @@ def main() -> int:
         return 0
 
     spool = SqliteOutbox(args.spool)
+    if args.command == "serial-ingest":
+        profile = PhysicalSignalProfile.from_file(args.sensor_profile)
+        quarantine = QuarantineStore(args.quarantine)
+        if args.publish:
+            with MqttPublisher(MqttSettings.from_env()) as publisher:
+                run_serial_ingest(args.port, args.baud, spool, quarantine, profile, publisher=publisher)
+        else:
+            run_serial_ingest(args.port, args.baud, spool, quarantine, profile)
+        return 0
     if args.command == "simulate":
         profile = SignalProfile.from_file(args.profile)
         factory = MeasurementEventFactory(profile)
