@@ -66,6 +66,12 @@ jobs:
           DATABASE_URL: postgresql+psycopg://nomoyra_app:app-ci-secret@localhost:5432/nomoyra_grid_twin_dev
           MIGRATION_DATABASE_URL: postgresql+psycopg://nomoyra_migrator:migrator-ci-secret@localhost:5432/nomoyra_grid_twin_dev
         run: python -m alembic -c services/platform-api/alembic.ini upgrade head
+      - name: Verify runtime role RLS and DDL boundaries
+        env:
+          PYTHONPATH: services/platform-api
+          DATABASE_URL: postgresql+psycopg://nomoyra_app:app-ci-secret@localhost:5432/nomoyra_grid_twin_dev
+          MIGRATION_DATABASE_URL: postgresql+psycopg://nomoyra_migrator:migrator-ci-secret@localhost:5432/nomoyra_grid_twin_dev
+        run: python services/platform-api/scripts/verify_local_postgres.py
       - name: Run SQLite and PostgreSQL integration tests
         env:
           PYTHONPATH: services/platform-api
