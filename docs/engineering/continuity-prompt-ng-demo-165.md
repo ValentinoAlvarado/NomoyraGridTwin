@@ -323,3 +323,33 @@ El usuario ejecutó inventario recursivo no destructivo de C:\OmniKit y C:\Omniv
 C:\Omniverse existe pero el inventario no mostró contenido raíz ni ejecutables.
 
 Conclusión: no descargar/instalar otra copia de Kit. La búsqueda anterior fue incompleta y el dictamen de ausencia de Kit quedó corregido. Proceder a inspeccionar texto de C:\OmniKit\VERSION, C:\OmniKit\KIT_OVERVIEW.md, C:\OmniKit\launcher.toml y el contenido de C:\OmniKit\omni.app.editor.base.bat; luego lanzar el editor existente con C:\OmniKit\omni.app.editor.base.bat desde PowerShell. Confirmar arranque real y compatibilidad con stage NG-DEMO-165. No sobrescribir ni modificar archivos SDK. C:\OmniKit debe mantenerse fuera del repo y del .venv.
+
+
+## 19. Arranque demostrado de Kit Base Editor — 2026-11-29
+
+El propietario verificó los archivos de C:\OmniKit:
+- VERSION = 110.4.1-rc.1+production.7547.c3ee93d4.gl.
+- KIT_OVERVIEW.md indica paquete Kit Kernel + Kit Base Editor y el launcher omni.app.editor.base.bat.
+- Launcher C:\OmniKit\omni.app.editor.base.bat ejecuta kit.exe con apps/omni.app.editor.base.kit.
+- Se ejecutó correctamente: & "C:\OmniKit\omni.app.editor.base.bat".
+- Log registra omni.app.editor.base-110.4.1 startup, app ready, RTX ready, driver 616.56, D3D12, RTX 4060 Laptop GPU activa, PhysX 110.4.1 y extensiones USD/Hydra/RTX cargadas.
+- También muestra Windows 11 Pro 26H2, Intel i7-14700HX, 20 cores / 28 threads, 16091 MB RAM total; 2225 MB RAM libre al iniciar Kit, 34111 MB page/swap total, 3824 MB libre.
+- GPU integrada Intel UHD se omite como GPU RTX no compatible; la RTX 4060 queda activa. Esto no es por sí solo un error.
+- Warning: Possible version incompatibility. Attempting to load carb::ujitso::IFactory with version v0.3 against v0.2; a pesar de ello el log terminó con app ready y RTX ready. Monitorizar y diagnosticar si provoca fallos reales; no ignorarlo si reaparece con errores posteriores.
+- C:\OmniKit es la instalación válida existente. No descargar ni instalar otra distribución sin causa técnica.
+- C: tiene 187.375 GB libres; el 0 GB previo fue un error de usar $disk.Free en lugar de $disk.FreeSpace.
+
+**Límite de evidencia:** el log demuestra que Kit Base Editor y RTX arrancaron. No demuestra que el stage assets/digital-twin/ng-demo-165/ng_demo_165_blockout_v001.usda haya sido abierto ni validado. Próximo paso es cargarlo en Kit por File → Open, verificar viewport, Stage hierarchy, escala/unidades y logs, guardar una nueva revisión v002 sin sobrescribir v001.
+
+## 20. Prompt maestro independiente de contingencia
+
+Se generó fuera del repositorio el archivo descargable MASTER_PROMPT_NOMOYRA_GRID_TWIN_NG_DEMO_165.md (revisión 2026-11-29, 847 líneas, 6,884 palabras, SHA-256 1da1ac6b323ca78b949e3d29a4f68db02c34d034ba69f1fefb7f8278f0f9917f). Incluye misión, estado del sistema, Kit 110.4.1, estado Git, arquitectura, inventario NG-DEMO-165, controversia Eastron, requisitos CAD/ECAD, simulación, telemetría, seguridad, niveles de madurez, plan de sprints, pruebas, adquisición y primer paso.
+El usuario debe conservarlo fuera del repo y volver a adjuntarlo/pegarlo al iniciar una nueva conversación. El documento no implica que se hayan implementado todavía la extensión de Kit, el modelo energético completo o las geometrías definitivas.
+
+## 21. Evaluación de preparación actualizada
+
+- Listo para empezar ahora: modelado y validación USD, ensamblaje visual, desarrollo de una Kit Extension, desarrollo de simulación energética y conexión en modo SIMULATED a interfaces ya disponibles.
+- No acreditado todavía: apertura del stage NG-DEMO-165 en viewport; geometría final OEM; modelo físico cotejado; Kit extension integrada end-to-end; medición física; drivers OEM; commissioning.
+- Hardware suficiente para iteración inicial moderada, pero 16 GB RAM dejan poco margen: con Kit recién arrancado el log mostraba 2225 MB libres. Limitar texturas, meshes, aplicaciones paralelas y caches; medir memoria en escenarios reales.
+- No asumir que PhysX cargado significa modelo eléctrico/energético calculado: PhysX es para física de escena y mecánica; el balance energético se calcula en la capa de modelo separada.
+- El PR #1 consultado sigue abierto/draft, pero su cuerpo histórico contiene una descripción antigua que marca DCM230-2 como rechazado. La fuente técnica actualizada es manifest/matrix/README: los dos puntos siguen HOLD por variante y cableado; no tratar el texto antiguo del PR como estado actual hasta corregirlo de forma coordinada.
