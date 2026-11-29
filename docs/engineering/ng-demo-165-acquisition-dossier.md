@@ -138,14 +138,28 @@ Las versiones FreeCAD/KiCad son las publicadas como estables en las páginas ofi
 
 Guardar cada archivo con nombre normalizado, revisión, URL de procedencia, permiso de redistribución, checksum SHA-256 y estado. Descargar gratis no equivale a licencia open-source.
 
-## 7. Proveedores y compras en Lima
+## 7. Proveedores y canales de adquisición en Lima
 
-- EPEVER Perú / REGE IMPORT SAC: canal listado como distribuidor autorizado. Calle 20 Mz X Lt 16 Urb. Coopip SMP; Av. Argentina 344 Int. L26–28; teléfonos +51 998 343 708 / 977 361 711 / 991 771 057. Website https://www.epeversolarperu.com/. Confirmar autorización vigente, SKU exacto, factura, garantía, existencias, entrega y documentación.
-- Villacontrol SAC: fabricación PCB, montaje SMD/THT, diseño y 3D. Ca. Las Ortigas Mz D6 Lt 9, Santa Anita; +51 982 051 853; https://villacontrolperu.com/. Solicitar DFM y cotización después de liberar Gerber/ODB++, BOM, CPL, stack-up, stencil y prueba.
-- ISYCOM Perú: suministros eléctricos/automatización; Jr. Azángaro 1011, Lima; +51 990 479 782. Verificar modelos, marca, ratings, ficha y stock.
-- DELCOMP: Jirón Belisario Flores 134, Lince; +51 1 497 5622. Segunda cotización para PCB/ensamble, no asumir tiempos ni proceso hasta respuesta.
+Estos son canales para cotizar; ninguno tiene inventario confirmado de todos los SKU del banco. Pedir cotización con código completo, datasheet, marca, garantía, stock y comprobante.
 
-Los proveedores locales no sustituyen a los OEM para documentos, CAD ni register maps. No existe cotización/stock confirmado en este expediente.
+| Proveedor | Uso para el proyecto | Contacto / ubicación | Confirmación pendiente |
+|---|---|---|---|
+| [EPEVER Perú / REGE IMPORT SAC](https://www.epeversolarperu.com/) | MPPT e inversor EPEVER; se presenta como distribuidor autorizado | Calle 20 Mz X Lt 16 Urb. Coopip, SMP; ventas Av. Argentina 344 Int. L26–28; +51 998 343 708 / 977 361 711 / 991 771 057 | SKU, stock, precio, garantía, protocolo, CAD y autorización vigente |
+| [Villacontrol SAC](https://villacontrolperu.com/) | Diseño/fabricación/ensamble PCB SMD/THT e ingeniería inversa; también impresión 3D | Ca. Las Ortigas Mz D6 Lt 9, Santa Anita; +51 982 051 853; ventas@villacontrolperu.com | Cotizar después del release de esquemático/PCB, BOM MPN, Gerber/ODB++, CPL y DFM |
+| [DELCOMP](https://www.delcomp.pe/) | Segunda cotización de fabricación/ensamble/programación PCB | Jirón Belisario Flores 134, Lince; +51 1 497 5622 | Verificar servicios, capacidad, plazos, lotes y test incluido |
+| [Energit Group](https://energit.pe/nosotros/) | Fabricación de gabinetes y cajas metálicas; proveedor potencial de envolvente | Av. Nicolás de Piérola 1727, Tienda 109, Cercado; +51 998 228 687; ventas@energitperu.com | Su página indica IP20; no aceptar hasta definir IP, ventilación, accesos y plano del gabinete. Pedir material/espesor/acabado y cotización |
+| [MANELSA](https://manelsa.com.pe/) | Proveedor/ingeniería de tableros eléctricos y componentes, candidato para revisión o cotización de panel | Av. Óscar R. Benavides 1215, Lima; +51 1 619 6200 | Confirmar atención de gabinete pequeño de laboratorio, alcance, certificación y presupuesto |
+| [SOELHO Electricidad Industrial](https://soelho.com/) | Material eléctrico industrial, canalización, protección y puesta a tierra | Av. Franklin D. Roosevelt 379, Lima; +51 977 573 708 | Pedir datasheets y MPN de cada protección/bornera; verificar stock |
+| [IMPOSSOL Perú](https://imposol.com.pe/) | Segundo canal para equipos y accesorios solares; no se da por hecho que tenga el EPEVER exacto | Jr. Paruro 1353 Int.179, Cercado; +51 924 740 273 | Consultar compatibilidad/stock y ficha antes de cotizar |
+| [Electrónica Industrial del Sur (ELECSUR)](https://www.elecsur.com.pe/) | Componentes y accesorios electrónicos de Paruro; compras menores de prototipo | Jr. Paruro 1349, Cercado; +51 994 085 029 | Verificar MPN exacto, hoja técnica y procedencia; no usar como única fuente de piezas de seguridad |
+
+Fuentes:
+- EPEVER Perú informa que REGE IMPORT SAC comercializa la marca y publica direcciones/teléfonos y delivery: https://www.epeversolarperu.com/
+- Villacontrol describe diseño PCB, fabricación, montaje y pruebas: https://villacontrolperu.com/servicios/
+- Energit Group indica fabricación de cajas y gabinetes de acero LAF, con especificación IP20 en su página; esto no alcanza para especificar el gabinete sin un diseño ambiental/térmico: https://energit.pe/nosotros/
+- Los datos de comercios son canales de contacto, no validación de stock, precio o calidad del componente exacto.
+
+No usar proveedores minoristas de componentes como fuente de dispositivos metrológicos/seguridad sin comprobar modelo, MPN, ratings y trazabilidad. Para DCM230/SDM120 y equipos EPEVER, el OEM o distribuidor autorizado debe proveer documentación y garantía.
 
 ## 8. Responsables y delegación concreta
 
