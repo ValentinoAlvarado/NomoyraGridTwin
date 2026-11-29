@@ -34,7 +34,7 @@ Nomoyra Grid Twin integra activos energéticos físicos, adquisición de datos, 
 | Omniverse Kit | Aplicaciones `.kit` y escena `.usda` inicial | Base presente; extensiones de producto por auditar |
 | Streaming web | React + TypeScript + `@nvidia/ov-web-rtc` | Cliente integrado; prueba local Kit → Chrome e interacción de cámara reportada; reconexión y pérdida de red pendientes |
 | Frontend de producto | No se ha verificado una plataforma de gestión energética completa | Pendiente |
-| Backend y API | Platform API con registros Site/Asset/Device/Signal y eventos de medición normalizados; JWT RS256, SQLAlchemy y migraciones Alembic | Primer vertical slice; CI con 6 pruebas SQLite y migraciones Alembic validadas; PostgreSQL real y despliegue pendientes |
+| Backend y API | Platform API con registros Site/Asset/Device/Signal y eventos de medición normalizados; JWT RS256, SQLAlchemy, Alembic, PostgreSQL RLS y roles separados | Primer vertical slice; migración local `nomoyra_grid_twin_dev` hasta `0003_tenant_integrity_rls`; smoke test runtime local PASS; CI PostgreSQL valida aislamiento, DDL denial y suite de integración. IdP real y despliegue pendientes |
 | Telemetría OT | Endpoint de ingesta normalizada y consulta histórica; no hay drivers, mapas OEM ni Edge commissioning verificados | Ingesta de API implementada; integración física pendiente |
 | Modelos FV/forecast | Declarados en documentación y manuscrito | Código, artefactos y reproducibilidad pendientes de auditoría |
 | Supervisión BESS/PCS | Decisión de arquitectura | Implementación física no verificada |
@@ -56,7 +56,7 @@ NomoyraGridTwin/
 └── diagrams/architecture/        # Fuentes PlantUML vigentes
 ```
 
-El frontend principal `apps/platform-web`, los servicios de telemetría/modelos/control y la infraestructura de despliegue aún están pendientes. `services/platform-api` y `packages/contracts` ya contienen el primer corte funcional y sus contratos, pero no representan la plataforma completa.
+El frontend principal `apps/platform-web`, Edge Acquisition Runtime, broker/ingesta MQTT, servicios de modelos/Twin Core, Command Service y despliegue reproducible aún están pendientes. `services/platform-api` y `packages/contracts` ya contienen el primer corte funcional y sus contratos, pero no representan la plataforma completa.
 
 ## Ejecutar el cliente de streaming
 
@@ -86,6 +86,8 @@ Configura `VITE_OMNI_SIGNALING_SERVER` en el archivo `.env`. En desarrollo, el c
 - [Requisitos del Measurement & Acquisition Subsystem](docs/architecture/measurement-acquisition-requirements.md)
 - [Control supervisado BESS/PCS](docs/architecture/supervisory-control.md)
 - [Estado de implementación y evidencia](docs/architecture/implementation-status.md)
+- [Plan maestro de ejecución de ingeniería, software y hardware](docs/engineering/implementation-roadmap.md)
+- [Hoja de captura de sitio, equipos y puntos de medición](docs/engineering/site-and-equipment-data-capture.md)
 - [Desarrollo del cliente Omniverse Streaming](docs/development/omniverse-streaming.md)
 - [Diagrama de contexto](diagrams/architecture/nomoyra-system-context.puml)
 - [Diagrama de planos de datos y comandos](diagrams/architecture/nomoyra-data-and-command-planes.puml)
