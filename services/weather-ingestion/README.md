@@ -13,7 +13,7 @@ The source adapter never sends these rows to MQTT as electrical MeasurementEvent
 
 ## Lima / South America selection
 
-Open-Meteo documents NOAA GOES-19 coverage over North and South America, native 2 km grid, 10-minute acquisition, 10-minute refresh and approximately 20-minute delay (archive from 7 April 2025). It also documents EUMETSAT MSG/SARAH3 coverage in South America at 5 km with 30-minute sampling and a 2-day delay/archive back to 1983. The `satellite_radiation_seamless` selection is automatic; the adapter records it as an automatic seamless source and does not claim a specific satellite for an individual row.
+Open-Meteo documents NOAA GOES-19 coverage over North and South America, 2 km native grid, 10-minute data and refresh, and approximately 20-minute delay (archive from 7 April 2025). EUMETSAT MSG covers South American land at 5 km / 15-minute sampling with about 2-hour delay; SARAH3 provides South America at 5 km / 30-minute sampling with about 1-day delay and an archive since 1983. The `satellite_radiation_seamless` selection is automatic; the adapter records it as an automatic seamless source and does not claim a specific satellite for an individual row.
 
 The default satellite output is native-resolution backward-averaged GHI. It is more suitable for energy/model evaluation than treating instantaneous samples as interval energy. Do not compare an instantaneous satellite value with an hourly mean meter value without resampling both to the same interval.
 
@@ -21,11 +21,11 @@ Global tilted irradiance is intentionally not requested: site panel tilt/azimuth
 
 ## Query
 
-From repository root:
+From repository root. The following command uses forecast-only mode and deliberately skips the paid Satellite Radiation product:
 
 ```powershell
 $env:PYTHONPATH = Join-Path $PWD "services\\weather-ingestion"
-python -m weather_ingestion.cli --latitude -12.03 --longitude -77.05 --past-days 1 --forecast-days 3 --output data\\weather\\lima_snapshot.json
+python -m weather_ingestion.cli --latitude -12.03 --longitude -77.05 --forecast-days 3 --skip-satellite --output data\\weather\\forecast_snapshot.json
 ```
 
 Replace the approximate coordinates with the coordinates of the actual panel location. Do not use the example coordinates as a registered Site location.
@@ -36,7 +36,9 @@ Optional server-side configuration:
 - `OPEN_METEO_API_KEY` (never place this in Vite/browser config)
 - `OPEN_METEO_TIMEOUT_SECONDS`
 
-The default URLs are the public endpoints for evaluation/non-commercial use. Commercial use of the Open-Meteo hosted service requires a commercial licence; the current pricing guidance says satellite radiation and historical/ensemble products require the Professional plan or higher. The pricing page does not publish a fixed amount for this use. Confirm a quote and applicable terms with Open-Meteo before putting this provider into a paid Nomoyra product. Open-Meteo data requires attribution (CC BY 4.0). Display “Weather data by Open-Meteo.com” next to weather/radiation visualisations.
+The Forecast API is available on the free/open-access tier for non-commercial evaluation, subject to 10,000 calls/day and 300,000/month. Satellite Radiation is explicitly Professional or Enterprise only; Standard does not include it. Professional lists a 5 million calls/month budget. The public pricing page does not disclose a monetary subscription price. Do not assume satellite GHI is free: keep --skip-satellite enabled until a Professional/Enterprise subscription and customer-specific satellite endpoint/API key are approved. Obtain the endpoint and key from Open-Meteo support; configure OPEN_METEO_SATELLITE_URL and OPEN_METEO_API_KEY only on the server. Commercial hosted use requires a paid commercial licence. Data require CC BY 4.0 attribution; display “Weather data by Open-Meteo.com” next to weather/radiation visualisations.
+
+To request satellite GHI later, remove --skip-satellite only after an authorised Professional/Enterprise subscription and customer-specific endpoint are configured. The adapter does not silently substitute NWP shortwave radiation for satellite GHI.
 
 ## Boundaries
 
