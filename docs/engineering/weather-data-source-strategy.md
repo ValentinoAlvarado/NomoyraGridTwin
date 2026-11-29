@@ -44,7 +44,7 @@ No new model may silently replace the user's paper benchmark.
 
 ## 5. Licensing and cost
 
-The hosted Open-Meteo free API is non-commercial and subject to request limits and CC BY 4.0 attribution. Open-Meteo's current pricing guidance classifies commercial product use as requiring a commercial licence; satellite radiation and historical/ensemble products require the Professional plan or higher. Prices for this specific workload are not published on the pricing page; ask for a quotation. Keep credentials server-side and never expose API keys through `VITE_*` variables.
+The Forecast API is available on the free/open-access tier for non-commercial evaluation (up to 10,000 calls/day and 300,000/month). Satellite Radiation, historical, climate and ensemble products require Professional or higher; Standard excludes those products. Professional lists a 5 million calls/month budget. The public page does not disclose a monetary subscription price, so request a quote before satellite GHI integration or commercial use. Commercial hosted use requires a paid commercial licence. Keep API keys server-side and never expose them through VITE_* browser variables. Use forecast-only mode until satellite access is approved.
 
 ## 6. Deferred instruments
 
