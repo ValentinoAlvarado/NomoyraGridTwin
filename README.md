@@ -34,7 +34,7 @@ Nomoyra Grid Twin integra activos energéticos físicos, adquisición de datos, 
 | Omniverse Kit | Aplicaciones `.kit` y escena `.usda` inicial | Base presente; extensiones de producto por auditar |
 | Streaming web | React + TypeScript + `@nvidia/ov-web-rtc` | Cliente integrado; prueba local Kit → Chrome e interacción de cámara reportada; reconexión y pérdida de red pendientes |
 | Frontend de producto | No se ha verificado una plataforma de gestión energética completa | Pendiente |
-| Backend y API | Platform API con registros Site/Asset/Device/Signal y eventos de medición normalizados; JWT RS256, SQLAlchemy y migraciones Alembic | Primer vertical slice; CI con 5 pruebas SQLite superadas; PostgreSQL real y despliegue pendientes |
+| Backend y API | Platform API con registros Site/Asset/Device/Signal y eventos de medición normalizados; JWT RS256, SQLAlchemy y migraciones Alembic | Primer vertical slice; CI con 6 pruebas SQLite y migraciones Alembic validadas; PostgreSQL real y despliegue pendientes |
 | Telemetría OT | Endpoint de ingesta normalizada y consulta histórica; no hay drivers, mapas OEM ni Edge commissioning verificados | Ingesta de API implementada; integración física pendiente |
 | Modelos FV/forecast | Declarados en documentación y manuscrito | Código, artefactos y reproducibilidad pendientes de auditoría |
 | Supervisión BESS/PCS | Decisión de arquitectura | Implementación física no verificada |
