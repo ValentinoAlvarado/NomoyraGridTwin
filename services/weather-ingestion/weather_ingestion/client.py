@@ -59,8 +59,11 @@ def _parse_utc(value: str) -> datetime:
         parsed = datetime.fromisoformat(text)
     except ValueError as exc:
         raise OpenMeteoError(f"Invalid Open-Meteo ISO timestamp: {value!r}") from exc
+    # Every API request in this adapter explicitly sends timezone=UTC.
+    # ISO strings may therefore omit an offset; interpret those as UTC, never
+    # as the workstation's local timezone.
     if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise OpenMeteoError("Open-Meteo timestamps must include a timezone or use timezone=UTC")
+        parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(timezone.utc)
 
 
