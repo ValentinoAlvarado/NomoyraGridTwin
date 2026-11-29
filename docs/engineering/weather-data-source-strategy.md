@@ -53,4 +53,4 @@ Defer local ambient temperature, humidity, wind and irradiance sensors until fie
 
 ## 7. Cost gate
 
-The command-line adapter supports --skip-satellite so development can proceed with NWP forecasts without requesting the separately licensed Satellite Radiation product. Satellite GHI remains optional until plan, endpoint and quote are confirmed.
+The command-line adapter defaults to NWP forecast-only and never calls Satellite Radiation unless the explicit --include-satellite flag is supplied. Satellite GHI remains optional until plan, endpoint and quote are confirmed.
