@@ -48,6 +48,7 @@ NomoyraGridTwin/
 ├── source/                       # Aplicaciones y configuración NVIDIA Kit
 ├── assets/scenes/                # Escenas OpenUSD
 ├── apps/
+│   ├── platform-web/             # Consola operativa de producto (read-only)
 │   └── omniverse-streaming/      # Cliente React/WebRTC del runtime Kit
 ├── tools/                        # Toolchain Repo/Packman de Kit
 ├── templates/                    # Plantillas Kit
@@ -110,8 +111,7 @@ Configura `VITE_OMNI_SIGNALING_SERVER` en el archivo `.env`. En desarrollo, el c
 - [Desarrollo del Edge Acquisition Runtime](docs/development/edge-runtime.md)
 - [Contrato de telemetría Edge/MQTT](docs/engineering/edge-telemetry-interface.md)
 - [Twin Core — System Energy Balance](services/twin-core/README.md)
-- [Desarrollo del Edge Acquisition Runtime](docs/development/edge-runtime.md)
-- [Contrato de telemetría Edge/MQTT](docs/engineering/edge-telemetry-interface.md)
+- [Desarrollo de Platform Web](docs/development/platform-web.md)
 - [Diagrama de contexto](diagrams/architecture/nomoyra-system-context.puml)
 - [Diagrama de planos de datos y comandos](diagrams/architecture/nomoyra-data-and-command-planes.puml)
 

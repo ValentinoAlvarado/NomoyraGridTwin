@@ -31,7 +31,7 @@ La advertencia de compatibilidad/deprecación del cliente de pruebas debe seguir
 ## 3. Validación local reportada por el propietario
 
 - Windows local: Platform API Uvicorn inició correctamente. `GET /health/live` y `GET /health/ready` devolvieron 200; `GET /v1/sites` sin bearer token devolvió 401. Las solicitudes a `/` y `/favicon.ico` devolvieron 404 porque no existe ruta web raíz/favicon en este servicio API.
-- La última ejecución local de API tests reportada por el propietario: **8 passed, 1 skipped**; el test omitido requiere activar `NOMOYRA_POSTGRES_INTEGRATION=1` y se ejecuta en CI PostgreSQL.
+- La última ejecución local de API tests reportada por el propietario: **8 passed, 1 skipped** antes de los cambios posteriores de idempotencia y CORS; el test omitido requiere activar `NOMOYRA_POSTGRES_INTEGRATION=1` y se cubre en CI PostgreSQL. La última revisión de API debe repetirse localmente.
 - `pip check`: sin dependencias rotas; PyTorch 2.9.0+cu128 y CUDA disponible en RTX 4060 Laptop GPU.
 - Node.js 24.22.2 y npm 11.19.1.
 - `npm ci`: 198 paquetes instalados; 0 vulnerabilidades reportadas por npm.
@@ -65,13 +65,24 @@ Pendiente antes de despliegue/producción:
 
 La base de desarrollo local sí se migró y el smoke test de permisos/RLS pasó en Windows. Aún no se ha demostrado localmente el arranque HTTP con `nomoyra_app`, los endpoints health sobre PostgreSQL y el flujo completo de autorización mediante un IdP real. La CI PostgreSQL y la verificación local cubren ámbitos distintos.
 
-## 5. Platform Web — primera consola de producto\n\n- Aplicación separada en `apps/platform-web`; no reutiliza la pantalla de streaming Omniverse.\n- Navegación por resumen, activos, dispositivos, señales y mediciones; health de API/DB y contexto Site.\n- Los datos proceden de endpoints GET existentes; no hay POST, setpoints, mandos PCS/BESS ni ruta al actuador.\n- El bearer token se almacena sólo en estado React en memoria; se elimina al desconectar o recargar. No se escribe en localStorage, sessionStorage, cookies ni variables VITE.\n- La entrada manual de bearer es temporal; OIDC Authorization Code + PKCE requiere IdP real seleccionado.\n- Platform API restringe CORS: en desarrollo permite `localhost:5173` y `127.0.0.1:5173`; los otros entornos exigen una allowlist explícita. Métodos permitidos GET/OPTIONS y headers Authorization/Content-Type.\n- CI Platform Web run `46249443996`: typecheck/build exitosos en Windows y Ubuntu. No acredita aún la experiencia de browser contra un IdP real.\n\n## 6. Edge Acquisition Runtime — revisión 0.1
+## 5. Platform Web — primera consola de producto
 
-- Código en `services/edge-runtime/`: perfil sintético, generador determinista, fábrica de MeasurementEvent con validación JSON Schema canónica, SQLite outbox, backoff y publisher MQTT 5/QoS 1.
-- El perfil de demostración está marcado `simulation_only=true`; los IDs son ficticios, la procedencia es SIMULATED y los valores no son mediciones ni límites físicos.
-- Broker local opcional en `infra/mqtt/compose.yaml`, con listener de desarrollo anónimo limitado a publicación de loopback en el host. No usar fuera del entorno local.
-- Los brokers no locales requieren CA TLS verificada; client certificate y credenciales se configuran externamente.
-- El consumidor MQTT ya reenvía a Platform API con JWT de gateway y sin credenciales SQL; CI valida tenant/topic/payload, quarantine, manual ACK y retry. Quedan token real de IdP, broker TLS/ACL de producción, drivers Modbus/CAN, mapa OEM, calibración y commissioning.
+- Aplicación independiente en `apps/platform-web`; no reutiliza el cliente de streaming Omniverse.
+- Navegación de resumen, activos, dispositivos, señales e histórico de mediciones; incluye estado de API/DB y contexto Site.
+- Sólo invoca endpoints GET. No contiene POST, setpoints, mandos PCS/BESS ni ruta de actuación.
+- El bearer token se mantiene en memoria React y se elimina al desconectar o recargar; no se guarda en localStorage, sessionStorage, cookies ni variables VITE.
+- La entrada manual de bearer es temporal. OIDC Authorization Code + PKCE requiere seleccionar y configurar un IdP real.
+- Platform API restringe CORS: en desarrollo permite `localhost:5173` y `127.0.0.1:5173`; otros entornos requieren allowlist explícita. Métodos GET/OPTIONS, headers Authorization/Content-Type y sin credenciales CORS.
+- CI Platform Web run `46249443996`: typecheck/build correctos en Windows y Ubuntu. Falta prueba browser local con IdP real.
+
+## 6. Edge Acquisition Runtime — revisión 0.1
+
+- Código en `services/edge-runtime/`: perfil sintético, generador determinista, fábrica MeasurementEvent con validación JSON Schema canónica, SQLite outbox, backoff y publisher MQTT 5/QoS 1.
+- El perfil de demostración está marcado `simulation_only=true`; IDs ficticios y procedencia SIMULATED, no mediciones ni límites reales.
+- Broker local opcional en `infra/mqtt/compose.yaml`, anónimo/plaintext y loopback-only; no reutilizar fuera de desarrollo.
+- Brokers no locales requieren CA TLS verificada; credenciales y certificados se configuran externamente.
+- Consumidor MQTT→Platform API implementado: valida tenant/topic/payload, usa JWT gateway, manual ACK, sesión persistente y cuarentena durable.
+- No existe polling Modbus/CAN, gateway físico, register map OEM, calibración ni commissioning.
 
 ## 7. Alcance exacto de la ingesta de mediciones
 
