@@ -841,6 +841,19 @@
         "+51 994 085 029"
       ],
       "contact_source": "official company page"
+    },
+    {
+      "supplier": "Planck Solar Perú",
+      "role": "local reseller listing EPEVER XTRA2210N-XDS2",
+      "url": "https://plancksolar.pe/tienda/page/6/?filter_category=monofaciales%2Creguladores-de-carga%2Cinversores-hibridos",
+      "listed_items": [
+        {
+          "sku": "EPEVER XTRA2210N-XDS2 20A 12/24V",
+          "listed_price_pen": 488.75,
+          "observation_date": "2026-11-29"
+        }
+      ],
+      "status": "WEB_PRICE_REFERENCE_ONLY; REQUEST STOCK/WARRANTY/FORMAL_QUOTE; NOT_VERIFIED_AUTHORIZED_DISTRIBUTOR"
     }
   ],
   "next_actions": [
@@ -867,5 +880,41 @@
       "verified_by": "official release announcement published 2026-10-30"
     },
     "note": "Install desktop tools separately. Do not install their Python dependencies into the project's .venv or replace Torch/CUDA."
-  }
+  },
+  "retailer_price_references": [
+    {
+      "asset_key": "MPPT-001",
+      "sku": "EPEVER XTRA2210N-XDS2 20A 12/24V",
+      "retailer": "Planck Solar Perú",
+      "listed_price_pen": 488.75,
+      "currency": "PEN",
+      "listing_url": "https://plancksolar.pe/tienda/page/6/?filter_category=monofaciales%2Creguladores-de-carga%2Cinversores-hibridos",
+      "observation_date": "2026-11-29",
+      "listing_status": "PRODUCT_LISTING_SHOWS_ADD_TO_CART_AND_WHATSAPP_PURCHASE; STOCK_NOT_CONFIRMED",
+      "quotation_status": "NOT_A_FORMAL_QUOTATION",
+      "action": "Request written quote, tax status, exact SKU, warranty, stock, lead time and datasheet/communications documents before purchase."
+    }
+  ],
+  "no_exact_local_listing_found_on_review": [
+    {
+      "asset_key": "INVERTER-001",
+      "sku": "EPEVER IP500-12-Plus",
+      "note": "No exact SKU listing identified in this web review; distributor RFQ required."
+    },
+    {
+      "asset_key": "BESS-BATTERY-001",
+      "sku": "LiTech LP12100GB001",
+      "note": "LiTech OEM page shows 'Disponible para reserva' and $0.00; not a cash price or confirmed stock."
+    },
+    {
+      "asset_key": "METER-DC-PV-001/METER-DC-BAT-001",
+      "sku": "Eastron DCM230 exact variant",
+      "note": "No purchase until exact variant and wiring conflict are confirmed by Eastron."
+    },
+    {
+      "asset_key": "METER-AC-001",
+      "sku": "Eastron SDM120-M MID",
+      "note": "No exact validated local quote/stock located; request OEM/distributor quote."
+    }
+  ]
 }
