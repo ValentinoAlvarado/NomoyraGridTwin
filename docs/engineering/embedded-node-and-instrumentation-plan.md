@@ -88,7 +88,7 @@ Los sensores meteorológicos locales sólo se justificarán si la comparación d
 - Forecast API: free/open-access para evaluación no comercial, límite publicado de 10,000 llamadas/día y 300,000/mes, sin garantía de uptime.
 - Satellite Radiation API: Professional o Enterprise; Standard no la incluye. Professional anuncia 5 millones de llamadas/mes.
 - La página pública no muestra el importe monetario de la suscripción. Pedir cotización antes de habilitar Satellite GHI o usar el servicio comercialmente.
-- El forecast-only CLI usa --skip-satellite y evita llamar al producto de pago. No sustituir GHI satelital por una variable NWP sin cambiar metadatos/procedencia.
+- El CLI opera Forecast-only por defecto y no llama al producto satelital de pago. El flag explícito --include-satellite solicita GHI sólo después de autorizar plan, endpoint y clave. No sustituir GHI satelital por una variable NWP sin cambiar metadatos/procedencia.
 - Atribución de datos: “Weather data by Open-Meteo.com” (CC BY 4.0). Guardar la licencia/atribución en el producto y metadatos.
 
 ## 9. Validación: qué está y qué no está probado
