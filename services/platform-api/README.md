@@ -62,4 +62,4 @@ Every Site, Asset, Device and Signal response is checked against the shared JSON
 & ".\.venv-platform-api\Scripts\python.exe" -m pytest services/platform-api/tests -q
 ```
 
-Tests use isolated in-memory SQLite only. Deployment and integration use PostgreSQL.
+Tests use isolated in-memory SQLite for endpoint behavior and a temporary SQLite file for Alembic upgrade/downgrade validation. Deployment and integration use PostgreSQL; a real PostgreSQL migration/role integration test remains pending.
