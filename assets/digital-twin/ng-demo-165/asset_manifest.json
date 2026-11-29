@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.3",
+  "schema_version": "0.4",
   "system_profile": "NG-DEMO-165",
   "asset_package": "NG-DEMO-165-USD-BLOCKOUT-001",
   "units": {
@@ -8,8 +8,8 @@
     "stage_unit": "cm",
     "up_axis": "Y"
   },
-  "status": "CONCEPTUAL_BLOCKOUT_WITH_OPEN_HARDWARE_VARIANT_RECONCILIATION",
-  "warning": "The USDA remains a conceptual blockout, not manufacturer CAD or fabrication geometry. The Eastron DCM230-2 selection is ON HOLD because official 2024 series datasheet and 2025 user manual specify different minimum measurement voltage for differently described variants. Do not reject or purchase by family label alone; obtain exact SKU and written OEM confirmation.",
+  "status": "CONCEPTUAL_BLOCKOUT_WITH_EASTRON_VARIANT_HOLD",
+  "warning": "The USDA is a conceptual blockout, not manufacturer CAD or fabrication geometry. DCM230-series meter SKU and range are on hold: Eastron's 2024 series datasheet describes standard DCM230-2 as 9-40V DC auxiliary and 5-1000VDC measurement, while the 2025 manual for DCM230-2-150 lists 100-1000V. Do not reject/approve by family name; get full order-code confirmation.",
   "assets": [
     {
       "prim_path": "/World/Assets/PV_Module_Csun165_36M",
@@ -92,12 +92,14 @@
       ],
       "geometry_status": "LEGACY_ENVELOPE_VARIANT_NOT_CONFIRMED",
       "source_url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
-      "source_note": "Do not reject/approve from model label alone. 2024 family datasheet: DCM230-2 auxiliary 9-40VDC and measurement input 5-1000VDC. 2025 DCM230-2 User Manual lists DCM230-2-150 model at 100-1000V and other current variants with no voltage range in model table. Exact order code/revision and minimum measurement voltage require written Eastron confirmation.",
+      "source_note": "Not rejected by family label. 2024 DCM230 series datasheet describes DCM230-2 with 9-40V DC auxiliary and 5-1000V DC measurement. The 2025 DCM230-2 V2.0 manual lists specific DCM230-2-150 as 100-1000V; other shunt current models show no voltage range. Match full order code/revision in writing with Eastron.",
       "asset_id": null,
       "signal_ids": [],
       "active_in_system": false,
       "selection_status": "HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED",
-      "included_in_candidate_configuration": true
+      "included_in_candidate_configuration": true,
+      "conflicting_official_source": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+      "next_action": "Hold purchase and wiring. Obtain written Eastron confirmation of full order code, voltage-input minimum, auxiliary supply, shunt and exact Modbus manual."
     },
     {
       "prim_path": "/World/Assets/DC_Meter_Battery_Eastron_DCM230_2",
@@ -112,12 +114,14 @@
       ],
       "geometry_status": "LEGACY_ENVELOPE_VARIANT_NOT_CONFIRMED",
       "source_url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
-      "source_note": "Do not reject/approve from model label alone. 2024 family datasheet: DCM230-2 auxiliary 9-40VDC and measurement input 5-1000VDC. 2025 DCM230-2 User Manual lists DCM230-2-150 model at 100-1000V and other current variants with no voltage range in model table. Exact order code/revision and minimum measurement voltage require written Eastron confirmation.",
+      "source_note": "Not rejected by family label. 2024 DCM230 series datasheet describes DCM230-2 with 9-40V DC auxiliary and 5-1000V DC measurement. The 2025 DCM230-2 V2.0 manual lists specific DCM230-2-150 as 100-1000V; other shunt current models show no voltage range. Match full order code/revision in writing with Eastron.",
       "asset_id": null,
       "signal_ids": [],
       "active_in_system": false,
       "selection_status": "HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED",
-      "included_in_candidate_configuration": true
+      "included_in_candidate_configuration": true,
+      "conflicting_official_source": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+      "next_action": "Hold purchase and wiring. Obtain written Eastron confirmation of full order code, voltage-input minimum, auxiliary supply, shunt and exact Modbus manual."
     },
     {
       "prim_path": "/World/Assets/AC_Meter_Eastron_SDM120_M_MID",
@@ -195,64 +199,17 @@
     "Exact DCM shunt rated current/mV, wiring polarity, Modbus register map and dimensioned drawing for the confirmed variant."
   ],
   "asset_acquisition_matrix": "asset_acquisition_matrix.json",
-  "planned_replacements": [
-    {
-      "asset_key": "METER-DC-PV-ALT",
-      "replaces_asset_key": "METER-DC-PV-001",
-      "manufacturer": "Eastron",
-      "model": "DCM230 series, exact code pending",
-      "role": "ALTERNATIVE_DC_ENERGY_METER_PV",
-      "selection_status": "ALTERNATIVE_ON_HOLD_OEM_CONFIRMATION",
-      "measurement_voltage_range_v": [
-        5,
-        1000
-      ],
-      "shunt_input_mv": [
-        75,
-        60,
-        45
-      ],
-      "communications": [
-        "RS485",
-        "Modbus RTU"
-      ],
-      "source_url": "https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html",
-      "next_step": "Obtain exact code and confirm exact DC auxiliary version, minimum voltage range, shunt and corresponding Modbus manual."
-    },
-    {
-      "asset_key": "METER-DC-BAT-ALT",
-      "replaces_asset_key": "METER-DC-BAT-001",
-      "manufacturer": "Eastron",
-      "model": "DCM230 series, exact code pending",
-      "role": "ALTERNATIVE_DC_ENERGY_METER_BATTERY",
-      "selection_status": "ALTERNATIVE_ON_HOLD_OEM_CONFIRMATION",
-      "measurement_voltage_range_v": [
-        5,
-        1000
-      ],
-      "shunt_input_mv": [
-        75,
-        60,
-        45
-      ],
-      "communications": [
-        "RS485",
-        "Modbus RTU"
-      ],
-      "source_url": "https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html",
-      "next_step": "Obtain exact code and confirm exact DC auxiliary version, minimum voltage range, shunt and corresponding Modbus manual."
-    }
-  ],
+  "planned_replacements": [],
   "decisions": [
     {
-      "id": "NGD165-DEC-DCM-001",
+      "id": "NGD165-DEC-DCM-002",
       "date": "2026-11-29",
-      "status": "DECIDED",
-      "decision": "Reject DCM230-2 for the nominal 12.8V DC branches; consider DCM230 (without -2) as replacement.",
-      "rationale": "DCM230-2 voltage input is specified as 100-1000V DC; DCM230 is specified as 5-1000V DC and has RS485 Modbus RTU.",
+      "status": "HOLD",
+      "decision": "Hold both Eastron DC meter positions pending exact DCM230 family order-code reconciliation.",
+      "rationale": "2024 DCM230 Series datasheet describes standard DCM230-2 at 5-1000VDC with 9-40VDC auxiliary; 2025 manual lists DCM230-2-150 at 100-1000VDC and other current-rated variants without voltage range. Exact SKU matters.",
       "sources": [
-        "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
-        "https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html"
+        "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
+        "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf"
       ]
     }
   ],
@@ -262,5 +219,57 @@
     "manual_2025_url": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
     "note": "2024 DCM230 series datasheet says DCM230-2 = 9-40V DC auxiliary and 5-1000VDC measurement; 2025 DCM230-2 User Manual shows DCM230-2-150 = 100-1000V and other current-only entries. The documents are not assumed to describe the same complete SKU.",
     "required_action": "Request written confirmation from Eastron mapping the exact full order code, revision, minimum measurable voltage, aux supply, shunt and correct Modbus map. No purchase or physical wiring until resolved."
+  },
+  "eastron_variant_reconciliation": {
+    "status": "OPEN_OEM_TECHNICAL_QUERY",
+    "datasheet_2024": {
+      "url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
+      "standard_dcm230_2_auxiliary_supply": "9-40 V DC",
+      "voltage_measurement_ranges_v": [
+        "5-1000",
+        "5-600",
+        "5-300"
+      ],
+      "shunt_input_mv": [
+        75,
+        60,
+        45
+      ],
+      "shunt_primary_current_a": [
+        1,
+        2000
+      ],
+      "note": "The ordering-options table says DCM230-2 has 9-40V DC auxiliary and 5-1000VDC measurement."
+    },
+    "manual_2025": {
+      "url": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+      "model_examples": [
+        "DCM230-2-150",
+        "DCM230-2-200",
+        "DCM230-2-300",
+        "DCM230-2-400",
+        "DCM230-2-600",
+        "DCM230-2-800"
+      ],
+      "dcm230_2_150_voltage_range_v": [
+        100,
+        1000
+      ],
+      "other_model_voltage_range": "None in the manual model table",
+      "auxiliary_supply_v": [
+        9,
+        40
+      ],
+      "note": "This document identifies specific current-rated order variants, not a family-wide generic code."
+    },
+    "conclusion": "Do not blanket reject DCM230-2 and do not blanket approve it. The 2024 standard DCM230-2 is a technically plausible candidate for a 12.8V bus; the 2025 current-rated DCM230-2-150 is not appropriate for voltage measurement at 12.8V according to its stated 100V minimum. Get exact full order code, revision and written confirmation.",
+    "written_confirmation_required": [
+      "Complete order code and revision for meter and shunt",
+      "Minimum DC voltage measurement threshold; confirm 5V min for chosen code",
+      "DC auxiliary range and whether bank's 10-14.6V battery range may feed it",
+      "Shunt mV and primary current, overload, polarity and wiring diagram",
+      "Exact Modbus register map and serial settings for chosen code",
+      "Dimensional drawing / STEP and file use rights"
+    ]
   }
 }
