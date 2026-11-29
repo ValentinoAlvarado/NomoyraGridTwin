@@ -353,3 +353,12 @@ El usuario debe conservarlo fuera del repo y volver a adjuntarlo/pegarlo al inic
 - Hardware suficiente para iteración inicial moderada, pero 16 GB RAM dejan poco margen: con Kit recién arrancado el log mostraba 2225 MB libres. Limitar texturas, meshes, aplicaciones paralelas y caches; medir memoria en escenarios reales.
 - No asumir que PhysX cargado significa modelo eléctrico/energético calculado: PhysX es para física de escena y mecánica; el balance energético se calcula en la capa de modelo separada.
 - El PR #1 consultado sigue abierto/draft, pero su cuerpo histórico contiene una descripción antigua que marca DCM230-2 como rechazado. La fuente técnica actualizada es manifest/matrix/README: los dos puntos siguen HOLD por variante y cableado; no tratar el texto antiguo del PR como estado actual hasta corregirlo de forma coordinada.
+
+
+## 22. Eliminación del backup local temporal — 2026-11-29
+
+El propietario eliminó correctamente la carpeta exacta generada por el script de respaldo:
+C:\Projects\NomoyraGridTwin_local_untracked_backup_20261129_150246
+El comando Remove-Item se ejecutó dentro de la rama if y PowerShell imprimió "Carpeta de backup eliminada.". Los errores posteriores "elseif is not recognized" y "else is not recognized" ocurrieron porque el usuario introdujo esas cláusulas después de que el bloque if ya había terminado y ejecutado en la consola interactiva. Son errores de sintaxis/flujo de entrada de la consola y no revierten la eliminación ni implican daño al repositorio. No pedir que repita la eliminación.
+
+El script scripts/LOCAL_UNTRACKED_BACKUP.ps1 y los archivos originales/untracked del repositorio no se borraron por esa acción. El inventario de archivos pendientes y de la carpeta preexistente C:\Projects\nomoyra-grid-twin-web sigue pendiente. Mantener una sola copia de trabajo activa en C:\Projects\NomoyraGridTwin; no crear más backups/clones ni duplicar apps.
