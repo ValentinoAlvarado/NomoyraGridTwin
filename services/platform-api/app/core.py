@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     )
     app_env: Literal["development", "test", "staging", "production"] = "development"
     database_url: str
+    migration_database_url: str | None = None
     jwt_public_key_file: Path | None = None
     jwt_issuer: str | None = None
     jwt_audience: str | None = None
