@@ -11,7 +11,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core import Base, get_db, get_settings
-from app.main import app
+from app.main import app, resolve_cors_origins
 from app.core import get_current_principal, Principal
 from app import models as _models  # noqa: F401
 
@@ -48,6 +48,26 @@ def client():
     Base.metadata.drop_all(engine)
     engine.dispose()
 
+
+
+def test_cors_configuration_rejects_wildcard_origins():
+    with pytest.raises(ValueError, match="wildcard is forbidden"):
+        resolve_cors_origins("production", "*")
+
+
+def test_cors_configuration_rejects_malformed_origin():
+    with pytest.raises(ValueError, match="Invalid CORS origin"):
+        resolve_cors_origins("production", "https://trusted.example/path")
+
+
+def test_production_cors_uses_only_explicit_origins():
+    assert resolve_cors_origins(
+        "production",
+        "https://platform.example.com,https://admin.example.com",
+    ) == [
+        "https://platform.example.com",
+        "https://admin.example.com",
+    ]
 
 
 def test_platform_web_cors_allows_local_read_only_origin(client):
