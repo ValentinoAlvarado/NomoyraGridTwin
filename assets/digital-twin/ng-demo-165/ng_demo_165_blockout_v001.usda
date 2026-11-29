@@ -10,7 +10,7 @@ def Xform "World"
     custom string nomoyra:systemProfile = "NG-DEMO-165"
     custom string nomoyra:assetPackage = "NG-DEMO-165-USD-BLOCKOUT-001"
     custom string nomoyra:geometryStatus = "CONCEPTUAL_VISUAL_BLOCKOUT"
-    custom string nomoyra:warning = "Envelope blockout only. Not manufacturer CAD or fabrication geometry. Stage units are centimetres."
+    custom string nomoyra:warning = "Envelope blockout only. Not manufacturer CAD or fabrication geometry. Stage units are centimetres. The two DCM230-2 prims are rejected historical placeholders and inactive for the 12.8 V system."
 
     def Scope "Environment"
     {
@@ -125,8 +125,12 @@ def Xform "World"
             custom string nomoyra:assetKey = "METER-DC-PV-001"
             custom string nomoyra:manufacturer = "Eastron"
             custom string nomoyra:model = "DCM230-2"
-            custom string nomoyra:role = "DC_ENERGY_METER_PV"
-            custom string nomoyra:geometryStatus = "DATASHEET_DRAWING_ENVELOPE"
+            custom string nomoyra:role = "LEGACY_REJECTED_DC_METER_PLACEHOLDER"
+            custom string nomoyra:selectionStatus = "REJECTED_FOR_12V_DC_VOLTAGE_MEASUREMENT"
+            custom bool nomoyra:activeInSystem = false
+            custom string nomoyra:replacementCandidate = "Eastron DCM230 (without -2)"
+            custom string nomoyra:warning = "DCM230-2 voltage input starts at 100 V DC; this nominal 12.8 V branch is incompatible."
+            custom string nomoyra:geometryStatus = "LEGACY_REJECTED_BLOCKOUT_ENVELOPE"
             custom float3 nomoyra:dimensionsMm = (100, 63, 36)
             custom string nomoyra:assetId = "UNREGISTERED"
             double3 xformOp:translate = (34, 132, 13)
@@ -146,8 +150,12 @@ def Xform "World"
             custom string nomoyra:assetKey = "METER-DC-BAT-001"
             custom string nomoyra:manufacturer = "Eastron"
             custom string nomoyra:model = "DCM230-2"
-            custom string nomoyra:role = "DC_ENERGY_METER_BATTERY_BRANCH"
-            custom string nomoyra:geometryStatus = "DATASHEET_DRAWING_ENVELOPE"
+            custom string nomoyra:role = "LEGACY_REJECTED_DC_METER_PLACEHOLDER"
+            custom string nomoyra:selectionStatus = "REJECTED_FOR_12V_DC_VOLTAGE_MEASUREMENT"
+            custom bool nomoyra:activeInSystem = false
+            custom string nomoyra:replacementCandidate = "Eastron DCM230 (without -2)"
+            custom string nomoyra:warning = "DCM230-2 voltage input starts at 100 V DC; this nominal 12.8 V branch is incompatible."
+            custom string nomoyra:geometryStatus = "LEGACY_REJECTED_BLOCKOUT_ENVELOPE"
             custom float3 nomoyra:dimensionsMm = (100, 63, 36)
             custom string nomoyra:assetId = "UNREGISTERED"
             double3 xformOp:translate = (42, 132, 13)
