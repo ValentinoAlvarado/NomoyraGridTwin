@@ -35,7 +35,8 @@ La condición de cierre no es que las carpetas existan. Cada capacidad debe tene
 - El smoke test del rol runtime pasó localmente: identidad `nomoyra_app`, DML permitido, DDL/DELETE/BYPASSRLS/ownership no permitidos, aislamiento de tenants y fail-closed sin contexto.
 - CI PostgreSQL 17 ha validado el smoke test y la suite de seguridad; la ejecución Platform API CI `46246404371` terminó con **9 passed**.
 - El propietario verificó en Windows Uvicorn: `/health/live`=200, `/health/ready`=200 y `/v1/sites` sin token=401. Suite local de una revisión anterior: **8 passed, 1 skipped**; pendiente repetir contra el último commit con idempotencia/CORS. `pip check` limpio y CUDA disponible en RTX 4060.
-- Se incorporó un Edge Acquisition Runtime simulation-first: perfil de señal sintética, validación del contrato canónico, outbox SQLite y publisher MQTT 5/QoS 1. CI multiso se agregó; todavía debe confirmar resultado.
+- Edge tiene simulador, outbox SQLite, MQTT 5/QoS 1, consumidor con JWT, quarantine/manual ACK y primer serial driver DS18B20 ESP32-S3. CI serial/Edge: 24 pruebas por SO; firmware PlatformIO compila.
+- Weather Ingestion tiene adaptador Open-Meteo separado: GHI satelital ESTIMATED y weather NWP FORECAST; CI 5 pruebas por SO. No está todavía conectado a persistencia de covariables ni al forecasting.
 - Entorno local compartido: `.venv`, Python 3.13.2, PyTorch 2.9.0+cu128, torchvision 0.24.0+cu128; CUDA disponible en NVIDIA GeForce RTX 4060 Laptop GPU. No crear otro venv ni sustituir el runtime CUDA sin revisión.
 
 ### 2.2 Sistema físico y hardware
@@ -105,6 +106,10 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 ### Sprint C — Edge Acquisition
 
+**Base física incorporada:** ESP32-S3 + DS18B20 trasero de módulo FV, USB JSONL a Edge, persistencia SQLite, deduplicación y transporte MQTT/API. No contiene control de potencia ni drivers eléctricos. El siguiente equipo debe medir Vdc/Idc/Pdc/Wh mediante instrumento DC adecuado y una interfaz aislada/documentada, tras cerrar MPS y revisión eléctrica.
+
+**Clima digital:** Open-Meteo Satellite GHI y NWP weather están implementados como covariables externas. La estación meteorológica local se difiere. La radiación satelital no sustituye el medidor eléctrico ni la temperatura de backsheet.
+
 **Base añadida:** fuente de temperatura sintética, normalizador MeasurementEvent v1.0, calidad BAD fuera de rango, persistencia SQLite y retry/backoff. Todo el perfil de ejemplo está marcado simulation-only y usa IDs ficticios.
 
 1. Implementar primero interfaces/adaptadores simulados con contratos.
@@ -116,6 +121,8 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 **Salida:** adquisición demostrable, pérdida de enlace controlada y recuperación sin falsificar datos.
 
 ### Sprint D — gemelos/modelos
+
+**Weather Ingestion:** Open-Meteo GHI satelital y variables NWP están disponibles como JSON snapshots. La integración al modelo probabilístico sigue pendiente de benchmark leakage-safe con ERA5-Land como baseline. No reemplazar AutoGluon ni el modelo FV existente por este adaptador.
 
 **Base añadida:** `services/twin-core` contiene System Energy Balance v0.1, con perfiles separados, freshness, timestamp skew, procedencia/calidad, incertidumbre y estados incomplete/degraded/imbalanced. CI pasa 9/9 en Windows y Ubuntu. No reemplaza modelo FV ni implementa todavía PCS/BESS/Load.
 

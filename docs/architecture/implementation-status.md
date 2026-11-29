@@ -164,3 +164,18 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - Platform API CI run `46249488084`: **11 passed in 1.33s**, incluidos CORS local/external. Endurecimiento adicional que rechaza wildcard y URL origins malformados está en run posterior y pendiente de resultado al corte.
 - En desarrollo, CORS permite sólo los dos orígenes locales explícitos; en staging/production se requiere `CORS_ALLOWED_ORIGINS` exacto. Métodos GET/OPTIONS, headers Authorization/Content-Type, `allow_credentials=false`.
 - No se ha validado el login con un IdP real. La consola admite OIDC genérico pero no está configurada con authority/client ID/redirect reales; el bearer sólo vive en memoria y una recarga requiere autenticar de nuevo. `sessionStorage` conserva únicamente estado transitorio y PKCE verifier durante el redirect. Entrada manual disponible sólo cuando OIDC no está configurado.
+
+
+## 14. Embedded Acquisition + Weather Ingestion — baseline físico/digital
+
+- **ESP32-S3:** firmware de telemetría sin control de actuadores; compilación PlatformIO ESP32-S3 CI aprobada en run `46281613908`, commit `6f469472`.
+- **Sensor físico único:** DS18B20 en backsheet del CSUN165-36M, 1-Wire, GPIO4, muestreo 10 s, USB CDC JSONL a 115200 baud. No mide temperatura de aire ni irradiancia.
+- **Edge serial:** valida el frame, asigna timestamps en host (la placa no inventa reloj), produce `MeasurementEvent` `ONEWIRE/MEASURED`, usa ID determinista para deduplicación y lo persiste en SQLite antes de publicar.
+- **Edge Runtime CI:** run `46281607155`, commit `6f469472`: **24 passed en Ubuntu y 24 passed en Windows**.
+- **Weather Ingestion:** Open-Meteo Satellite Radiation GHI se mantiene como dataset externo `ESTIMATED`; temperatura 2 m/RH2m/nubes/viento proceden de NWP y se etiquetan `FORECAST`. No se envían por MQTT como MeasurementEvent.
+- **Weather CI:** run `46281857903`, commit `7786399`: **5 passed en Ubuntu y 5 passed en Windows**. La suite usa transporte simulado; no significa que se haya hecho una consulta real a las coordenadas del sitio.
+- **Open-Meteo comercial/licencia:** pricing matrix actual marca Satellite Radiation API sólo en Professional/Enterprise; el precio monetario exacto no figura en la página. La licencia comercial exige plan pagado y atribución CC BY 4.0.
+- **Decisión de instrumentación:** diferir SHT31/estación ambiente, humedad, viento y piranómetro. Mantener DS18B20 opcional para calibrar temperatura posterior del módulo. La fuente satelital no sustituye Vdc/Idc/Pdc/Wh medidos.
+- **Limitación de integración:** el adaptador meteorológico produce JSON snapshots; todavía no existe persistencia de weather feature store ni conexión al forecast model. En el árbol de esta rama no aparece el código/artefacto AutoGluon; no se ha reemplazado el baseline ERA5-Land del manuscrito.
+- **Estado global CI a este corte:** Platform API 15 passed (run `46281613883`); Twin Core 9 passed Windows + 9 passed Ubuntu (run `46281613940`); Platform Web build Windows + Ubuntu (run `46281614044`); contracts, WebRTC y ESP32 compile pass.
+- **Falta validación física:** no se ha conectado una placa/sensor real, no se ha medido salida eléctrica PV, no se ha calibrado DS18B20 con referencia ni ejecutado commissioning.

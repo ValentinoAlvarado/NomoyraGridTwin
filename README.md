@@ -35,9 +35,10 @@ Nomoyra Grid Twin integra activos energéticos físicos, adquisición de datos, 
 | Streaming web | React + TypeScript + `@nvidia/ov-web-rtc` | Cliente integrado; prueba local Kit → Chrome e interacción de cámara reportada; reconexión y pérdida de red pendientes |
 | Frontend de producto | `apps/platform-web`: consola React/TypeScript read-only, login OIDC Authorization Code + PKCE genérico, scopes de site, inventario y mediciones | Typecheck/build CI OK Windows + Ubuntu; configuración de IdP real y browser E2E pendientes |
 | Backend y API | Platform API con registros Site/Asset/Device/Signal y eventos de medición normalizados; JWT RS256, SQLAlchemy, Alembic, PostgreSQL RLS y roles separados | Primer vertical slice; migración local `nomoyra_grid_twin_dev` hasta `0003_tenant_integrity_rls`; smoke test runtime local PASS; CI PostgreSQL valida aislamiento, DDL denial y suite de integración. IdP real y despliegue pendientes |
-| Edge Acquisition | Runtime simulation-first, outbox SQLite, MQTT 5/QoS 1 y consumidor tenant-scoped que reenvía por JWT a Platform API; quarantine y manual ACK | CI Edge 18/18 en Windows y Ubuntu; no hay drivers Modbus/CAN ni commissioning físico; IdP y broker production pendientes |
+| Edge Acquisition | Simulación + ESP32-S3/DS18B20 por USB JSONL, outbox SQLite, MQTT 5/QoS 1 y consumidor tenant-scoped con JWT | CI Edge 24/24 Windows + Ubuntu; firmware ESP32-S3 compila en PlatformIO; adquisición física, driver eléctrico Modbus/CAN y commissioning pendientes |
 | Twin Core / System Energy | Kernel de balance perfil-aware v0.1 con estados BALANCED/DEGRADED/IMBALANCED/INCOMPLETE; CI 9/9 en Windows y Ubuntu | Sin parámetros físicos hardcodeados; calibración y conexión a señales reales pendientes |
-| Modelos FV/forecast | Declarados en documentación y manuscrito | Código, artefactos y reproducibilidad pendientes de auditoría |
+| Weather Ingestion | Adaptador Open-Meteo: GHI satelital como ESTIMATED y variables meteo NWP como FORECAST; CLI JSON snapshot separado de MeasurementEvent | CI 5/5 Windows + Ubuntu; consulta live por coordenadas de sitio y benchmark contra ERA5-Land/AutoGluon aún pendientes |
+| Modelos FV/forecast | Declarados en documentación y manuscrito | Código/artefactos del modelo no están en el árbol actual de esta rama; auditoría/integración pendientes; no se reemplaza el baseline ERA5-Land/AutoGluon |
 | Supervisión BESS/PCS | Decisión de arquitectura | Implementación física no verificada |
 | Instrumentación | NMY-PA-001 retirado; nuevo M&A por requisitos | Diseño y selección pendientes |
 
@@ -109,6 +110,9 @@ Configura `VITE_OMNI_SIGNALING_SERVER` en el archivo `.env`. En desarrollo, el c
 - [Hoja de captura de sitio, equipos y puntos de medición](docs/engineering/site-and-equipment-data-capture.md)
 - [Desarrollo del cliente Omniverse Streaming](docs/development/omniverse-streaming.md)
 - [Desarrollo del Edge Acquisition Runtime](docs/development/edge-runtime.md)
+- [Estrategia de fuentes meteorológicas](docs/engineering/weather-data-source-strategy.md)
+- [Firmware ESP32-S3 de adquisición](services/esp32-node/README.md)
+- [Adaptador Open-Meteo](services/weather-ingestion/README.md)
 - [Contrato de telemetría Edge/MQTT](docs/engineering/edge-telemetry-interface.md)
 - [Twin Core — System Energy Balance](services/twin-core/README.md)
 - [Desarrollo de Platform Web](docs/development/platform-web.md)
