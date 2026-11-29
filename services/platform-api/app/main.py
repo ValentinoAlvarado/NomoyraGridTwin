@@ -1,5 +1,6 @@
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core import get_db
@@ -20,7 +21,13 @@ def create_app() -> FastAPI:
 
     @api.get("/health/ready", tags=["Health"])
     def ready(session: Session = Depends(get_db)):
-        session.execute(text("SELECT 1"))
+        try:
+            session.execute(text("SELECT 1"))
+        except SQLAlchemyError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="Database unavailable",
+            ) from exc
         return {"status": "ready", "database": "reachable"}
 
     return api
