@@ -36,3 +36,18 @@ deps/**/user.toml
 
 # Streaming EventTrace
 *.etli
+
+# Node.js / frontend build artifacts (all modules).
+**/node_modules/
+**/dist/
+**/coverage/
+**/.vite/
+**/.turbo/
+
+# Local environment files. Keep example templates versionable.
+**/.env
+**/.env.*
+!**/.env.example
+
+# NVIDIA streaming diagnostics and local traces.
+*.etl
