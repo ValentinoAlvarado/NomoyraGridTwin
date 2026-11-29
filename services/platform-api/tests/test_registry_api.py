@@ -212,6 +212,7 @@ def test_alembic_upgrade_and_downgrade_on_empty_sqlite_database(tmp_path, monkey
     database_file = tmp_path / "migration-validation.db"
     database_url = f"sqlite+pysqlite:///{database_file.as_posix()}"
     monkeypatch.setenv("DATABASE_URL", database_url)
+    monkeypatch.setenv("MIGRATION_DATABASE_URL", database_url)
     get_settings.cache_clear()
 
     config = Config("services/platform-api/alembic.ini")
