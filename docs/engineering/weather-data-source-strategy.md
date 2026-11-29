@@ -22,8 +22,8 @@ The physical node remains focused on PV module rear-surface temperature (DS18B20
 
 Open-Meteo currently documents:
 - NOAA GOES-19: North and South America, 2 km native grid, 10-minute data, update every 10 minutes, around 20-minute delay; archive starts 7 April 2025.
-- EUMETSAT MSG/LSA SAF: includes South America land, 5 km, 15-minute intervals, hourly update and around 2-hour delay.
-- EUMETSAT CM SAF SARAH3: South America, 5 km, 30-minute intervals, archive since 1983 and around 2-day delay.
+- EUMETSAT MSG: includes South American land, 5 km, 15-minute intervals, hourly update and around 2-hour delay.
+- EUMETSAT CM SAF SARAH3: South America, 5 km, 30-minute intervals, archive since 1983 and around 1-day delay.
 
 The `satellite_radiation_seamless` API automatically selects the available source. Record this requested model string and actual response grid coordinates; do not assert an exact satellite source if the response does not identify one.
 
@@ -49,3 +49,8 @@ The hosted Open-Meteo free API is non-commercial and subject to request limits a
 ## 6. Deferred instruments
 
 Defer local ambient temperature, humidity, wind and irradiance sensors until field validation demonstrates a measurable gap between local data and external satellite/NWP sources. The DS18B20 backsheet sensor is a separate PV thermal validation channel and is not a substitute for ambient temperature.
+
+
+## 7. Cost gate
+
+The command-line adapter supports --skip-satellite so development can proceed with NWP forecasts without requesting the separately licensed Satellite Radiation product. Satellite GHI remains optional until plan, endpoint and quote are confirmed.
