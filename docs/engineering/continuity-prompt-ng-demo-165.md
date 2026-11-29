@@ -223,8 +223,8 @@ No prometer trabajo futuro o en segundo plano. Cada respuesta ejecuta lo que sea
 Último estado documentado en esta revisión:
 - Se añadió una matriz de adquisición con 11 activos y schedule de compra de 20 líneas; la matriz incluye 7 canales/proveedores locales.
 - Se añadió expediente de adquisición, plantillas RFQ, hoja de levantamiento físico y checklist CAD/medición.
-- Script seguro de copia de seguridad: scripts/LOCAL_UNTRACKED_BACKUP.ps1. El propietario todavía debe ejecutarlo localmente y verificar SHA-256.
-- Los seis grupos untracked reportados después del pull siguen sin inspección local. No asumir que el backup se ha ejecutado.
+- Script seguro de copia de seguridad: scripts/LOCAL_UNTRACKED_BACKUP.ps1. El propietario lo ejecutó correctamente el 2026-11-29: carpeta C:\\Projects\\NomoyraGridTwin_local_untracked_backup_20261129_150246; manifiesto backup_manifest.csv; 8 archivos copiados; 0 fallos SHA-256; originales intactos; no se realizó operación Git destructiva.
+- El contenido del backup aún no se ha inventariado por archivo. El último git status --short mostró siete grupos untracked: apps/omniverse-streaming/public/, apps/platform-web/package-lock.json, database/sql/, diagrams/architecture/NG_Data_And_Command_Planes.svg, diagrams/architecture/NG_System_Context.svg, diagrams/uml/ y scripts/. No borrar ni incorporar indiscriminadamente.
 - El panel CSUN165-36M es el único equipo declarado como poseído; no se ha visto su placa física.
 - El LP12100GB001 figura en la web del fabricante como “Disponible para reserva” y precio $0.00; no es cotización ni stock confirmado.
 - Herramientas instalables actuales: FreeCAD 1.1.4 y KiCad 10.0.8; aplicaciones independientes, fuera del .venv Python/Torch/CUDA. Usar NVIDIA AIF Pipeline Samples para CAD→USD, en entorno aislado del .venv.
@@ -254,3 +254,25 @@ Resultado de validación textual del USDA:
 - No hay validación gráfica en USD Composer/Kit ni pruebas de hardware.
 
 HEAD de feature inmediatamente antes de esta actualización: 273a3aaffd19ef9838d33c64d0df1aab7b797423. El nuevo commit del prompt será el HEAD siguiente. Consultar siempre el valor remoto real.
+
+
+## 15. Diagnóstico de estación Omniverse — 2026-11-29 15:09 (hora local)
+
+Diagnóstico ejecutado por el propietario en C:\Projects\NomoyraGridTwin:
+- GPU: NVIDIA GeForce RTX 4060 Laptop, 8,188 MiB VRAM visible por nvidia-smi; driver 616.56; CUDA UMD 13.4; GPU idle durante la consulta.
+- RAM física informada por PowerShell: 15.7 GB (redondeada a un decimal).
+- Disco C:: tamaño 951.6 GB, espacio libre reportado 0 GB al redondear a un decimal; se debe confirmar en bytes y revisar si existen otros volúmenes con espacio. No instalar Kit/Composer mientras C: esté sin espacio.
+- No se encontró kit.exe en PATH ni directorios Omniverse en %LOCALAPPDATA%\ov\pkg o %LOCALAPPDATA%\NVIDIA Corporation\Omniverse. En C:\Program Files\NVIDIA Corporation sólo se listaron FrameViewSDK, Installer2, NGCCLI, Nsight Compute/Systems, NvContainer, NVIDIA app, NVIDIA Broadcast, NvTelemetry y vGPU Licensing. No asumir que Omniverse Kit/USD Composer esté instalado.
+- No se encontraron usdchecker ni usdview en PATH.
+- Node v24.22.2; npm 11.19.1.
+- Rama local: feature/architecture-baseline-v0.2.
+- git status --short: ?? apps/omniverse-streaming/public/; ?? apps/platform-web/package-lock.json; ?? database/sql/; ?? diagrams/architecture/NG_Data_And_Command_Planes.svg; ?? diagrams/architecture/NG_System_Context.svg; ?? diagrams/uml/; ?? scripts/.
+- Diagnóstico no modificó el working tree.
+
+Evaluación:
+- Puede iniciarse ya el desarrollo del modelo físico/energético en código y la preparación de escenas USD, sin esperar la compra de hardware.
+- No puede abrirse/probarse la escena en Kit/Composer hasta instalar la aplicación adecuada.
+- La documentación oficial de USD Composer publica mínimo: 16 GB RAM, SSD con 50 GB disponibles, GeForce RTX 2070 y 8 GB VRAM. Página actualizada 2026-11-24: https://docs.omniverse.nvidia.com/composer/latest/requirements.html
+- La tabla general vigente de requisitos de Kit publica Windows 11, 16 GB RAM, GeForce RTX 3070 y 250 GB de almacenamiento: https://docs.omniverse.nvidia.com/composer/latest/common/technical-requirements.html
+- Con 15.7 GB mostrados, la RAM está en el límite inferior. RTX 4060 Laptop tiene 8 GB VRAM y arquitectura Ada, pero no equivale automáticamente a la RTX 3070 de escritorio indicada por la tabla general. Tratar la estación como capaz de comenzar desarrollo ligero, no garantizar rendimiento o compatibilidad completa de Kit para escenas complejas.
+- No instalar software con C: a 0 GB libres. Primer siguiente paso: consultar espacio exacto en bytes y todos los volúmenes fijos; si hay otra unidad con espacio suficiente, definir rutas de instalación/cache; si no, liberar espacio de forma selectiva sin borrar carpetas de proyectos, venvs, datos, cachés o bibliotecas sin inventario.
