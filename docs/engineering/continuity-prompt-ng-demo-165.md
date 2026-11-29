@@ -298,3 +298,14 @@ Requisitos oficiales vigentes consultados:
 - Hardware local: RTX 4060 Laptop 8 GB; RAM 15.7 GB reportados; driver 616.56. Capacidad de trabajo inicial moderado razonable; no garantía de rendimiento con escenas grandes. Empezar con stage ligero y limitar texturas/shader cache. No actualizar driver sin necesidad.
 
 Siguiente decisión: el almacenamiento ya permite evaluar una instalación inicial controlada del Kit SDK EA2 en C:\OmniverseKit; no usar Launcher. Antes de descargar, opcionalmente medir tamaño real del paquete/espacio de extracción; conservar margen de disco y no escribir dentro del repo ni del .venv.
+
+
+## 17. Hallazgo de instalaciones Omniverse existentes — 2026-11-29
+
+El usuario compartió captura del Explorador en la raíz C:\ que muestra los directorios:
+- C:\OmniKit (fecha de modificación visible: 04-11-2026 21:28).
+- C:\Omniverse (fecha de modificación visible: 04-11-2026 21:46).
+
+Esto corrige las conclusiones de los diagnósticos anteriores: sólo se habían comprobado %LOCALAPPDATA%\ov\pkg, %LOCALAPPDATA%\NVIDIA Corporation\Omniverse, C:\Program Files\NVIDIA Corporation y el PATH; no se inspeccionó C:\OmniKit ni C:\Omniverse. Por tanto, NO afirmar que Kit/Omniverse no estaba instalado. La mera presencia de carpetas tampoco demuestra que haya una instalación ejecutable o una versión actual: inspeccionar contenidos, manifests, ejecutables, BAT de lanzamiento y paquetes .kit antes de decidir.
+
+No descargar ni extraer otro SDK ni crear C:\OmniverseKit hasta terminar la inspección no destructiva de C:\OmniKit y C:\Omniverse. El usuario debe ejecutar comandos de inventario dirigidos a estas dos carpetas. No renombrar, mover, borrar ni modificar archivos existentes. Objetivo: determinar si son Kit SDK, Omniverse Launcher legacy, Composer/Kit app, muestras de desarrollo o datos de trabajo, identificar versiones y reutilizar la instalación existente si es compatible.
