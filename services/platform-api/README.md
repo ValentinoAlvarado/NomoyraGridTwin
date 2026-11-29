@@ -10,6 +10,8 @@ FastAPI service for the initial Nomoyra registries: Site, Asset, Device and Sign
 - `POST /v1/assets`, `GET /v1/assets`, `GET /v1/assets/{asset_id}`.
 - `POST /v1/devices`, `GET /v1/devices`.
 - `POST /v1/signals`, `GET /v1/signals`.
+- `POST /v1/measurements` — authenticated telemetry/event ingestion with canonical validation.
+- `GET /v1/measurements` — tenant/site-scoped historical query with time filters.
 
 Writes and reads require authentication. Tokens are verified as RS256 JWTs against a configured public key, issuer and audience. Claims must include `sub`, `tenant_id`, `roles`, and (for site-scoped roles) `site_ids`. Tenant scope is derived from the signed principal; the API does not trust a caller-supplied tenant_id.
 
@@ -52,7 +54,7 @@ Every Site, Asset, Device and Signal response is checked against the shared JSON
 - Parent asset, device/asset and signal/asset relationships are checked against the same tenant and site.
 - Connection and credential fields are references to protected configuration/secrets, never raw passwords, tokens, IP credentials or private keys.
 - This first slice applies tenant/site isolation in the API layer. PostgreSQL Row-Level Security, production identity-provider integration, audit-event persistence, rate limiting, key rotation, field-level policy and formal security review remain required before production.
-- The API registers metadata only. It does not open Modbus/CAN connections, ingest measurements or dispatch device commands.
+- The API registers metadata and accepts normalized measurement events from an authenticated ingestion client. It does not open Modbus/CAN connections, poll physical devices, operate an Edge buffer or dispatch device commands. The initial measurement table is not yet time-partitioned; partitioning/retention must be designed from measured volume and retention requirements.
 
 ## Tests
 

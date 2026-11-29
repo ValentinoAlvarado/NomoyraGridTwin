@@ -1,7 +1,8 @@
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
+from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, Index, JSON, String, UniqueConstraint, Uuid
+from sqlalchemy import DateTime, Float, ForeignKey, Index, JSON, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core import Base
@@ -96,3 +97,36 @@ class Signal(Base):
     source_protocols: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     calibration_required: Mapped[bool] = mapped_column(nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+
+class MeasurementEvent(Base):
+    __tablename__ = "measurement_events"
+    __table_args__ = (
+        Index("ix_measurements_tenant_site_acquired", "tenant_id", "site_id", "timestamp_acquired"),
+        Index("ix_measurements_asset_acquired", "asset_id", "timestamp_acquired"),
+        Index("ix_measurements_signal_acquired", "signal_id", "timestamp_acquired"),
+    )
+
+    event_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    tenant_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    site_id: Mapped[UUID] = mapped_column(ForeignKey("sites.site_id", ondelete="RESTRICT"), nullable=False)
+    asset_id: Mapped[UUID] = mapped_column(ForeignKey("assets.asset_id", ondelete="RESTRICT"), nullable=False)
+    device_id: Mapped[UUID | None] = mapped_column(ForeignKey("devices.device_id", ondelete="RESTRICT"))
+    signal_id: Mapped[UUID] = mapped_column(ForeignKey("signals.signal_id", ondelete="RESTRICT"), nullable=False)
+    timestamp_device: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    timestamp_acquired: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    timestamp_received: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    sequence_number: Mapped[int | None] = mapped_column()
+    source_protocol: Mapped[str] = mapped_column(String(24), nullable=False)
+    register_map_version: Mapped[str | None] = mapped_column(String(128))
+    value: Mapped[Any] = mapped_column(JSON, nullable=False)
+    value_raw: Mapped[Any | None] = mapped_column(JSON)
+    raw_scale: Mapped[float | None] = mapped_column(Float)
+    unit: Mapped[str] = mapped_column(String(32), nullable=False)
+    quality: Mapped[str] = mapped_column(String(24), nullable=False)
+    provenance: Mapped[str] = mapped_column(String(24), nullable=False)
+    uncertainty: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    calibration_ref: Mapped[str | None] = mapped_column(String(512))
+    source_timestamp_offset_ms: Mapped[float | None] = mapped_column(Float)
+    correlation_id: Mapped[str | None] = mapped_column(String(128))

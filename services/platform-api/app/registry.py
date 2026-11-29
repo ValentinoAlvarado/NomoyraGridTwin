@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import math
 from typing import Any, Literal
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -10,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import Principal, assert_site_access, get_db, require_roles, validate_contract
-from app.models import Asset, Device, Signal, Site
+from app.models import Asset, Device, MeasurementEvent, Signal, Site
 
 
 router = APIRouter()
@@ -358,3 +359,195 @@ def list_signals(site_id: UUID | None = None, asset_id: UUID | None = None,
         query = query.where(Signal.asset_id == asset_id)
     records = session.scalars(query.order_by(Signal.semantic_name).limit(limit).offset(offset)).all()
     return [read_record(SignalRead, row, "Signal") for row in records]
+
+
+
+class MeasurementEventCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    event_id: UUID
+    site_id: UUID
+    asset_id: UUID
+    device_id: UUID | None = None
+    signal_id: UUID
+    timestamp_device: datetime | None = None
+    timestamp_acquired: datetime
+    sequence_number: int | None = Field(default=None, ge=0)
+    source_protocol: Literal["MODBUS_RTU", "MODBUS_TCP", "CAN", "OPC_UA", "ANALOG", "DIGITAL", "OEM_API", "MQTT", "SIMULATION", "UNKNOWN"]
+    register_map_version: str | None = Field(default=None, max_length=128)
+    value: Any
+    value_raw: Any | None = None
+    raw_scale: float | None = None
+    unit: str = Field(min_length=1, max_length=32)
+    quality: Literal["GOOD", "UNCERTAIN", "BAD", "STALE", "NOT_AVAILABLE"]
+    provenance: Literal["MEASURED", "OEM_REPORTED", "ESTIMATED", "FORECAST", "SIMULATED", "COMMANDED"]
+    uncertainty: dict[str, Any] | None = None
+    calibration_ref: str | None = Field(default=None, max_length=512)
+    source_timestamp_offset_ms: float | None = None
+    correlation_id: str | None = Field(default=None, max_length=128)
+
+    @field_validator("timestamp_device", "timestamp_acquired")
+    @classmethod
+    def timestamps_must_be_timezone_aware(cls, value):
+        if value is not None and (value.tzinfo is None or value.utcoffset() is None):
+            raise ValueError("measurement timestamps must include a timezone offset")
+        return value.astimezone(timezone.utc) if value is not None else value
+
+
+class MeasurementEventRead(ReadModel):
+    schema_version: Literal["1.0"] = "1.0"
+    event_id: UUID
+    tenant_id: UUID
+    site_id: UUID
+    asset_id: UUID
+    device_id: UUID | None
+    signal_id: UUID
+    timestamp_device: datetime | None
+    timestamp_acquired: datetime
+    timestamp_received: datetime
+    sequence_number: int | None
+    source_protocol: str
+    register_map_version: str | None
+    value: Any
+    value_raw: Any | None
+    raw_scale: float | None
+    unit: str
+    quality: str
+    provenance: str
+    uncertainty: dict[str, Any] | None
+    calibration_ref: str | None
+    source_timestamp_offset_ms: float | None
+    correlation_id: str | None
+
+    @field_validator("timestamp_device", "timestamp_acquired", "timestamp_received", mode="before")
+    @classmethod
+    def normalize_measurement_timestamps(cls, value):
+        if isinstance(value, datetime) and value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value
+
+
+def value_matches_signal_type(value: Any, value_type: str) -> bool:
+    if value_type == "NUMBER":
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
+    if value_type == "INTEGER":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if value_type == "BOOLEAN":
+        return isinstance(value, bool)
+    if value_type == "STRING":
+        return isinstance(value, str)
+    return False
+
+
+@router.post("/measurements", response_model=MeasurementEventRead, status_code=status.HTTP_201_CREATED)
+def ingest_measurement(
+    payload: MeasurementEventCreate,
+    session: Session = Depends(get_db),
+    principal: Principal = Depends(require_roles("telemetry_ingestor", "ot_engineer")),
+):
+    require_site(session, principal, payload.site_id)
+
+    asset = session.scalar(select(Asset).where(
+        Asset.asset_id == payload.asset_id,
+        Asset.tenant_id == principal.tenant_id,
+        Asset.site_id == payload.site_id,
+    ))
+    if asset is None:
+        raise HTTPException(status_code=422, detail="Measurement asset must belong to the authenticated tenant and site")
+
+    signal = session.scalar(select(Signal).where(
+        Signal.signal_id == payload.signal_id,
+        Signal.tenant_id == principal.tenant_id,
+        Signal.site_id == payload.site_id,
+        Signal.asset_id == payload.asset_id,
+    ))
+    if signal is None:
+        raise HTTPException(status_code=422, detail="Signal must belong to the measurement asset, tenant and site")
+
+    if payload.device_id is not None:
+        device = session.scalar(select(Device).where(
+            Device.device_id == payload.device_id,
+            Device.tenant_id == principal.tenant_id,
+            Device.site_id == payload.site_id,
+        ))
+        if device is None:
+            raise HTTPException(status_code=422, detail="Measurement device must belong to the authenticated tenant and site")
+
+    if signal.unit != payload.unit:
+        raise HTTPException(status_code=422, detail=f"Measurement unit must match signal unit ({signal.unit})")
+    if not value_matches_signal_type(payload.value, signal.value_type):
+        raise HTTPException(status_code=422, detail=f"Measurement value does not match signal value_type ({signal.value_type})")
+    if payload.provenance not in signal.provenance_policy:
+        raise HTTPException(status_code=422, detail="Measurement provenance is not allowed by the signal definition")
+    if signal.source_protocols and payload.source_protocol not in signal.source_protocols:
+        raise HTTPException(status_code=422, detail="Measurement protocol is not allowed by the signal definition")
+
+    now = utc_now()
+    entity = MeasurementEvent(
+        event_id=payload.event_id,
+        tenant_id=principal.tenant_id,
+        site_id=payload.site_id,
+        asset_id=payload.asset_id,
+        device_id=payload.device_id,
+        signal_id=payload.signal_id,
+        timestamp_device=payload.timestamp_device,
+        timestamp_acquired=payload.timestamp_acquired,
+        timestamp_received=now,
+        sequence_number=payload.sequence_number,
+        source_protocol=payload.source_protocol,
+        register_map_version=payload.register_map_version,
+        value=payload.value,
+        value_raw=payload.value_raw,
+        raw_scale=payload.raw_scale,
+        unit=payload.unit,
+        quality=payload.quality,
+        provenance=payload.provenance,
+        uncertainty=payload.uncertainty,
+        calibration_ref=payload.calibration_ref,
+        source_timestamp_offset_ms=payload.source_timestamp_offset_ms,
+        correlation_id=payload.correlation_id,
+    )
+    read_record(MeasurementEventRead, entity, "MeasurementEvent")
+    session.add(entity)
+    commit_or_conflict(session)
+    return read_record(MeasurementEventRead, entity, "MeasurementEvent")
+
+
+@router.get("/measurements", response_model=list[MeasurementEventRead])
+def list_measurements(
+    site_id: UUID | None = None,
+    asset_id: UUID | None = None,
+    signal_id: UUID | None = None,
+    from_acquired: datetime | None = None,
+    to_acquired: datetime | None = None,
+    limit: int = Query(500, ge=1, le=5000),
+    offset: int = Query(0, ge=0),
+    session: Session = Depends(get_db),
+    principal: Principal = Depends(require_roles("tenant_admin", "site_admin", "energy_engineer", "ot_engineer", "viewer", "telemetry_ingestor")),
+):
+    if from_acquired and (from_acquired.tzinfo is None or from_acquired.utcoffset() is None):
+        raise HTTPException(status_code=422, detail="from_acquired must include a timezone offset")
+    if to_acquired and (to_acquired.tzinfo is None or to_acquired.utcoffset() is None):
+        raise HTTPException(status_code=422, detail="to_acquired must include a timezone offset")
+    if from_acquired and to_acquired and from_acquired > to_acquired:
+        raise HTTPException(status_code=422, detail="from_acquired must not be later than to_acquired")
+
+    query = select(MeasurementEvent).where(MeasurementEvent.tenant_id == principal.tenant_id)
+    if site_id:
+        require_site(session, principal, site_id)
+        query = query.where(MeasurementEvent.site_id == site_id)
+    elif not principal.roles.intersection({"platform_admin", "tenant_admin"}) and "*" not in principal.site_ids:
+        query = query.where(MeasurementEvent.site_id.in_([UUID(value) for value in principal.site_ids]))
+    if asset_id:
+        query = query.where(MeasurementEvent.asset_id == asset_id)
+    if signal_id:
+        query = query.where(MeasurementEvent.signal_id == signal_id)
+    if from_acquired:
+        query = query.where(MeasurementEvent.timestamp_acquired >= from_acquired.astimezone(timezone.utc))
+    if to_acquired:
+        query = query.where(MeasurementEvent.timestamp_acquired <= to_acquired.astimezone(timezone.utc))
+
+    records = session.scalars(
+        query.order_by(MeasurementEvent.timestamp_acquired.desc(), MeasurementEvent.event_id)
+        .limit(limit).offset(offset)
+    ).all()
+    return [read_record(MeasurementEventRead, row, "MeasurementEvent") for row in records]

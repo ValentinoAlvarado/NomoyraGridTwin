@@ -98,6 +98,41 @@ def test_site_asset_device_signal_registration_flow(client):
     })
     assert signal_response.status_code == 201, signal_response.text
     assert signal_response.json()["semantic_name"] == "pv.dc.voltage"
+    signal = signal_response.json()
+
+    measurement_body = {
+        "event_id": str(uuid4()),
+        "site_id": site["site_id"],
+        "asset_id": asset["asset_id"],
+        "device_id": device_response.json()["device_id"],
+        "signal_id": signal["signal_id"],
+        "timestamp_device": "2026-11-29T12:00:00.000Z",
+        "timestamp_acquired": "2026-11-29T12:00:00.010Z",
+        "sequence_number": 18422,
+        "source_protocol": "MODBUS_TCP",
+        "register_map_version": "meter-fw-map-v1",
+        "value_raw": 1234,
+        "raw_scale": 0.1,
+        "value": 123.4,
+        "unit": "V",
+        "quality": "GOOD",
+        "provenance": "MEASURED",
+        "uncertainty": {"kind": "ABSOLUTE", "value": 0.5, "unit": "V"},
+        "calibration_ref": "CAL-CERT-REF-2026-001",
+    }
+    measurement_response = client.post("/v1/measurements", json=measurement_body)
+    assert measurement_response.status_code == 201, measurement_response.text
+    measurement = measurement_response.json()
+    assert measurement["tenant_id"] == str(TENANT_ID)
+    assert measurement["timestamp_received"] is not None
+    assert measurement["quality"] == "GOOD"
+
+    assert len(client.get("/v1/measurements", params={"site_id": site["site_id"]}).json()) == 1
+
+    invalid_unit = dict(measurement_body, event_id=str(uuid4()), unit="A")
+    assert client.post("/v1/measurements", json=invalid_unit).status_code == 422
+    invalid_provenance = dict(measurement_body, event_id=str(uuid4()), provenance="FORECAST")
+    assert client.post("/v1/measurements", json=invalid_provenance).status_code == 422
 
     assert len(client.get("/v1/sites").json()) == 1
     assert len(client.get("/v1/assets", params={"site_id": site["site_id"]}).json()) == 1
