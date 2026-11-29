@@ -12,7 +12,7 @@ Este registro separa lo observado en el repositorio, lo probado automáticamente
 | WebRTC client | React/TypeScript, `OVAppStreamer`, `StreamVideoElement`, SDK NVIDIA | No demuestra reconexión, recuperación ante pérdida de red ni operación de producción |
 | Configuración de streaming | `VITE_OMNI_SIGNALING_SERVER` y perfil del stream mediante entorno | No valida todas las topologías de red ni despliegues |
 | Contratos canónicos | JSON Schema Draft 2020-12 con nueve definiciones: Site, Asset, Device, Signal, MeasurementEvent, ModelManifest, CommandIntent, AuthorizedCommandEnvelope, CommandResult | No reemplaza validaciones runtime, autorización, integridad criptográfica ni límites físicos |
-| Platform API | FastAPI con registros Site/Asset/Device/Signal y MeasurementEvent, health, JWT RS256, tenant RLS, CORS restringido | CI PostgreSQL 17: **11 passed**; verificación runtime DB y Uvicorn/health local PASS; IdP real y browser E2E pendientes |\n| Platform Web | Consola React/TypeScript de consulta para sites, assets, devices, signals, mediciones y health; token sólo en memoria; CORS API de sólo lectura | Typecheck/build CI OK Windows + Ubuntu; integración OIDC y validación browser/local con IdP real pendientes |
+| Platform API | FastAPI con registro/ingesta, JWT RS256, tenant RLS, idempotencia de eventos y CORS con allowlist validada | CI PostgreSQL 17: **14 passed**; verificación runtime DB y Uvicorn/health local PASS; IdP real y browser E2E pendientes |\n| Platform Web | Consola React/TypeScript de consulta para sites, assets, devices, signals, mediciones y health; token sólo en memoria; CORS API de sólo lectura | Typecheck/build CI OK Windows + Ubuntu; integración OIDC y validación browser/local con IdP real pendientes |
 | CI | Workflows separados de WebRTC, contratos y Platform API | No sustituye commissioning de hardware ni pruebas integrales |
 
 ## 2. Pruebas automatizadas
@@ -21,7 +21,7 @@ Resultados observados en GitHub Actions, 29-11-2026:
 
 - **WebRTC client:** `npm ci`, `npm test` (5 tests) y `npm run build`: correctos.
 - **Canonical contracts:** validación de esquema y ejemplos, incluidas condiciones negativas: correcta.
-- **Platform API:** **11 passed in 1.33s** en run `46249488084`, commit `4effe196`. CI ejecutó smoke test PostgreSQL 17, RLS, tenant scope, event_id idempotency, readiness fail-closed y CORS permitido/rechazado.
+- **Platform API:** **14 passed in 1.12s** en run `46250004771`, commit `d412ab7`. CI ejecutó smoke test PostgreSQL 17, RLS, tenant scope, event_id idempotency, readiness fail-closed, CORS permitido/rechazado, rechazo del wildcard y orígenes malformados.
 - **Platform Web:** typecheck y build de producción correctos en Windows y Ubuntu, run `46249930592` (commit `3439ab5`), que incorpora OIDC Authorization Code + PKCE genérico con access token en memoria.
 - **Edge Runtime:** **18 passed in 0.88s en Ubuntu** y **18 passed in 3.98s en Windows** en run `46248890752`, mismo commit.
 - **Edge Runtime CI:** run `46247936868`, commit `0ec79a3`, finalizó correctamente: **10 passed in 0.26s en Ubuntu** y **10 passed in 0.54s en Windows**. La instalación de dependencias incluyó paho-mqtt 2.2.0.
@@ -163,4 +163,4 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - CI run `46249443996`: typecheck/build de Platform Web completados correctamente en Windows y Ubuntu.
 - Platform API CI run `46249488084`: **11 passed in 1.33s**, incluidos CORS local/external. Endurecimiento adicional que rechaza wildcard y URL origins malformados está en run posterior y pendiente de resultado al corte.
 - En desarrollo, CORS permite sólo los dos orígenes locales explícitos; en staging/production se requiere `CORS_ALLOWED_ORIGINS` exacto. Métodos GET/OPTIONS, headers Authorization/Content-Type, `allow_credentials=false`.
-- No se ha validado el login con un IdP real. La consola admite OIDC genérico pero no está configurada con autoridad/client ID/redirect reales; el bearer sólo vive en memoria y una recarga requiere autenticar de nuevo. Entrada manual disponible únicamente cuando OIDC no está configurado.
+- No se ha validado el login con un IdP real. La consola admite OIDC genérico pero no está configurada con authority/client ID/redirect reales; el bearer sólo vive en memoria y una recarga requiere autenticar de nuevo. `sessionStorage` conserva únicamente estado transitorio y PKCE verifier durante el redirect. Entrada manual disponible sólo cuando OIDC no está configurado.

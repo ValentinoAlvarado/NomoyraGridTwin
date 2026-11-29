@@ -31,7 +31,7 @@ La condición de cierre no es que las carpetas existan. Cada capacidad debe tene
 - El cliente React/TypeScript WebRTC conecta con una sesión Kit; su alcance es streaming remoto, no la UI energética principal. `apps/platform-web` ya ofrece consola React read-only para inventario/mediciones; CI typecheck/build Windows + Ubuntu correctos. IdP/OIDC y browser E2E pendientes.
 - `packages/contracts` contiene contratos JSON Schema.
 - `services/platform-api` contiene el primer vertical slice FastAPI de Site, Asset, Device, Signal y MeasurementEvent.
-- PostgreSQL 17 local: la base dedicada `nomoyra_grid_twin_dev` migró hasta `0003_tenant_integrity_rls`; cinco tablas de dominio tienen RLS y sus políticas tenant. CI API run `46249488084` pasó 11 pruebas, incluidos CORS restringido e idempotencia.
+- PostgreSQL 17 local: la base dedicada `nomoyra_grid_twin_dev` migró hasta `0003_tenant_integrity_rls`; cinco tablas de dominio tienen RLS y sus políticas tenant. CI API run `46250004771` pasó 14 pruebas, incluidos RLS, idempotencia y rechazo de wildcard/orígenes CORS malformados.
 - El smoke test del rol runtime pasó localmente: identidad `nomoyra_app`, DML permitido, DDL/DELETE/BYPASSRLS/ownership no permitidos, aislamiento de tenants y fail-closed sin contexto.
 - CI PostgreSQL 17 ha validado el smoke test y la suite de seguridad; la ejecución Platform API CI `46246404371` terminó con **9 passed**.
 - El propietario verificó en Windows Uvicorn: `/health/live`=200, `/health/ready`=200 y `/v1/sites` sin token=401. Suite local de una revisión anterior: **8 passed, 1 skipped**; pendiente repetir contra el último commit con idempotencia/CORS. `pip check` limpio y CUDA disponible en RTX 4060.
