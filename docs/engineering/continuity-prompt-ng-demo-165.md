@@ -237,3 +237,20 @@ No prometer trabajo futuro o en segundo plano. Cada respuesta ejecuta lo que sea
 Se localizó un listado peruano para el EPEVER XTRA2210N-XDS2 20A a S/ 488,75 en Planck Solar Perú. No se ha confirmado stock ni precio final con IGV; no es cotización formal. Link: https://plancksolar.pe/tienda/page/6/?filter_category=monofaciales%2Creguladores-de-carga%2Cinversores-hibridos
 
 El matrix incluye retailer_price_references y no_exact_local_listing_found_on_review. Las demás piezas siguen en cotización/hold según la matriz. Ningún RFQ ha sido enviado desde ChatGPT.
+
+
+## 14. Verificación adicional del USDA — 2026-11-29
+
+Se detectó y corrigió una discrepancia residual: el prim del medidor DC de batería conservaba metadata heredada de rechazo. En el commit anterior a esta sección, ambos prims DC se alinearon:
+- selectionStatus = HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED
+- activeInSystem = false
+- includedInCandidateConfiguration = true
+- candidateVariant = DCM230-2 standard DC auxiliary variant from 2024 datasheet, full order code pending
+
+Resultado de validación textual del USDA:
+- 2 marcadores HOLD.
+- 0 marcadores REJECTED_FOR_12V_DC_VOLTAGE_MEASUREMENT.
+- Ambos prims mantienen assetKeys y prim paths originales.
+- No hay validación gráfica en USD Composer/Kit ni pruebas de hardware.
+
+HEAD de feature inmediatamente antes de esta actualización: 273a3aaffd19ef9838d33c64d0df1aab7b797423. El nuevo commit del prompt será el HEAD siguiente. Consultar siempre el valor remoto real.
