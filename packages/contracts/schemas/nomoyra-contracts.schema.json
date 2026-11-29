@@ -1,0 +1,1118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nomoyra.local/v1/nomoyra-contracts.schema.json",
+  "title": "Nomoyra Grid Twin canonical contracts v1.0",
+  "$defs": {
+    "Identifier": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|[0-9A-HJKMNP-TV-Z]{26})$"
+    },
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "Quality": {
+      "type": "string",
+      "enum": [
+        "GOOD",
+        "UNCERTAIN",
+        "BAD",
+        "STALE",
+        "NOT_AVAILABLE"
+      ]
+    },
+    "Provenance": {
+      "type": "string",
+      "enum": [
+        "MEASURED",
+        "OEM_REPORTED",
+        "ESTIMATED",
+        "FORECAST",
+        "SIMULATED",
+        "COMMANDED"
+      ]
+    },
+    "Protocol": {
+      "type": "string",
+      "enum": [
+        "MODBUS_RTU",
+        "MODBUS_TCP",
+        "CAN",
+        "OPC_UA",
+        "ANALOG",
+        "DIGITAL",
+        "OEM_API",
+        "MQTT",
+        "SIMULATION",
+        "UNKNOWN"
+      ]
+    },
+    "Unit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "Sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "Asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tenant_id",
+        "site_id",
+        "asset_id",
+        "asset_type",
+        "name",
+        "lifecycle_state",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "site_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "asset_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "parent_asset_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "asset_type": {
+          "type": "string",
+          "enum": [
+            "PV_MODULE",
+            "PV_STRING",
+            "PV_ARRAY",
+            "MPPT",
+            "INVERTER",
+            "PCS",
+            "BATTERY",
+            "BESS",
+            "BMS",
+            "LOAD",
+            "FEEDER",
+            "METER",
+            "TRANSDUCER",
+            "MEASUREMENT_CHANNEL",
+            "GATEWAY",
+            "CONTROLLER",
+            "PROTECTION",
+            "SYSTEM_ENERGY"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "lifecycle_state": {
+          "type": "string",
+          "enum": [
+            "PLANNED",
+            "INSTALLED",
+            "COMMISSIONING",
+            "OPERATIONAL",
+            "MAINTENANCE",
+            "RETIRED",
+            "UNKNOWN"
+          ]
+        },
+        "manufacturer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 160
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 160
+        },
+        "serial_number_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        },
+        "location": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "site_zone": {
+              "type": "string",
+              "maxLength": 160
+            },
+            "latitude": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "longitude": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "elevation_m": {
+              "type": "number"
+            }
+          }
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "uniqueItems": true
+        },
+        "created_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      }
+    },
+    "Signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tenant_id",
+        "site_id",
+        "asset_id",
+        "signal_id",
+        "semantic_name",
+        "quantity_kind",
+        "unit",
+        "value_type",
+        "direction",
+        "provenance_policy",
+        "created_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "site_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "asset_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "signal_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "semantic_name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{1,127}$"
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "quantity_kind": {
+          "type": "string",
+          "enum": [
+            "VOLTAGE",
+            "CURRENT",
+            "ACTIVE_POWER",
+            "REACTIVE_POWER",
+            "APPARENT_POWER",
+            "ENERGY",
+            "FREQUENCY",
+            "POWER_FACTOR",
+            "STATE_OF_CHARGE",
+            "STATE_OF_HEALTH",
+            "TEMPERATURE",
+            "IRRADIANCE",
+            "STATUS",
+            "COUNTER",
+            "OTHER"
+          ]
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        },
+        "value_type": {
+          "type": "string",
+          "enum": [
+            "NUMBER",
+            "INTEGER",
+            "BOOLEAN",
+            "STRING"
+          ]
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "POSITIVE_INTO_ASSET",
+            "POSITIVE_OUT_OF_ASSET",
+            "BIDIRECTIONAL",
+            "NOT_APPLICABLE",
+            "UNDEFINED"
+          ]
+        },
+        "ac_dc": {
+          "type": "string",
+          "enum": [
+            "AC",
+            "DC",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "L1",
+            "L2",
+            "L3",
+            "L1_L2",
+            "L2_L3",
+            "L3_L1",
+            "TOTAL",
+            "DC",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "valid_range": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "minimum",
+            "maximum"
+          ],
+          "properties": {
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            }
+          }
+        },
+        "expected_period_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "provenance_policy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Provenance"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "source_protocols": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Protocol"
+          },
+          "uniqueItems": true
+        },
+        "calibration_required": {
+          "type": "boolean"
+        },
+        "created_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      }
+    },
+    "MeasurementEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "event_id",
+        "tenant_id",
+        "site_id",
+        "asset_id",
+        "signal_id",
+        "timestamp_acquired",
+        "timestamp_received",
+        "value",
+        "unit",
+        "quality",
+        "provenance"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "event_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "site_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "asset_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "device_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "signal_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "timestamp_device": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "timestamp_acquired": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "timestamp_received": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "sequence_number": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "register_map_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "value": {
+          "type": [
+            "number",
+            "integer",
+            "boolean",
+            "string"
+          ]
+        },
+        "value_raw": {
+          "type": [
+            "number",
+            "integer",
+            "boolean",
+            "string",
+            "null"
+          ]
+        },
+        "raw_scale": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        },
+        "quality": {
+          "$ref": "#/$defs/Quality"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "uncertainty": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "ABSOLUTE",
+                "RELATIVE"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unit": {
+              "$ref": "#/$defs/Unit"
+            }
+          }
+        },
+        "calibration_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        },
+        "source_timestamp_offset_ms": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "correlation_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        }
+      }
+    },
+    "ModelManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "model_id",
+        "model_version",
+        "model_type",
+        "implementation",
+        "input_signal_ids",
+        "output_signal_ids",
+        "validation"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "model_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "model_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+        },
+        "model_type": {
+          "type": "string",
+          "enum": [
+            "PV_PHYSICS",
+            "FORECAST",
+            "PCS",
+            "BESS",
+            "LOAD",
+            "SYSTEM_ENERGY",
+            "STATE_ESTIMATOR",
+            "OPTIMIZER",
+            "SIMULATION"
+          ]
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "language"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "language": {
+              "type": "string",
+              "enum": [
+                "PYTHON",
+                "MODELICA",
+                "FMU",
+                "OTHER"
+              ]
+            },
+            "runtime": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 128
+            }
+          }
+        },
+        "artifact": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "uri",
+            "sha256"
+          ],
+          "properties": {
+            "uri": {
+              "type": "string",
+              "format": "uri"
+            },
+            "sha256": {
+              "$ref": "#/$defs/Sha256"
+            }
+          }
+        },
+        "parameter_set_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "input_signal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "uniqueItems": true
+        },
+        "output_signal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "validity": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "valid_from": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "valid_to": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "operating_modes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "NOT_VALIDATED",
+                "IN_CALIBRATION",
+                "VALIDATED",
+                "DEGRADED",
+                "RETIRED"
+              ]
+            },
+            "report_uri": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uri"
+            },
+            "validated_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "test_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    },
+    "CommandIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "intent_id",
+        "idempotency_key",
+        "tenant_id",
+        "site_id",
+        "target_asset_id",
+        "target_signal_id",
+        "operation",
+        "requested_value",
+        "unit",
+        "requested_by",
+        "requested_at",
+        "expires_at",
+        "reason",
+        "approval_policy"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "intent_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "site_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "target_asset_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "target_signal_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "SETPOINT",
+            "LIMIT",
+            "MODE_REQUEST"
+          ]
+        },
+        "requested_value": {
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        },
+        "requested_by": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "requested_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 1000
+        },
+        "approval_policy": {
+          "type": "string",
+          "enum": [
+            "REQUIRED",
+            "DUAL_APPROVAL",
+            "POLICY_BASED"
+          ]
+        },
+        "scenario_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "WEB_UI",
+            "API",
+            "SCENARIO",
+            "SCHEDULED_POLICY"
+          ]
+        }
+      }
+    },
+    "AuthorizedCommandEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "command_id",
+        "intent_id",
+        "sequence_number",
+        "tenant_id",
+        "site_id",
+        "target_asset_id",
+        "target_signal_id",
+        "value",
+        "unit",
+        "issued_at",
+        "expires_at",
+        "validator_version",
+        "approval",
+        "constraint_snapshot",
+        "oem_binding",
+        "integrity"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "command_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "intent_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "sequence_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "site_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "target_asset_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "target_signal_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "#/$defs/Unit"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "validator_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "approval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "approval_id",
+            "approver_id",
+            "role",
+            "approved_at"
+          ],
+          "properties": {
+            "approval_id": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "approver_id": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "approved_at": {
+              "$ref": "#/$defs/Timestamp"
+            }
+          }
+        },
+        "constraint_snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "snapshot_id",
+            "evaluated_at",
+            "minimum",
+            "maximum",
+            "source"
+          ],
+          "properties": {
+            "snapshot_id": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "evaluated_at": {
+              "$ref": "#/$defs/Timestamp"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "max_ramp_per_second": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "OEM_LIMITS",
+                "SITE_POLICY",
+                "COMBINED"
+              ]
+            }
+          }
+        },
+        "oem_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "device_id",
+            "protocol",
+            "register_map_version",
+            "command_profile_id"
+          ],
+          "properties": {
+            "device_id": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "protocol": {
+              "type": "string",
+              "enum": [
+                "MODBUS_RTU",
+                "MODBUS_TCP",
+                "CAN",
+                "OEM_API"
+              ]
+            },
+            "register_map_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "command_profile_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "integrity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "payload_sha256",
+            "signature_reference"
+          ],
+          "properties": {
+            "payload_sha256": {
+              "$ref": "#/$defs/Sha256"
+            },
+            "signature_reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        }
+      }
+    },
+    "CommandResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "command_id",
+        "target_asset_id",
+        "status",
+        "reported_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "command_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "target_asset_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "CREATED",
+            "VALIDATED",
+            "REJECTED",
+            "DISPATCHED",
+            "ACKNOWLEDGED",
+            "EXECUTED",
+            "VERIFIED",
+            "EXPIRED",
+            "FAILED",
+            "DEGRADED_SAFE"
+          ]
+        },
+        "reported_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "dispatched_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "acknowledged_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verified_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requested_value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "observed_value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Unit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "acknowledgement": {
+          "type": "string",
+          "enum": [
+            "NOT_SENT",
+            "PENDING",
+            "ACCEPTED",
+            "REJECTED",
+            "TIMEOUT",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "reason_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        },
+        "measurement_event_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        }
+      }
+    }
+  }
+}

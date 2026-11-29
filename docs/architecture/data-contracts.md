@@ -80,3 +80,10 @@ Rangos, precisión, resolución efectiva, aislamiento, categoría de sobretensi�
 - Modbus/CAN/API OEM son interfaces de campo documentadas.
 - OPC UA es opcional.
 - Grafana consulta fuentes autorizadas; no es la UI principal de producto.
+
+
+## Versioned schema package
+
+The machine-readable baseline is maintained in packages/contracts/. It contains JSON Schema Draft 2020-12 definitions for Asset, Signal, Measurement Event, Model Manifest, Command Intent, Authorized Command Envelope and Command Result, plus examples and CI validation.
+
+Schemas validate document shape and basic field constraints. They do not replace runtime checks for freshness, expiry ordering, RBAC, sequence monotonicity, OEM limits, signature verification, authorization or physical interlocks.
