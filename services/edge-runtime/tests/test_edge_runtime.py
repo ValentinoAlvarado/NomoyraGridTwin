@@ -275,7 +275,7 @@ def test_esp32_ds18b20_frame_becomes_canonical_measured_event():
     assert event["quality"] == "GOOD"
     assert event["value"] == 31.25
     assert event["unit"] == "Cel"
-    assert event["timestamp_device"] is None
+    assert "timestamp_device" not in event
     assert event["timestamp_acquired"].endswith("Z")
     assert event["correlation_id"].startswith(frame["boot_id"])
 
