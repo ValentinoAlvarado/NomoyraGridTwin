@@ -1,0 +1,248 @@
+{
+  "validator": "NG-DEMO-165-STEP-BREP-VALIDATOR",
+  "asset_count": 13,
+  "passed": 13,
+  "failed": 0,
+  "result": "PASS",
+  "files": [
+    {
+      "file": "01_PV_Module_CSUN165-36M_RECONSTRUCTION.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        1480.0,
+        670.0,
+        35.0
+      ],
+      "expected_bbox_mm_xyz": [
+        1480.0,
+        670.0,
+        35.0
+      ],
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "02_MPPT_EPEVER_XTRA2210N-XDS2_RECONSTRUCTION.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        158.0,
+        217.0,
+        56.5
+      ],
+      "expected_bbox_mm_xyz": [
+        158.0,
+        217.0,
+        56.5
+      ],
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "03_Battery_LiTech_LP12100GB001_RECONSTRUCTION.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        282.0,
+        225.0,
+        225.0
+      ],
+      "expected_bbox_mm_xyz": [
+        282.0,
+        225.0,
+        225.0
+      ],
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "04_Inverter_EPEVER_IP500-12-Plus_RECONSTRUCTION.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        286.0,
+        163.5,
+        78.0
+      ],
+      "expected_bbox_mm_xyz": [
+        286.0,
+        163.5,
+        78.0
+      ],
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "05A_DC_Meter_PV_Eastron_DCM230_HOLD_RECONSTRUCTION.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        36.0,
+        100.0,
+        63.0
+      ],
+      "expected_bbox_mm_xyz": [
+        36.0,
+        100.0,
+        63.0
+      ],
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "05B_DC_Meter_Battery_Eastron_DCM230_HOLD_RECONSTRUCTION.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        36.0,
+        100.0,
+        63.0
+      ],
+      "expected_bbox_mm_xyz": [
+        36.0,
+        100.0,
+        63.0
+      ],
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "06_AC_Meter_Eastron_SDM120-M_MID_RECONSTRUCTION.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        18.0,
+        118.0,
+        64.0
+      ],
+      "expected_bbox_mm_xyz": [
+        18.0,
+        118.0,
+        64.0
+      ],
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "07_NG-DAQ-S3-R1_BOARD_CONCEPT.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        160.0,
+        110.0,
+        25.0
+      ],
+      "expected_bbox_mm_xyz": [
+        160.0,
+        110.0,
+        25.0
+      ],
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "08_ESP32-S3-WROOM-1-N16R8_PARAMETRIC_PROXY.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        18.0,
+        25.5,
+        3.1
+      ],
+      "expected_bbox_mm_xyz": [
+        18.0,
+        25.5,
+        3.1
+      ],
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "09_AC_LoadBank_CONCEPT_ENVELOPE.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        250.0,
+        200.0,
+        150.0
+      ],
+      "expected_bbox_mm_xyz": [
+        250.0,
+        200.0,
+        150.0
+      ],
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "10_DIN_TS35x7.5_400mm_LAYOUT_REFERENCE.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        35.0,
+        7.5,
+        400.0
+      ],
+      "expected_bbox_mm_xyz": null,
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "11_NG-DEMO-165_Backplate_1000x900x25_LAYOUT.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        1000.0,
+        900.0,
+        25.0
+      ],
+      "expected_bbox_mm_xyz": [
+        1000,
+        900,
+        25
+      ],
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    },
+    {
+      "file": "12_NG-DEMO-165_Assembly_Layout_Study.step",
+      "exists": true,
+      "step_read": true,
+      "brep_valid": true,
+      "bbox_mm_xyz": [
+        3215.0,
+        1365.0,
+        622.5
+      ],
+      "expected_bbox_mm_xyz": null,
+      "bounds_match": true,
+      "sha256_match": true,
+      "passed": true
+    }
+  ]
+}
