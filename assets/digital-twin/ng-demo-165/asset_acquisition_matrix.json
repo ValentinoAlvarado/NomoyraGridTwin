@@ -782,7 +782,12 @@
       "address": "Ca. Las Ortigas Mz D6 Lt 9, Santa Anita, Lima, Peru",
       "phone": "+51 982 051 853",
       "email": "ventas@villacontrolperu.com",
-      "status": "SERVICE PAGES VERIFIED; QUOTE AFTER PCB RELEASE"
+      "status": "SERVICE PAGES VERIFIED; QUOTE AFTER PCB RELEASE",
+      "service_pages": [
+        "https://villacontrolperu.com/fabricacion-de-pcb/",
+        "https://villacontrolperu.com/ensamblaje-de-pcb/",
+        "https://villacontrolperu.com/servicios/"
+      ]
     },
     {
       "supplier": "Energit Group EIRL",
@@ -798,28 +803,44 @@
       "role": "electrical panels and industrial components",
       "address": "Av. Óscar R. Benavides 1215, Lima, Peru",
       "phone": "+51 1 619 6200",
-      "status": "LOCAL INDUSTRIAL PROVIDER; REQUEST SMALL BENCH QUOTE AND SCOPE"
+      "status": "LOCAL INDUSTRIAL PROVIDER; REQUEST SMALL BENCH QUOTE AND SCOPE",
+      "url": "https://manelsa.com.pe/contacto/",
+      "contact_source": "official manufacturer contact page"
     },
     {
       "supplier": "SOELHO Electricidad Industrial",
       "role": "electrical protections, terminals and industrial supply",
       "address": "Av. Franklin D. Roosevelt 379, Lima, Peru",
       "phone": "+51 977 573 708",
-      "status": "LOCAL SUPPLY CHANNEL; VERIFY EACH MPN/DATASHEET"
+      "status": "LOCAL SUPPLY CHANNEL; VERIFY EACH MPN/DATASHEET",
+      "url": null,
+      "contact_source": "local business listing only; do not rely on URL until independently confirmed"
     },
     {
       "supplier": "IMPOSSOL Perú",
       "role": "solar equipment alternative quote channel",
       "address": "Jr. Paruro 1353 Int.179, Cercado de Lima, Peru",
       "phone": "+51 924 740 273",
-      "status": "LOCAL SOLAR SUPPLIER; SKU/STOCK NOT CONFIRMED"
+      "status": "LOCAL SOLAR SUPPLIER; SKU/STOCK NOT CONFIRMED",
+      "url": "https://imposolperu.com/nosotros/",
+      "phones": [
+        "+51 924 740 273",
+        "+51 972 026 284"
+      ],
+      "contact_source": "official company about/contact page"
     },
     {
       "supplier": "Electrónica Industrial del Sur (ELECSUR)",
       "role": "electronic components/small prototype parts",
-      "address": "Jr. Paruro 1349, Cercado de Lima, Peru",
+      "address": "Jr. Paruro 1349 Tienda 4, Cercado de Lima, Peru",
       "phone": "+51 994 085 029",
-      "status": "LOCAL RETAILER; VERIFY MPN/TRACEABILITY; NOT SOURCE FOR SAFETY/METERING EQUIPMENT"
+      "status": "LOCAL RETAILER; VERIFY MPN/TRACEABILITY; NOT SOURCE FOR SAFETY/METERING EQUIPMENT",
+      "url": "https://elecsur.com/",
+      "phones": [
+        "+51 1 428 9337",
+        "+51 994 085 029"
+      ],
+      "contact_source": "official company page"
     }
   ],
   "next_actions": [
@@ -833,5 +854,18 @@
     "Finish KiCad schematic, DRC, DFM and isolation review before PCB fabrication.",
     "Import STEP through the NVIDIA AIF Pipeline; inspect units, connection points and metadata in Composer/Kit.",
     "Build one physical measurement channel end-to-end and validate against calibrated reference instrumentation before raising digital-twin maturity."
-  ]
+  ],
+  "current_downloads": {
+    "freecad": {
+      "version": "1.1.4",
+      "official_url": "https://www.freecad.org/downloads.php",
+      "verified_by": "official release note published 2026-09-28"
+    },
+    "kicad": {
+      "version": "10.0.8",
+      "official_url": "https://www.kicad.org/download/windows/",
+      "verified_by": "official release announcement published 2026-10-30"
+    },
+    "note": "Install desktop tools separately. Do not install their Python dependencies into the project's .venv or replace Torch/CUDA."
+  }
 }
