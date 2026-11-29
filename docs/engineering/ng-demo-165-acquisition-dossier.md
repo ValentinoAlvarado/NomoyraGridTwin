@@ -140,7 +140,7 @@ Guardar cada archivo con nombre normalizado, revisión, URL de procedencia, perm
 
 ## 7. Proveedores y canales de adquisición en Lima
 
-Estos son canales para cotizar; ninguno tiene inventario confirmado de todos los SKU del banco. La página de LiTech muestra el modelo LP12100GB001 como «Disponible para reserva» y presenta $0.00 en la ficha web; eso no es precio comercial ni prueba de disponibilidad. Solicitar oferta formal, plazo y stock físico. Pedir cotización con código completo, datasheet, marca, garantía, stock y comprobante.
+Estos son canales para cotizar; ninguno tiene inventario confirmado de todos los SKU del banco. Para XTRA2210N-XDS2 se encontró además una referencia web de Planck Solar a S/ 488,75 (ver sección 7.1); no es stock ni cotización formal. La página de LiTech muestra el modelo LP12100GB001 como «Disponible para reserva» y presenta $0.00 en la ficha web; eso no es precio comercial ni prueba de disponibilidad. Solicitar oferta formal, plazo y stock físico. Pedir cotización con código completo, datasheet, marca, garantía, stock y comprobante.
 
 | Proveedor | Uso para el proyecto | Contacto / ubicación | Confirmación pendiente |
 |---|---|---|---|
@@ -164,6 +164,14 @@ Fuentes:
 - Los datos de comercios son canales de contacto, no validación de stock, precio o calidad del componente exacto.
 
 No usar proveedores minoristas de componentes como fuente de dispositivos metrológicos/seguridad sin comprobar modelo, MPN, ratings y trazabilidad. Para DCM230/SDM120 y equipos EPEVER, el OEM o distribuidor autorizado debe proveer documentación y garantía.
+
+## 7.1 Referencia de precio local observada — MPPT (no es cotización)
+
+Planck Solar Perú publica el **EPEVER XTRA2210N-XDS2 20 A, 12/24 V** a **S/ 488,75** en su tienda y muestra opciones de añadir al carrito/comprar por WhatsApp. Página de categoría consultada el 29-11-2026:
+
+https://plancksolar.pe/tienda/page/6/?filter_category=monofaciales%2Creguladores-de-carga%2Cinversores-hibridos
+
+Este importe es una referencia pública de listado, no una cotización formal, factura proforma ni confirmación de stock. Antes de comprar, pedir por escrito: SKU completo, stock físico, precio final con IGV, garantía, fecha de despacho, manual/firmware, Modbus map y STEP/IGES. No se identificó en esa búsqueda un listado exacto del EPEVER IP500-12-Plus, LiTech LP12100GB001 o los dos medidores Eastron con código aprobado. La página LiTech del modelo seleccionado muestra “Disponible para reserva” y $0.00, que no equivale a precio comercial ni inventario confirmado.
 
 ## 8. Responsables y delegación concreta
 
