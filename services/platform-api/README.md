@@ -51,6 +51,25 @@ python -m uvicorn app.main:app --reload
 
 Open `http://127.0.0.1:8000/docs`. Protected endpoints return 503 until JWT verification is configured and 401 when a valid bearer token is absent. This is fail-closed behavior; there is no anonymous write mode or hardcoded development token.
 
+## Local PostgreSQL verification
+
+After applying migrations, verify the runtime role before starting the API:
+
+```powershell
+$env:PYTHONPATH = Join-Path $PWD "services\\platform-api"
+python services/platform-api/scripts/verify_local_postgres.py
+```
+
+The smoke check requires `DATABASE_URL` to target exactly `nomoyra_grid_twin_dev` and authenticate as `nomoyra_app`. It checks the role's effective privileges, RLS and policies on all five protected tables, tenant visibility with and without a tenant context, and runtime DDL denial. Its synthetic Site row is inserted inside a transaction that is always rolled back.
+
+Run the local API test suite:
+
+```powershell
+python -m pytest services/platform-api/tests -q
+```
+
+For the health checks, start Uvicorn in one terminal and request `/health/live` and `/health/ready` from another. JWT-protected registry/measurement routes remain unavailable until a real identity-provider public key, issuer and audience are configured.
+
 ## Canonical contracts
 
 Every Site, Asset, Device and Signal response is checked against the shared JSON Schema package in `packages/contracts/schemas/nomoyra-contracts.schema.json`. Contract failures return 422.
