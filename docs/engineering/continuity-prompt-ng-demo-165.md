@@ -418,3 +418,27 @@ El HOLD permanece: no hay aprobación de compra, cableado ni activación física
 Pruebas ejecutadas al preparar los archivos: py_compile PASS y 5 pruebas unittest PASS. El entorno de autoría de esta actualización no dispone de pxr, por lo que la creación real del USD v003 y la validación de composición deben ejecutarse con el .venv existente del propietario, que ya ejecutó el builder y el validador anteriores.
 
 El diagrama UML 2 Component Wiring v1.0 aportado se interpreta como arquitectura objetivo del producto general. No demuestra implementación completa de los modelos FV/BESS, forecasting, optimización, command service ni Kit extension. NG-DEMO-165 sigue siendo off-grid 12.8 V y read-only/offline-first; no habilitar control físico por el diagrama.
+## 26. Validación local NG-DEMO-165 v003 — evidencia del propietario (2026-11-29)
+
+El propietario ejecutó los scripts versionados desde el entorno virtual existente en la raíz C:\Projects\NomoyraGridTwin después de actualizar los archivos desde origin/feature/architecture-baseline-v0.2.
+
+### Resultados observados en consola
+
+- test_ng_demo_165_metadata_reconciliation.py: 5 pruebas ejecutadas, todas PASS.
+- patch_ng_demo_165_eastron_metadata_v003.py: resultado CREATED_AND_REOPENED.
+- Stage creado: ng_demo_165_engineering_assembly_v003_metadata_fix.usda.
+- Manifest reconciliado: asset_manifest_v003.json.
+- Composición abierta y verificada: v003 → v002 → v001.
+- source_manifest_modified=false.
+- v002_modified=false.
+- v001_modified=false.
+- geometry_modified=false.
+- Dos DCM230 corregidos: geometryStatus LEGACY_ENVELOPE_VARIANT_NOT_CONFIRMED; selectionStatus HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED; activeInSystem false; includedInCandidateConfiguration true.
+- validate_ng_demo_165_usd_v3.py: 39 comprobaciones; 0 fallidas; 0 errores; 0 advertencias; resultado PASS.
+- Los nueve activos del manifest existen, conservan sus assetKeys y tienen Gprim visibles (PV 43; MPPT 18; batería 8; inversor 18; cada DCM230 7; SDM120 6; DAQ 17; load bank 5).
+
+### Alcance exacto de la aceptación
+
+Queda aceptada la integridad estructural de la composición USD y la reconciliación semántica del manifest v003. No se declara aún aceptación visual en Omniverse Kit: falta inspeccionar viewport, Stage tree y Console con v003 abierto. Tampoco se declara CAD OEM, exactitud dimensional, validación física, commissioning ni control BESS/PCS habilitado.
+
+La evidencia procede del log de ejecución local facilitado por el propietario el 29-11-2026 y no de una ejecución remota del runtime USD.
