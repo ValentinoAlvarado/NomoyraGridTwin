@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     jwt_public_key_file: Path | None = None
     jwt_issuer: str | None = None
     jwt_audience: str | None = None
+    cors_allowed_origins: str = ""
 
     def public_key(self) -> str:
         if self.jwt_public_key_file is None:

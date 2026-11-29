@@ -50,6 +50,35 @@ def client():
 
 
 
+def test_platform_web_cors_allows_local_read_only_origin(client):
+    response = client.options(
+        "/v1/sites",
+        headers={
+            "Origin": "http://127.0.0.1:5173",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "authorization",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
+    assert "GET" in response.headers["access-control-allow-methods"]
+    assert "authorization" in response.headers["access-control-allow-headers"].lower()
+
+
+def test_platform_web_cors_rejects_unconfigured_origin(client):
+    response = client.options(
+        "/v1/sites",
+        headers={
+            "Origin": "https://untrusted.example",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "authorization",
+        },
+    )
+
+    assert "access-control-allow-origin" not in response.headers
+
+
 def test_health_endpoints_report_live_and_ready(client):
     live = client.get("/health/live")
     ready = client.get("/health/ready")
