@@ -17,11 +17,11 @@ Este registro separa lo observado en el repositorio, lo probado automáticamente
 
 ## 2. Pruebas automatizadas
 
-Resultados observados en GitHub Actions para el commit `70041890d97fcf8fd10c99924c422267b626d376`:
+Resultados observados en GitHub Actions para el commit `d4ad24360bc953e44d66dbd6cd7086eec969531f` (y evidencia documental posterior en `931989d`):
 
 - **WebRTC client:** `npm ci`, `npm test` (5 tests) y `npm run build`: correctos.
 - **Canonical contracts:** validación de esquema y ejemplos, incluidas condiciones negativas: correcta.
-- **Platform API:** 6 pruebas superadas sobre SQLite: flujo Site → Asset → Device → Signal → MeasurementEvent, lectura histórica, validación de unidad/procedencia, aislamiento entre tenants, denegación de rol, rechazo de token ausente y Alembic upgrade/downgrade de las migraciones.
+- **Platform API:** suite con **7 pruebas superadas** en CI usando PostgreSQL 17 efímero para migraciones, RLS, aislamiento multi-tenant, FK tenant/site compuestas y denegación DDL al rol runtime. La suite funcional SQLite mantiene cobertura de los endpoints, contratos y migraciones.
 
 En la prueba de API se presenta una advertencia de deprecación de Starlette TestClient/HTTPX; no falla la CI, pero debe resolverse al actualizar la estrategia de cliente de pruebas.
 
@@ -50,20 +50,19 @@ Implementado en el primer vertical slice:
 - Migración Alembic inicial para las cuatro tablas.
 - Referencias protegidas para configuración/credenciales de dispositivos; no se aceptan contraseñas o claves directamente como credenciales.
 
-Pendiente antes de integrar con PostgreSQL real o desplegar:
+Pendiente antes de despliegue/producción:
 
-- Aprovisionar una base y roles dedicados; inspeccionar primero la instancia existente.
-- Ejecutar upgrade/downgrade de Alembic en una base de prueba vacía y probar actualización.
-- Verificar constraints de integridad y aislamiento también en el nivel de base de datos.
-- Ejecutar los scripts de aprovisionamiento contra la base de desarrollo dedicada y validar conexión real con PostgreSQL 17 usando los dos roles separados.
-- PostgreSQL Row-Level Security, persistencia de audit events, integración real de IdP, rotación de claves, rate limits y revisión de seguridad.
-- Prueba de carga, observabilidad, backups y recuperación.
+- Ejecutar la prueba de humo local `services/platform-api/scripts/verify_local_postgres.py` con la credencial runtime `nomoyra_app`; verificar identidad, privilegios efectivos, RLS fail-closed, aislamiento sintético y denegación DDL.
+- Ejecutar localmente la suite `python -m pytest services/platform-api/tests -q` y resolver cualquier diferencia Windows/PostgreSQL.
+- Completar integración del proveedor de identidad (IdP), obtener clave pública RS256, issuer y audience reales; validar tokens de extremo a extremo.
+- Añadir persistencia de audit events, rotación de claves, rate limits y revisión formal de seguridad.
+- Añadir pruebas de carga, observabilidad, backups y recuperación.
 
-Las pruebas actuales usan SQLite en memoria y no conectan ni modifican el PostgreSQL local del propietario.
+La base de desarrollo local sí se migró; aún no se ha demostrado localmente el flujo completo de autorización HTTP ni la denegación DDL/RLS bajo la identidad runtime. La CI PostgreSQL y la verificación local cubren ámbitos distintos.
 
 ## 5. Alcance exacto de la ingesta de mediciones
 
-La API recibe eventos ya normalizados y autenticados, valida su correspondencia con tenant/site/asset/signal/device, unidad, tipo de valor, protocolo y política de procedencia, y registra timestamps separados junto con calidad y procedencia. Permite consultar por site, asset, signal y ventana temporal. Alembic tiene dos revisiones y las pruebas automatizadas ejercitan upgrade/downgrade sobre SQLite temporal. La tabla inicial no está particionada por tiempo; el diseño de particiones/retención queda sujeto a volumen real y política de conservación. No existe todavía polling Modbus/CAN, gateway Edge, store-and-forward ni commissioning de instrumentación.
+La API recibe eventos ya normalizados y autenticados, valida su correspondencia con tenant/site/asset/signal/device, unidad, tipo de valor, protocolo y política de procedencia, y registra timestamps separados junto con calidad y procedencia. Permite consultar por site, asset, signal y ventana temporal. Alembic tiene tres revisiones (`0001_registry`, `0002_measurements`, `0003_tenant_integrity_rls`); CI valida migraciones PostgreSQL y las pruebas funcionales ejercitan upgrade/downgrade sobre SQLite temporal. La tabla inicial no está particionada por tiempo; el diseño de particiones/retención queda sujeto a volumen real y política de conservación. No existe todavía polling Modbus/CAN, gateway Edge, store-and-forward ni commissioning de instrumentación.
 
 ## 6. Declarado o diseñado, pendiente de inspección/implementación
 
@@ -71,7 +70,7 @@ La API recibe eventos ya normalizados y autenticados, valida su correspondencia 
 |---|---|
 | Frontend principal de producto | Pendiente; el cliente WebRTC no es el frontend energético |
 | Telemetría/ingesta Edge | No se han verificado drivers, mapas OEM, buffer ni commissioning |
-| PostgreSQL real | Servicio local reportado; no se ha validado esquema/migración del API sobre él |
+| PostgreSQL real | PostgreSQL 17 local; `nomoyra_grid_twin_dev` migrada hasta `0003_tenant_integrity_rls`; RLS activo y cinco políticas verificadas; pruebas runtime todavía pendientes |
 | MQTT/Mosquitto | Servicio local reportado; integración de plataforma pendiente |
 | Modelo físico FV existente | Declarado; falta inspección de código, parámetros, interfaz y validación |
 | Forecast AutoGluon-TimeSeries | Declarado/documentado; falta auditoría de artefacto, datos, reproducibilidad, API y despliegue |
@@ -105,4 +104,4 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - Los mensajes de error de PostgreSQL observados durante la prueba negativa corresponden a las violaciones esperadas de FK y permisos; el job terminó en éxito.
 - Canonical Contracts CI: éxito.
 - Omniverse Streaming Client CI: pruebas unitarias y build de producción exitosos.
-- Alcance de esta evidencia: CI sobre un servicio PostgreSQL descartable. No acredita migración, RLS ni configuración de roles en el equipo local del propietario.
+- Alcance de esta evidencia: CI sobre un servicio PostgreSQL descartable. La evidencia local de migración/RLS está registrada por separado arriba; la CI no acredita la ejecución del smoke test runtime en el equipo del propietario.
