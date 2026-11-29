@@ -383,3 +383,16 @@ Por tanto la app antigua es una copia separada/legacy del cliente streaming y el
 El inventario legacy también mostró node_modules, dist y docs HTML TypeDoc generados. Son artefactos regenerables, no fuente canónica. .dockerignore y Dockerfile son piezas de empaquetado Docker; no son requisito para Kit ni para ejecutar Vite en local y no justifican mantener una segunda raíz de proyecto. Si se requiere despliegue Docker en el futuro, definirlo dentro de apps/omniverse-streaming y probarlo contra el flujo canónico.
 
 DECISIÓN: eliminar localmente C:\Projects\nomoyra-grid-twin-web después de que un script verifique que las rutas fuente esenciales existen en apps\omniverse-streaming. No borrar C:\Projects\NomoyraGridTwin, C:\OmniKit, apps/platform-web ni apps/omniverse-streaming. No clonar ni crear otra copia. El backup temporal ya se eliminó.
+## 24. Consolidación local de la raíz web legacy — 2026-11-29 16:05
+
+El propietario ejecutó satisfactoriamente el bloque de consolidación. La carpeta C:\Projects\nomoyra-grid-twin-web fue eliminada tras comprobar que todos los archivos esenciales listados del cliente de streaming existían en C:\Projects\NomoyraGridTwin\apps\omniverse-streaming. Se conservaron configuraciones .env si existían y no había conflicto. Posteriormente git status --short mostró sólo seis grupos untracked y ninguna eliminación/modificación tracked inesperada.
+
+Única raíz activa: C:\Projects\NomoyraGridTwin. Aplicaciones separadas por responsabilidad, no duplicadas: apps/platform-web (consola de plataforma) y apps/omniverse-streaming (cliente WebRTC para Kit). Mantener C:\OmniKit como SDK externo al repo.
+
+Los seis grupos locales aún pendientes de integración selectiva en Git:
+- apps/omniverse-streaming/public/favicon.svg e icons.svg: recursos necesarios del cliente, conservar e incorporar.
+- apps/platform-web/package-lock.json: lockfile npm para reproducibilidad, incorporar con package.json vigente.
+- database/sql/01_grafana_reader_permissions.sql: script de permisos read-only de Grafana, mantener como SQL versionado; nunca autoejecutar sin revisar rol/esquema.
+- diagrams/architecture/NG_Data_And_Command_Planes.svg y NG_System_Context.svg: exportaciones visuales de fuentes PlantUML existentes, conservar como artefactos de consulta.
+- diagrams/uml/Nomoyra_Grid_Architecture.svg y Nomoyra_Grid_UML_Componentes_Arquitectura.puml: vista exportada y fuente editable de diagrama UML, conservar.
+No se deben eliminar estos seis grupos como duplicados. Próximo paso local: `git add` explícito de esos archivos/rutas, revisión `git diff --cached --check` y commit específico; no usar `git add .`.
