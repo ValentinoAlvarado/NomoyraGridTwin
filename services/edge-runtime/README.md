@@ -1,6 +1,6 @@
 # Nomoyra Grid Twin — Edge Acquisition Runtime
 
-**Release:** 0.1.1 · **State:** simulation-first runtime plus first ESP32-S3/DS18B20 USB-serial acquisition path; electrical meter/Modbus/CAN drivers remain disabled.
+**Release:** 0.1.2 · **State:** simulation-first runtime plus first ESP32-S3/DS18B20 USB-serial acquisition path; electrical meter/Modbus/CAN drivers remain disabled.
 
 The Edge runtime is separate from the Omniverse Kit runtime and from the Platform API. It reads a versioned signal profile, produces canonical MeasurementEvent records, stores them in a durable local SQLite outbox, and can publish them to MQTT 5 using QoS 1.
 
@@ -22,7 +22,7 @@ The Edge runtime is separate from the Omniverse Kit runtime and from the Platfor
 - It does not implement Modbus RTU/TCP, CAN, BMS, PCS or MPPT drivers; those require verified OEM manuals, register maps and physical interface requirements.
 - It does not dispatch commands or write to PCS/BESS/BMS devices.
 
-The example IDs are synthetic and are not registered in nomoyra_grid_twin_dev. Do not use this profile to represent measured equipment data or operating limits. Replace it with IDs from the Site/Asset/Device/Signal registry before any authenticated ingestion integration.
+The simulation profile IDs are synthetic and are not registered in nomoyra_grid_twin_dev. The separate physical PV temperature profile example contains all-zero placeholder UUIDs and is deliberately rejected by the physical profile loader until replaced with actual Site/Asset/Device/Signal IDs issued by Platform API.
 
 ## Install into the shared PyCharm environment
 
