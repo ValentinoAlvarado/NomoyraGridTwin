@@ -1,0 +1,162 @@
+# NG-DEMO-165 — expediente de adquisición y preparación integral del gemelo
+
+**Revisión:** 29 de noviembre de 2026  
+**Finalidad:** dejar la adquisición, consultas OEM, proveedores, archivos CAD y requisitos de fabricación organizados para avanzar sin improvisar.  
+**Estado:** expediente de precompra; no es orden de compra ni instalación autorizada.
+
+## 1. Resultado de esta revisión
+
+Se ha preparado una matriz con equipos principales, assets CAD, herramientas, proveedores locales, documentos requeridos y bloqueos. El expediente evita tres errores:
+
+1. Comprar un SKU cuyo rango o interfaz no corresponde al bus real.
+2. Tratar una geometría genérica o una descarga de comunidad como CAD OEM.
+3. Diseñar protecciones, shunts, cableado y gabinete sin unifilar, corrientes de diseño, planos y revisión.
+
+No se han inventado precios o stock. Los proveedores locales se identifican como canales de cotización; el stock de cada modelo debe confirmarse.
+
+## 2. Inventario de equipos y estado de adquisición
+
+| Subsistema | Equipo / cantidad candidata | Datos publicados y estado | Acción antes de compra |
+|---|---|---|---|
+| Generación PV | 1 × CSUN165-36M | El propietario declara poseerlo. Ficha secundaria Red Solar para CSUN fabricado por CSUN: 165 W, Vmp 18,95 V, Imp 8,71 A, Voc 22,35 V, Isc 9,15 A, 1480×670×35 mm, 12,5 kg. | Fotografiar placa, serie, J-box y conectores; confirmar coincidencia con ficha. Solicitar STEP/IGES. |
+| Regulador | 1 × EPEVER XTRA2210N-XDS2 | Candidato 20 A, 12/24 V, 260 W PV nominales a 12 V en tabla de familia, RS485. Envolvente 217×158×56,5 mm de familia. | Verificar sufijo/revisión, perfil LiFePO4, plano STEP y mapa Modbus. |
+| Almacenamiento | 1 × LiTech LP12100GB001 | Candidato 12,8 V, 100 Ah, 1280 Wh, rango 10–14,6 V, descarga continua 100 A, pico 320 A, terminales M8, 282×225×225 mm, 13 kg. | Datasheet y revisión; modelo BMS; límites de carga; pinout; CAN/Modbus map coincidente; STEP y drawing M8. |
+| Conversión DC/AC | 1 × EPEVER IP500-12-Plus | Candidato 12 VDC, 220/230 VAC, 500 W continuos, 1000 W surge 5 s según tabla OEM. Dimensiones manual 286×163,5×78 mm. | Confirmar sufijo y hardware; STEP; protocolo/register map OEM. No basta con saber que tiene RS485. |
+| Medida PV DC | 1 × Eastron DCM230-series | Selección HOLD. Documentos OEM 2024/2025 tienen diferencias de rango para modelos/variantes con nombres cercanos. | Consultar Eastron con ambos documentos; obtener SKU completo y confirmar entrada de tensión inferior al rango operativo real del bus. |
+| Medida batería DC | 1 × Eastron DCM230-series | Selección HOLD. Shunt aún sin rating. | Igual que arriba; además dimensionar shunt por corriente, sobrecarga, caída y temperatura. |
+| Medida AC | 1 × Eastron SDM120-M MID | 1P2W, 230 V, 100–277 V AC, hasta 45 A directos, Modbus RTU, bidireccional, 18 mm. | Confirmar order code MID, certificado, dimensional drawing, terminales y mapa Modbus. |
+| Adquisición embebida | 1 × NG-DAQ-S3-R1 | Diseño Nomoyra aún no congelado. Módulo ESP32-S3-WROOM-1-N16R8 + buses aislados por definir; posible TI ISOW1412. | Diseñar esquema/PCB, ERC/DRC/DFM y revisión. No comprar PCB ensamblada antes de release. |
+| Temperatura PV | 1 × sonda DS18B20 | Firmware DS18B20 serial ya existe en el proyecto; confirmar si se reutiliza la sonda existente. | Definir sonda encapsulada, montaje sobre backsheet, cable, sujeción y protección ambiental. |
+| Carga AC | 1 × banco de carga resistiva modular | Placeholder; potencia por escalones, disipación y envolvente sin definir. | Definir escalones, servicio continuo, temperatura, ventilación, protección y guardas antes de CAD/compra. |
+| Estructura | 1 × conjunto bastidor/placa | No modelado en detalle. | Diseñar riel DIN 35 mm, backplate, soportes, envolvente, cable ducts y mantenimiento. |
+| Control PLC | Aplazado | Siemens S7-1200 G2 diferido; no necesario para la primera adquisición. | Primero simular con TIA/PLCSIM si procede; no comprar CPU antes del requisito de control. |
+
+**Propiedad:** sólo el panel se marca como declarado por el propietario. Los demás equipos no deben marcarse como comprados/poseídos hasta inspeccionar físicamente sus placas y números de serie.
+
+## 3. Consulta crítica Eastron — no emitir orden de compra aún
+
+Hay que enviar a Eastron estos dos documentos oficiales:
+- Datasheet DCM230 series 2024: https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf
+- Manual DCM230-2 V2.0 2025: https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf
+
+El primero indica para DCM230-2 auxiliar 9–40 V DC y medida 5–1000 V DC. El segundo lista DCM230-2-150 con rango 100–1000 V DC y modelos de corriente adicionales con rango de tensión no listado. No se puede concluir por el prefijo de modelo.
+
+Pedir respuesta por escrito:
+- Código de pedido completo para dos medidores, versión y firmware.
+- Tensión DC mínima que mide cada código, confirmación expresa de que mide desde tensión inferior a 12,8 V.
+- Confirmación si tiene medición de tensión y corriente/energía o sólo shunt/corriente para cada variante.
+- Alimentación auxiliar y si 12,8 V del banco puede alimentar la variante DC sin exceder límites.
+- Shunt exacto: mV, corriente primaria, sobrecarga, ubicación positiva o negativa.
+- Terminales y wiring diagram, RS485 Modbus register map, escalas, signos, endianess, defaults.
+- Dimensiones acotadas/STEP/IGES y derechos de uso de CAD.
+
+No comprar medidores ni conectarlos a ninguna rama hasta recibir esa confirmación.
+
+## 4. Lista de materiales de integración mecánica y eléctrica
+
+Esta lista es de categorías obligatorias, no una BOM eléctrica aprobada. El ingeniero debe seleccionar ratings, cantidad y MPN después del unifilar.
+
+### Estructura y montaje
+- Riel DIN TS35 (longitud calculada en CAD).
+- Backplate aislante/placa de montaje y soportes.
+- Envolvente o armario con volumen, grado IP, temperatura y acceso adecuados.
+- Bastidor y fijación del panel PV.
+- Soportes y tornillería para MPPT, batería, inversor, DAQ y medidores.
+- Separadores, cubiertas, protección de bornes y tapas.
+- Canaletas, prensaestopas, alivio de tensión y radio de curvatura.
+- Etiquetas y marcadores de equipos/cables/terminales.
+- Separación de potencia, señal y acceso de mantenimiento.
+- Espacios de ventilación y disipación del inversor/banco de cargas.
+
+### Potencia DC
+- Desconexión DC lado PV, protección y cableado fotovoltaico seleccionados desde el diagrama.
+- Desconexión/fusible principal de batería cerca del borne, soportes y tapa.
+- Distribución DC/busbar, terminales y cubiertas.
+- Protección de rama de inversor.
+- Shunts DC para cada punto de medida si los medidores seleccionados requieren shunt externo.
+- Cables DC, terminales de compresión, M8 según borne real, ferrules/terminales, prensado y protección mecánica.
+- Sensor/medida de tensión y corriente con rating, precisión y aislamiento apropiados.
+- Identificación de polaridad, puntos de prueba y parada de emergencia/aislamiento si lo requiere la evaluación.
+
+### Potencia AC
+- Protección en salida de inversor, desconexión, toma/conector y protección diferencial/puesta a tierra según esquema y norma aplicable.
+- Medidor SDM120-M MID con conexión 1P2W y configuración de medida apropiada.
+- Banco de carga resistivo escalonado, disipadores, ventilación forzada, guardas, sensor térmico y desconexión por sobretemperatura.
+- Conectores, cableado, canalización y bornes AC adecuados al circuito real.
+
+### Adquisición y comunicaciones
+- PCB NG-DAQ-S3-R1 fabricada y ensamblada tras revisión DFM.
+- ESP32-S3-WROOM-1-N16R8; STEP y datasheet OEM.
+- Transceptores RS485 aislados y conectores; la cantidad depende del mapa de buses.
+- Fuente DC/DC, protección de polaridad, fusible de placa, TVS y ESD definidos en esquema.
+- USB-C, circuito de programación/BOOT/RESET, cable USB.
+- RS485 twisted pair, blindaje/puesta a tierra, terminaciones y bias donde corresponda.
+- CAN si BMS exacto lo requiere; no asumir que la comunicación es RS485.
+- DS18B20/probe, cable, montaje térmico y strain relief.
+- Etiquetado de puertos y señales.
+
+### Pruebas y validación
+- Multímetro True-RMS calibrado y con CAT rating apropiado al punto de medida.
+- Pinza amperimétrica DC con rango y precisión adecuados a la rama.
+- Analizador/power meter AC para contraste del medidor.
+- Termopar o termómetro IR para temperatura del banco de carga, conectores y equipos.
+- Fuente/medidor de banco y carga electrónica sólo cuando el rating sea apropiado y se planifique prueba segura.
+- Calibraciones/documentación de instrumentos, hoja de resultados y fotos de FAT.
+
+No comprar calibres o ratings “por costumbre”. Los valores exactos necesitan cálculo, placa, manual y revisión de ingeniería.
+
+## 5. Herramientas CAD/software que sí conviene tener
+
+| Herramienta | Uso | Fuente |
+|---|---|---|
+| FreeCAD 1.1.4 | CAD mecánico paramétrico, reconstrucción desde planos, STEP | https://freecad.github.io/Website/download/ |
+| KiCad 10.0.8 | Esquemático, PCB, ERC/DRC, footprints y STEP de placa | https://www.kicad.org/download/windows/ |
+| NVIDIA USD Composer | Escena OpenUSD e importación CAD | https://www.nvidia.com/en-us/omniverse/ |
+| NVIDIA AIF Pipeline Samples | CAD→USD, validación, optimización, metadata y connection points | https://nvidia-omniverse.github.io/aif-pipeline-samples/get-started/cad-to-usd-workflow.html |
+| pvlib-python | Modelo físico PV de referencia / benchmark | https://pvlib-python.readthedocs.io/en/stable/ |
+| IDTA AAS templates | Semántica interoperable, technical data, nameplate, BOM/simulation | https://industrialdigitaltwin.org/en/content-hub/submodels |
+
+Las versiones FreeCAD/KiCad son las publicadas como estables en las páginas oficiales consultadas el 29-11-2026. Instalarlas como aplicaciones, no dentro del entorno Python del repositorio. No tocar el Torch/CUDA .venv. Para AIF CLI seguir el entorno aislado que exige su documentación (Python 3.10–3.12/uv).
+
+## 6. CAD y archivos que deben recibirse
+
+| Activo | Archivo ideal del fabricante | Alternativa si no se entrega |
+|---|---|---|
+| CSUN165-36M | STEP/IGES, plano de marco, caja y taladros | Reconstrucción por medición del módulo real y dibujo de revisión |
+| XTRA2210N-XDS2 | STEP/IGES, montaje, terminal covers y dibujo | FreeCAD paramétrico desde planos OEM + medidas físicas |
+| LP12100GB001 | STEP, terminal M8, planos y conectores de comunicación | Modelo paramétrico medido, con conectores separados |
+| IP500-12-Plus | STEP, mounting hole, terminal block, fan, port layout | Reconstrucción por plano y medición de unidad |
+| Eastron DCM230-2/alternative | STEP, dimensión DIN, wiring, order code exacto | Geometría paramétrica una vez resuelta la variante |
+| SDM120-M MID | STEP y drawing MID exacto | Geometría paramétrica de carcasa, bornes, frontal y clip DIN |
+| ESP32-S3-WROOM-1-N16R8 | STEP oficial de módulo, DXF/footprint | Ya existe STEP oficial descargable |
+| NG-DAQ-S3-R1 | STEP generado desde la PCB KiCad liberada | No aplica: es diseño propio |
+| Load bank | CAD de resistencia/ventilador/protección si se compra; hoja térmica | CAD desde MPN exactos y diseño térmico aprobado |
+| Cabinet/mechanical assembly | CAD del armario/riel/terminales | Reconstrucción desde catálogos y layout aprobado |
+
+Guardar cada archivo con nombre normalizado, revisión, URL de procedencia, permiso de redistribución, checksum SHA-256 y estado. Descargar gratis no equivale a licencia open-source.
+
+## 7. Proveedores y compras en Lima
+
+- EPEVER Perú / REGE IMPORT SAC: canal listado como distribuidor autorizado. Calle 20 Mz X Lt 16 Urb. Coopip SMP; Av. Argentina 344 Int. L26–28; teléfonos +51 998 343 708 / 977 361 711 / 991 771 057. Website https://www.epeversolarperu.com/. Confirmar autorización vigente, SKU exacto, factura, garantía, existencias, entrega y documentación.
+- Villacontrol SAC: fabricación PCB, montaje SMD/THT, diseño y 3D. Ca. Las Ortigas Mz D6 Lt 9, Santa Anita; +51 982 051 853; https://villacontrolperu.com/. Solicitar DFM y cotización después de liberar Gerber/ODB++, BOM, CPL, stack-up, stencil y prueba.
+- ISYCOM Perú: suministros eléctricos/automatización; Jr. Azángaro 1011, Lima; +51 990 479 782. Verificar modelos, marca, ratings, ficha y stock.
+- DELCOMP: Jirón Belisario Flores 134, Lince; +51 1 497 5622. Segunda cotización para PCB/ensamble, no asumir tiempos ni proceso hasta respuesta.
+
+Los proveedores locales no sustituyen a los OEM para documentos, CAD ni register maps. No existe cotización/stock confirmado en este expediente.
+
+## 8. Responsables y delegación concreta
+
+| Responsable | Entregable que debe devolver |
+|---|---|
+| Propietario del proyecto | Fotos de placas/series de todos los equipos, confirmar cuáles ya posee, medidas físicas y acceso al laboratorio |
+| Eastron | Resolución escrita de la ambigüedad DCM230-2; full code, rango mínimo, aux supply, shunt, wiring, Modbus map, STEP |
+| EPEVER / REGE IMPORT | STEP/drawing XTRA, protocolo Modbus XTRA, protocol/register table IP500-12-Plus, exact model suffix and pinout/isolation |
+| LiTech | Datasheet/STEP LP12100GB001, revisión BMS, pinout, CAN/Modbus register map, charging limits |
+| CSUN / Red Solar | Confirmación de placa/revisión, datasheet original y CAD |
+| Ingeniero eléctrico | Unifilar, Measurement Point Schedule, ratings de protecciones/shunts/cables, grounding, SLD and enclosure review |
+| Fabricante PCB | DFM, cotización y fabricación tras recibir release package |
+| Integrador CAD | Construcción paramétrica de assets sin STEP y ensamblaje de accesorios, montaje y cableado a partir de planos aprobados |
+
+## 9. Criterio de finalización
+
+No marcar un activo como terminado por aparecer en el stage. Debe tener: geometría verificable; origen/licencia; montaje y conexiones; semántica; ports; modelo de comportamiento; señales con escalas/unidades; sincronización temporal y calidad; y evidencia de validación. El gemelo completo requiere geometría + topología + física + telemetría + validación, no sólo apariencia 3D.
