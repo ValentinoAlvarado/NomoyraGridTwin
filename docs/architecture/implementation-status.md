@@ -12,7 +12,8 @@ Este registro separa lo observado en el repositorio, lo probado automáticamente
 | WebRTC client | React/TypeScript, `OVAppStreamer`, `StreamVideoElement`, SDK NVIDIA | No demuestra reconexión, recuperación ante pérdida de red ni operación de producción |
 | Configuración de streaming | `VITE_OMNI_SIGNALING_SERVER` y perfil del stream mediante entorno | No valida todas las topologías de red ni despliegues |
 | Contratos canónicos | JSON Schema Draft 2020-12 con nueve definiciones: Site, Asset, Device, Signal, MeasurementEvent, ModelManifest, CommandIntent, AuthorizedCommandEnvelope, CommandResult | No reemplaza validaciones runtime, autorización, integridad criptográfica ni límites físicos |
-| Platform API | FastAPI con registro/ingesta, JWT RS256, tenant RLS, idempotencia de eventos y CORS con allowlist validada | CI PostgreSQL 17: **14 passed**; verificación runtime DB y Uvicorn/health local PASS; IdP real y browser E2E pendientes |\n| Platform Web | Consola React/TypeScript de consulta para sites, assets, devices, signals, mediciones y health; token sólo en memoria; CORS API de sólo lectura | Typecheck/build CI OK Windows + Ubuntu; integración OIDC y validación browser/local con IdP real pendientes |
+| Platform API | FastAPI con registro/ingesta, JWT RS256, tenant RLS, idempotencia de eventos y CORS con allowlist validada | CI PostgreSQL 17: **14 passed**; verificación runtime DB y Uvicorn/health local PASS; IdP real y browser E2E pendientes 
+| Platform Web | Consola React/TypeScript de consulta para sites, assets, devices, signals, mediciones y health; token sólo en memoria; CORS API de sólo lectura | Typecheck/build CI OK Windows + Ubuntu; integración OIDC y validación browser/local con IdP real pendientes |
 | CI | Workflows separados de WebRTC, contratos y Platform API | No sustituye commissioning de hardware ni pruebas integrales |
 
 ## 2. Pruebas automatizadas

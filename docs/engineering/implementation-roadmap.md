@@ -135,7 +135,9 @@ Gates secuenciales no significan que todo el software deba esperar. Los contrato
 
 **Salida:** cada gemelo posee contrato, modelo, parámetros/versionado, dominio de validez, evidencia y residuales.
 
-### Sprint E — frontend y visualización\n\n**Base añadida:** `apps/platform-web` contiene consola read-only para health, sites, activos, dispositivos, señales e histórico. OIDC Authorization Code + PKCE genérico implementado con token en memoria (`oidc-client-ts` 3.5.0); sólo el estado temporal PKCE vive en sessionStorage durante redirect. Typecheck/build CI correctos en Windows/Ubuntu. Configuración del IdP real y browser E2E pendientes.
+### Sprint E — frontend y visualización
+
+**Base añadida:** `apps/platform-web` contiene consola read-only para health, sites, activos, dispositivos, señales e histórico. OIDC Authorization Code + PKCE genérico implementado con token en memoria (`oidc-client-ts` 3.5.0); sólo el estado temporal PKCE vive en sessionStorage durante redirect. Typecheck/build CI correctos en Windows/Ubuntu. Configuración del IdP real y browser E2E pendientes.
 
 1. Ampliar la UI principal ya creada con tendencias, alarmas, filtros, exportaciones y visualización de balances, separada de la aplicación WebRTC.
 2. Implementar inventario, estado/calidad, históricos, alarmas, configuración y workflow.
