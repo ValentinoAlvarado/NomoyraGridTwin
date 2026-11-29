@@ -32,3 +32,7 @@ Open individual STEP files in FreeCAD or import with NVIDIA CAD Converter/AIF Pi
 ## Rebuild
 
 The GitHub workflow installs CadQuery 2.8.0 in an isolated runner, generates the STEP files and register, reimports every file through OpenCascade, checks B-rep/bounds/SHA-256, then commits generated deliverables to the feature branch. Do not install CadQuery into Nomoyra's Torch/CUDA project .venv.
+
+## Open the STEP assembly directly from PyCharm
+
+Run `launch_ng_demo_165_from_pycharm.ps1` using the instructions in `docs/KIT_OPEN_FROM_PYCHARM.md`. It launches the existing `source/apps/nomoyra.grid_twin.kit` application through `repo.bat`, enables `omni.kit.converter.hoops_core`, converts the STEP assembly to a temporary USD preview and opens that USD in the Kit viewport. The Kit-side Python script must execute inside Kit's embedded interpreter, not the project `.venv`.

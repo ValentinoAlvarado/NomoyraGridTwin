@@ -466,3 +466,10 @@ Los 13 STEP quedaron versionados en assets/digital-twin/ng-demo-165/cad/step/ me
 Feature HEAD tras el build: ed4da77eab6f960bb859cf942b6992bcbb9daf2c. main continúa en 74bdd131df7e0335cb1689df1aea273f7c6e3a5d. PR #1 permanece abierto/draft/no-merge.
 
 Alcance: validación de intercambio STEP/B-rep/bounds/hash únicamente. No equivale a exactitud de features no dimensionados, CAD OEM, colisiones/clearances, análisis térmico, integración visual en Kit ni release de fabricación. El siguiente artefacto USD debe ser v004 importando los STEP sobre v003 y preservando los prim paths/assetKeys.
+## 29. Lanzamiento directo de STEP desde PyCharm a Nomoyra Kit — 2026-11-29
+
+Se añadió un flujo directo desde la terminal integrada de PyCharm: launch_ng_demo_165_from_pycharm.ps1 archiva el subárbol CAD de un ref Git, obtiene el STEP del ensamblaje y usa repo.bat launch -n nomoyra.grid_twin.kit para arrancar la aplicación Kit propia de Nomoyra. Pasa --enable omni.kit.converter.hoops_core y --exec kit_convert_and_open_step.py. El script ejecutado dentro de Kit usa HoopsOptions/get_instance/create_converter_task, convierte STEP a una USD temporal y la abre con omni.usd.get_context().open_stage_async.
+
+Este flujo no usa el Python .venv de Nomoyra para importar omni.*; utiliza el Python integrado de Kit. El preview queda en TEMP y no modifica v001/v002/v003 ni el working tree. Es el ensamblaje STEP de estudio, no v004. Después de su inspección visual debe prepararse v004 con los STEP bajo los prims originales y metadata/assetKeys conservados.
+
+Si HOOPS core no está disponible, revisar el error real de registry/licencia/dependencia nativa. No sustituir por omni.kit.asset_converter: la documentación NVIDIA atribuye soporte STEP/IGES al backend HOOPS CAD Converter.
