@@ -32,7 +32,7 @@ La configuración de equipos que sigue es candidata de ingeniería; no es orden 
 - MPPT: EPEVER XTRA2210N-XDS2 20 A; RS485/Modbus documentado en familia; dimensiones de familia 217 x 158 x 56,5 mm.
 - Batería: LiTech LP12100GB001 LiFePO4 12,8 V/100 Ah, BMS 100 A continuo. Fabricante ofrece Modbus RS485/232; exigir variante específica, manual y mapa de registros.
 - Inversor: EPEVER IP500-12-Plus 500 W, 12 V, salida 220/230 V AC y RS485. No asumir Modbus por la mera presencia de RS485: conseguir protocolo, mapa y revisión OEM.
-- DC meters: Eastron DCM230-2 (dos puntos propuestos: PV y rama batería); confirmar alimentación, shunt 75 mV/amp rating, punto de inserción, signo y calibración.
+- DC meters: Eastron DCM230 (sin sufijo -2), candidato para dos puntos (PV y rama batería). DCM230-2 queda rechazado: el OEM especifica entrada de tensión 100–1000 V DC, incompatible con ramas de 12,8 V. DCM230 admite 5–1000 V DC, shunt 75/60/45 mV y RS485 Modbus RTU. Confirmar order code, variante de alimentación, rating del shunt, dimensiones exactas y register map del DCM230 antes de BOM/cableado.
 - AC meter: Eastron SDM120-M MID; confirmar exacto order code, revisión, dimensiones y certificado aplicable.
 - Embedded PCB: NG-DAQ-S3-R1 propia, basada en ESP32-S3-WROOM-1-N16R8, tres canales RS485 aislados de referencia TI ISOW1412, USB-C CDC, fuente DC protegida y DS18B20. Es un diseño nuevo, no NMY-PA-001. No congelar outline, pin map, BOM, creepage/clearance ni aislamiento hasta completar esquemático/DFM y revisión electrónica.
 - La primera versión existente de firmware DS18B20 usa ESP32-S3 DevKit + USB JSONL. Migrar a una PCB propia requiere adaptación y pruebas nuevas.
@@ -103,3 +103,14 @@ Al continuar, consulta los logs actuales de GitHub Actions y no reutilices cifra
 Directo, técnico, preciso. No repitas preguntas respondidas. Distingue diseñado, implementado, compilado, probado CI, ejecutado local y probado físicamente.
 Todos los commits en feature/architecture-baseline-v0.2; main intacta; PR draft sin fusionar.
 Entrega enlaces directos a commits y archivos, comandos reproducibles y pruebas exactas. No inventes URLs, precio, inventario, certificación, registro Modbus ni capacidad física.
+
+
+## 11. Corrección de instrumentación DC y matriz CAD
+
+El blockout v001 conserva dos prims históricos DCM230-2, ahora marcados en USD como inactivos y rechazados para el bus de 12,8 V. No volver a seleccionarlos en BOM, firmware o topología. El candidato de reemplazo es Eastron DCM230 sin sufijo -2; usar su ficha y protocolo propios, nunca documentos DCM230-2.
+
+Consultar antes de continuar:
+- `assets/digital-twin/ng-demo-165/asset_acquisition_matrix.json`
+- `docs/engineering/ng-demo-165-open-cad-and-twin-closure.md`
+
+La matriz identifica geometry maturity, fuente, licencia, exactitud, disponibilidad STEP y acciones pendientes por cada activo; integra Eastron DCM230, FreeCAD, KiCad, NVIDIA AIF Pipeline, pvlib, OpenEMS, LibreSolar e IDTA AAS. Mantener PR #1 abierto como draft y trabajar sólo en la rama feature.
