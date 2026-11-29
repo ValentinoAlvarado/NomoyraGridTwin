@@ -223,3 +223,114 @@ def test_consumer_quarantines_retained_messages(tmp_path):
     processor, quarantine = make_ingest_processor(tmp_path, 201, {"event_id": event["event_id"]})
     assert processor.process(build_topic(event), json.dumps(event).encode(), retained=True) == "quarantined"
     assert quarantine.count() == 1
+
+
+
+from edge_runtime.sensor_profile import PhysicalSignalProfile
+from edge_runtime.serial_ingest import (
+    RAW_FRAME_VERSION,
+    build_ds18b20_event,
+    enqueue_esp32_raw_line,
+)
+
+
+def physical_profile():
+    return PhysicalSignalProfile.from_dict({
+        "profile_name": "NG-DEMO-165-DS18B20",
+        "tenant_id": "10000000-0000-4000-8000-000000000001",
+        "site_id": "20000000-0000-4000-8000-000000000001",
+        "asset_id": "30000000-0000-4000-8000-000000000001",
+        "device_id": "40000000-0000-4000-8000-000000000001",
+        "signal_id": "50000000-0000-4000-8000-000000000001",
+        "semantic_name": "pv.module.back_temperature",
+        "unit": "Cel",
+        "source_protocol": "ONEWIRE",
+        "expected_period_ms": 10000,
+    })
+
+
+def raw_ds18b20_frame(sequence=1, temperature=31.25, status="OK"):
+    frame = {
+        "frame_version": RAW_FRAME_VERSION,
+        "boot_id": "60000000-0000-4000-8000-000000000001",
+        "sequence_number": sequence,
+        "uptime_ms": sequence * 10000,
+        "sensor_model": "DS18B20",
+        "sensor_address": "28-0123456789AB",
+        "sensor_status": status,
+    }
+    if status == "OK":
+        frame["temperature_c"] = temperature
+    return frame
+
+
+def test_esp32_ds18b20_frame_becomes_canonical_measured_event():
+    profile = physical_profile()
+    frame = raw_ds18b20_frame()
+    event = build_ds18b20_event(frame, profile)
+
+    assert event["schema_version"] == "1.0"
+    assert event["source_protocol"] == "ONEWIRE"
+    assert event["provenance"] == "MEASURED"
+    assert event["quality"] == "GOOD"
+    assert event["value"] == 31.25
+    assert event["unit"] == "Cel"
+    assert event["timestamp_device"] is None
+    assert event["timestamp_acquired"].endswith("Z")
+    assert event["correlation_id"].startswith(frame["boot_id"])
+
+
+def test_esp32_retransmitted_frame_has_deterministic_event_id():
+    profile = physical_profile()
+    frame = raw_ds18b20_frame()
+    first = build_ds18b20_event(frame, profile)
+    second = build_ds18b20_event(frame, profile)
+
+    assert first["event_id"] == second["event_id"]
+
+
+def test_esp32_serial_frame_is_persisted_and_deduplicated(tmp_path):
+    profile = physical_profile()
+    spool = SqliteOutbox(tmp_path / "esp32.sqlite3")
+    line = json.dumps(raw_ds18b20_frame())
+
+    assert enqueue_esp32_raw_line(line, spool, profile) == "queued"
+    assert enqueue_esp32_raw_line(line, spool, profile) == "duplicate"
+    assert spool.stats() == {"total": 1, "pending": 1, "published": 0}
+
+
+def test_esp32_sensor_disconnect_emits_no_fabricated_zero(tmp_path):
+    profile = physical_profile()
+    spool = SqliteOutbox(tmp_path / "esp32.sqlite3")
+    line = json.dumps(raw_ds18b20_frame(status="DISCONNECTED"))
+
+    assert enqueue_esp32_raw_line(line, spool, profile) == "sensor_unavailable"
+    assert spool.stats()["total"] == 0
+
+
+def test_esp32_frame_rejects_out_of_range_temperature_and_bad_protocol(tmp_path):
+    profile = physical_profile()
+    with pytest.raises(ValueError, match="physical range"):
+        build_ds18b20_event(raw_ds18b20_frame(temperature=130.0), profile)
+
+    frame = raw_ds18b20_frame()
+    frame["frame_version"] = "unsupported"
+    with pytest.raises(ValueError, match="frame_version"):
+        build_ds18b20_event(frame, profile)
+
+
+def test_physical_profile_rejects_placeholder_registry_ids():
+    profile = {
+        "profile_name": "placeholder",
+        "tenant_id": "00000000-0000-0000-0000-000000000000",
+        "site_id": "20000000-0000-4000-8000-000000000001",
+        "asset_id": "30000000-0000-4000-8000-000000000001",
+        "device_id": "40000000-0000-4000-8000-000000000001",
+        "signal_id": "50000000-0000-4000-8000-000000000001",
+        "semantic_name": "pv.module.back_temperature",
+        "unit": "Cel",
+        "source_protocol": "ONEWIRE",
+        "expected_period_ms": 10000,
+    }
+    with pytest.raises(ValueError, match="placeholder"):
+        PhysicalSignalProfile.from_dict(profile)
