@@ -12,7 +12,7 @@ Este registro separa lo observado en el repositorio, lo probado automáticamente
 | WebRTC client | React/TypeScript, `OVAppStreamer`, `StreamVideoElement`, SDK NVIDIA | No demuestra reconexión, recuperación ante pérdida de red ni operación de producción |
 | Configuración de streaming | `VITE_OMNI_SIGNALING_SERVER` y perfil del stream mediante entorno | No valida todas las topologías de red ni despliegues |
 | Contratos canónicos | JSON Schema Draft 2020-12 con nueve definiciones: Site, Asset, Device, Signal, MeasurementEvent, ModelManifest, CommandIntent, AuthorizedCommandEnvelope, CommandResult | No reemplaza validaciones runtime, autorización, integridad criptográfica ni límites físicos |
-| Platform API | FastAPI con registros Site/Asset/Device/Signal, ingesta/consulta MeasurementEvent, separación de credenciales de runtime/migración y scripts de roles PostgreSQL | CI con 6 pruebas SQLite y upgrade/downgrade Alembic; los scripts de roles no se han ejecutado en la instancia local |
+| Platform API | FastAPI con registros Site/Asset/Device/Signal, ingesta/consulta MeasurementEvent, separación de credenciales de runtime/migración y scripts de roles PostgreSQL | CI PostgreSQL 17 con 7 pruebas de seguridad; base local dedicada migrada hasta `0003_tenant_integrity_rls`; quedan pruebas locales del rol runtime y de los endpoints |
 | CI | Workflows separados de WebRTC, contratos y Platform API | No sustituye commissioning de hardware ni pruebas integrales |
 
 ## 2. Pruebas automatizadas
@@ -95,7 +95,7 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - Composite tenant/site foreign keys prevent cross-tenant and cross-site references between parent and child records.
 - `nomoyra_app` is separate from the non-login owner and migrator; it has no DDL or BYPASSRLS privilege.
 - GitHub Actions provisions a disposable PostgreSQL 17 database to validate migrations, RLS, referential integrity and runtime DDL denial.
-- Developer-local PostgreSQL: NOT MIGRATED. It must be inspected read-only before any local provisioning or migration.
+- Developer-local PostgreSQL (2026-11-29): roles `nomoyra_owner`, `nomoyra_migrator`, `nomoyra_app` and dedicated `nomoyra_grid_twin_dev` were provisioned and verified in prior local inspection. Alembic successfully applied `0001_registry`, `0002_measurements`, and `0003_tenant_integrity_rls` using the configured migration URL. `alembic_version` reports `0003_tenant_integrity_rls`. `pg_tables` confirms `rowsecurity=true` for `sites`, `assets`, `devices`, `signals`, and `measurement_events`; `pg_policies` confirms the matching five `FOR ALL` tenant policies. The original `nomoyra_grid_twin` database was not modified. Pending: verify runtime login/privileges and local RLS fail-closed behavior under `nomoyra_app`, run the API test suite against this configuration, and perform local HTTP health checks.
 
 
 ### Evidencia CI — commit `d4ad24360bc953e44d66dbd6cd7086eec969531f`
