@@ -457,3 +457,12 @@ El STEP ESP32-S3 incluido es proxy paramétrico, no fichero OEM. Espressif lista
 Las dos posiciones DCM230 permanecen HOLD, inactivas, candidate-included. NG-DAQ y load bank permanecen G5. El ensamblaje completo es sólo layout study y todavía no se ha inspeccionado en Kit ni validado por colisiones, cableado, acceso, térmica o separaciones.
 
 Se añadieron archivos fuente y workflow de GitHub Actions para reproducir STEP y validar sus B-rep en un runner separado; el workflow publica geometría generada en esta rama feature. La importación en USD debe crear v004 y preservar v001/v002/v003.
+## 28. Publicación remota de los 13 STEP NG-DEMO-165 — 2026-11-29
+
+Se ejecutó el workflow NG-DEMO-165 CAD STEP Build en GitHub Actions (run 46321500573), con resultado SUCCESS. El runner instaló CadQuery 2.8.0 en un entorno aislado, generó los 13 archivos STEP, los reimportó con OpenCascade y validó los B-rep, bounding boxes y SHA-256. Resultado del step_validation_report.json remoto: PASS, 13 assets, 13 passed, 0 failed.
+
+Los 13 STEP quedaron versionados en assets/digital-twin/ng-demo-165/cad/step/ mediante el commit automático ed4da77eab6f960bb859cf942b6992bcbb9daf2c (build(ng-demo-165): publish validated STEP geometry). Esto incluye la composición de layout study NG-DEMO-165, piezas de activos, riel DIN y backplate.
+
+Feature HEAD tras el build: ed4da77eab6f960bb859cf942b6992bcbb9daf2c. main continúa en 74bdd131df7e0335cb1689df1aea273f7c6e3a5d. PR #1 permanece abierto/draft/no-merge.
+
+Alcance: validación de intercambio STEP/B-rep/bounds/hash únicamente. No equivale a exactitud de features no dimensionados, CAD OEM, colisiones/clearances, análisis térmico, integración visual en Kit ni release de fabricación. El siguiente artefacto USD debe ser v004 importando los STEP sobre v003 y preservando los prim paths/assetKeys.
