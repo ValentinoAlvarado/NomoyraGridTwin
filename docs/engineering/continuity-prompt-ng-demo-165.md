@@ -18,10 +18,10 @@ PR #1 hacia main: abierto, draft. No fusionar, cerrar ni cambiarlo a Ready sin p
 main debe permanecer intacta. Todo el trabajo nuevo debe ir a feature/architecture-baseline-v0.2.
 
 Últimos valores verificados antes de la sincronización local del propietario:
-- feature HEAD remoto: bdbe7d6198636350427a8b2c2a95e035db43e3a7.
-- main HEAD: 74bdd131df7e0335cb1689df1aea273f7c6e3a5d.
-- PR #1: open, draft, merged=false.
-Estos valores son históricos: consultar el HEAD real de la rama, main y PR en GitHub antes de modificar nada.
+- feature HEAD remoto verificado antes de esta actualización del prompt: 3fa2281a9a8f285fb4b95d172e1ad91fc155f8cb.
+- main HEAD: 74bdd131df7e0335cb1689df1aea273f7c6e3a5d (reconsultar antes de usar).
+- PR #1: open, draft, merged=false (reconsultar antes de usar).
+El commit de este prompt será posterior a ese HEAD. Estos valores son una referencia de continuidad, no sustituyen la verificación en vivo de branch, main y PR.
 
 El propietario ejecutó git fetch y git pull --ff-only origin feature/architecture-baseline-v0.2 en C:\Projects\NomoyraGridTwin. El fast-forward terminó correctamente en bdbe7d6. Después del pull quedaban seis grupos locales no rastreados:
 - apps/omniverse-streaming/public/
@@ -85,15 +85,19 @@ Banco solar aislado, nominal 12,8 V. No es sistema conectado a red ni PCS certif
 - El manual confirma puerto RS485 y pinout, pero no entrega un mapa Modbus de registros en ese documento. Solicitar al OEM protocolo/software oficial y register map para IP500-12-Plus, confirmar aislamiento galvánico del puerto y uso de los pines 5 V. No programar a partir de un mapa de terceros sin verificarlo con pruebas.
 - El enlace del puerto RS485 no autoriza control físico.
 
-### Medición DC — decisión pendiente crítica
-- Dos puntos inicialmente previstos: salida PV/entrada MPPT y rama de batería; candidatos de medidor Eastron.
-- Hay dos documentos OEM con información que parece corresponder a variantes/órdenes diferentes:
-  1. Datasheet de la serie DCM230 (2024): https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf. Indica que DCM230-2 tiene alimentación auxiliar 9–40 V DC y entrada de tensión de medida 5–1000 V DC; entradas de shunt 75/60/45 mV.
-  2. Manual DCM230-2 (2025): https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf. Lista DCM230-2-150 con tensión 100–1000 V DC; otras variantes de corriente aparecen sin rango de medida de tensión en la tabla, y la especificación general indica mínimo 100 V DC.
-- No concluir que todo DCM230-2 es válido ni que todo DCM230-2 es inválido. Hay que enviar ambos documentos a Eastron y pedir una respuesta vinculada al código de pedido completo, revisión y número de serie/modelo de cada aparato.
-- El producto de la familia DCM230 sin sufijo tiene página OEM que anuncia 5–1000 V DC, shunts 75/60/45 mV y RS485 Modbus RTU: https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html
-- No comprar ni cablear los medidores hasta que Eastron confirme por escrito la tensión mínima medida, auxiliar 9–40 V DC (si es esa variante), shunt/escala, cableado positivo/negativo, dimensiones y mapa Modbus que corresponda exactamente al SKU.
-- Los dos prims existentes siguen en USD como proxies históricos, con estado de selección en HOLD; no marcarlos como rechazados en bloque ni como instalados.
+### Medición DC — Eastron DCM230: HOLD por conflicto de variante y cableado
+- Dos puntos previstos: lado PV/MPPT y rama batería. No comprar ni cablear todavía.
+- Ficha OEM DCM230 Series 2024: https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf
+  - Tabla de order options: DCM230-1 = auxiliar 85–276 VAC; DCM230-2 = auxiliar 9–40 V DC.
+  - La familia declara medidas de tensión desde 5 V DC (opciones 5–1000/600/300 V), shunt 75/60/45 mV, RS485 Modbus RTU.
+  - Dimensiones de familia: 100 mm alto × 36 mm ancho × 63 mm profundidad; DIN 35mm; IP51 interior.
+  - **Conflicto de cableado:** los dibujos de la página 2 parecen invertir etiquetas frente a la tabla: el dibujo que pone DCM230-1 muestra AUX+/AUX− DC y el dibujo DCM230-2 muestra L/N AC. No cablear con ese dibujo sin corrección escrita del OEM.
+- Manual DCM230-2 V2.0 2025: https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf
+  - Lista modelos específicos DCM230-2-150 (150A/75mV; tensión 100–1000V DC) y DCM230-2-200/300/400/600/800, cuya tabla no indica rango de tensión. Especificación general indica mínimo 100V DC, auxiliar 9–40V DC.
+  - No asumir que el manual de variantes current-rated se aplica al DCM230-2 estándar de la tabla de opciones de 2024.
+- Conclusión: no rechazar toda la familia ni asumir que todo DCM230-2 es compatible. El DCM230-2 estándar de la tabla 2024 podría medir una rama de 12,8V desde 5V y usar auxiliar 9–40V; los modelos específicos DCM230-2-150 y otras variantes del manual 2025 no deben asumirse aptos para tensión baja. Estado de ambos puntos: HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED.
+- Enviar los dos documentos a Eastron y solicitar respuesta escrita con full order code/revisión, tensión mínima medida, auxiliar, terminales y plano corregido, shunt (mV y corriente primaria), overload, polaridad, register map y STEP/IGES. Contacto OEM: sales@eastrongroup.com; +86 0573 83698881.
+- No cablear ni programar drivers a partir de un modelo genérico. Usar protocolo del SKU exacto.
 
 ### Medidor AC
 - Eastron SDM120-M MID, candidato 1, 1P2W, 230 V nominal, 100–277 V AC, carga directa hasta 45 A, RS485 Modbus RTU, bidireccional, 18 mm de ancho.
@@ -135,8 +139,8 @@ Flujo previsto: ESP32/medidores → RS485/CAN → NG-DAQ → USB CDC/JSONL → E
 
 ## 6. Herramientas y librerías para reutilizar
 
-- FreeCAD 1.1.4: https://freecad.github.io/Website/download/ — parametric CAD, STEP. LGPL-2.0-or-later para el software; cada asset de biblioteca tiene licencia separada.
-- KiCad 10.0.8 Windows: https://www.kicad.org/download/windows/ — esquemáticos, PCB, footprints, STEP de montaje, ERC/DRC.
+- FreeCAD 1.1.4 (estable, verificado 2026-11-29): https://www.freecad.org/downloads.php — parametric CAD, STEP. LGPL-2.0-or-later para el software; cada asset de biblioteca tiene licencia separada.
+- KiCad 10.0.8 Windows (release 2026-10-30): https://www.kicad.org/download/windows/ — esquemáticos, PCB, footprints, STEP de montaje, ERC/DRC.
 - NVIDIA CAD-to-USD AIF Pipeline Samples: https://nvidia-omniverse.github.io/aif-pipeline-samples/get-started/cad-to-usd-workflow.html — conversión, validación, optimización, metadatos y connection points; GUI y CLI. Comprobar compatibilidad del Composer/Kit y mantener entorno CLI independiente.
 - Espressif ESP32-S3-WROOM-1: STEP oficial del módulo y datasheet.
 - TI ISOW1412: hoja técnica y certificados OEM.
@@ -146,13 +150,18 @@ Flujo previsto: ESP32/medidores → RS485/CAN → NG-DAQ → USB CDC/JSONL → E
 - LibreSolar: https://github.com/LibreSolar — referencia abierta de hardware/firmware MPPT/BMS; no asumir drop-in replacement certificado.
 - TraceParts y bibliotecas CAD: la descarga gratuita no implica licencia libre o derecho a redistribuir. Guardar licencia por archivo/asset. Usar STEP OEM primero y reconstrucción controlada como alternativa.
 
-## 7. Proveedores locales identificados (verificar antes de comprar)
+## 7. Proveedores locales identificados (canales de cotización, no stock confirmado)
 
-- EPEVER Perú / REGE IMPORT SAC: https://www.epeversolarperu.com/ — directorio del proveedor publica Calle 20 Mz X Lt 16 Urb. Coopip, SMP; Av. Argentina 344 Int. L26–28; teléfonos +51 998 343 708 / 977 361 711 / 991 771 057. Confirmar autorización vigente, SKU, stock, garantía y factura al cotizar.
-- Villacontrol SAC: https://villacontrolperu.com/ — PCB fabrication, SMD/THT assembly, diseño, servicios y contacto; Ca. Las Ortigas Mz D6 Lt 9, Santa Anita; +51 982 051 853. Cotizar después de tener Gerber/ODB++, BOM, CPL, planos y DFM.
-- ISYCOM Perú: listing local en Jr. Azángaro 1011, Lima; +51 990 479 782; confirmar entidad, catálogo, stock y ratings.
-- DELCOMP: Jirón Belisario Flores 134, Lince; +51 1 497 5622; segunda cotización para PCB/ensamble; verificar capacidad, lotes y plazos.
-Estos proveedores no tienen stock confirmado de los modelos exactos ni precios cotizados. No afirmar existencia en almacén.
+- EPEVER Perú / REGE IMPORT SAC: https://www.epeversolarperu.com/ — el sitio se presenta como distribuidor autorizado, pero verificar autorización actual; Calle 20 Mz X Lt 16 Urb. Coopip, SMP; ventas Av. Argentina 344 Int. L26–28; +51 998 343 708 / 977 361 711 / 991 771 057.
+- Villacontrol SAC: https://villacontrolperu.com/ — fabricación PCB https://villacontrolperu.com/fabricacion-de-pcb/; ensamble SMD/THT https://villacontrolperu.com/ensamblaje-de-pcb/; ingeniería inversa e impresión 3D; Ca. Las Ortigas Mz D6 Lt 9, Santa Anita; +51 982 051 853; ventas@villacontrolperu.com. Cotizar sólo después de liberar diseño.
+- DELCOMP: https://delcomp.pe/ — diseño hardware, fabricación PCB, ensamble SMD/THT, telemetría/control y software/firmware; Jr. Belisario Flores 134, Lince; +51 1 497 5622.
+- Energit Group EIRL: https://energit.pe/nosotros/ — fabrica cajas metálicas de acero LAF, pero publica IP20. Av. Nicolás de Piérola 1727 Tienda 109, Cercado; +51 998 228 687; ventas@energitperu.com. Usar sólo si diseña una envolvente que cumpla el IP/temperatura/acceso finalmente especificados.
+- MANELSA: https://manelsa.com.pe/contacto/ — tableros/soluciones eléctricas; Av. Óscar R. Benavides 1215, Lima; +51 1 619 6200; ventas@manelsa.com.pe. Consultar si acepta un banco pequeño.
+- IMPOSSOL Perú: https://imposolperu.com/nosotros/ — importación/comercialización fotovoltaica; Jr. Paruro 1353 Int.179, Cercado; +51 924 740 273 / 972 026 284; ventas@imposolperu.com.
+- ELECSUR: https://elecsur.com/ — componentes electrónicos, Jr. Paruro 1349 Tienda 4, Cercado; +51 1 428 9337 / 994 085 029. Sólo piezas de prototipo no críticas después de validar MPN y trazabilidad.
+- SOELHO Electricidad Industrial: Av. Franklin D. Roosevelt 379; +51 977 573 708. Sólo ficha de comercio local en esta revisión; URL oficial no verificada.
+
+Stock/precio: ninguno de los canales anteriores confirma stock de todos los SKU. La página LiTech LP12100GB001 muestra "Disponible para reserva" y $0.00; esto no es precio ni inventario firme. Solicitar cotización formal, fecha de despacho y garantía.
 
 ## 8. Documentos y entregables de adquisición en repositorio
 
@@ -164,7 +173,9 @@ Estos proveedores no tienen stock confirmado de los modelos exactos ni precios c
 - docs/engineering/ng-demo-165-open-cad-and-twin-closure.md
 - docs/engineering/ng-demo-165-acquisition-dossier.md
 - docs/engineering/ng-demo-165-rfq-templates.md
+- docs/engineering/ng-demo-165-field-measurement-and-rfq-checklist.md
 - docs/engineering/local-working-tree-preservation.md
+- scripts/LOCAL_UNTRACKED_BACKUP.ps1
 
 No reemplazar estos documentos a ciegas: fetch y sha antes de update_file.
 
@@ -174,7 +185,7 @@ No reemplazar estos documentos a ciegas: fetch y sha antes de update_file.
 2. Preservar y revisar untracked; no limpiar ni add indiscriminado.
 3. Recoger fotografías de nameplates/seriales del panel, MPPT, batería, inversor y medidores disponibles.
 4. Enviar RFQ al fabricante/distribuidor con solicitudes concretas de SKU, CAD, manuales, map/register, revisiones y stock; guardar respuestas.
-5. Reconciliar Eastron DCM230-2 con documentos de 2024 y 2025 antes de seleccionar medidor.
+5. Reconciliar Eastron DCM230-2 con documentos OEM 2024/2025 y la contradicción de la página 2 del wiring diagram antes de seleccionar/cablear el medidor.
 6. Cerrar unifilar y Measurement Point Schedule; luego dimensionar shunt, fusibles, cable, desconectadores, conectores y envolvente.
 7. Solicitar STEP/IGES; si no lo dan, construir paramétricamente en FreeCAD desde planos o medir cada unidad. Mantener FCStd source + STEP exchange + referencias + tolerancias.
 8. Completar NG-DAQ en KiCad: requisitos, arquitectura de bus, esquemático, revisión, ERC, footprints exactos, placement/routing, DRC, DFM, Gerber, BOM MPN, CPL y export STEP. No fabricar hasta aprobar.
@@ -204,3 +215,17 @@ No prometer trabajo futuro o en segundo plano. Cada respuesta ejecuta lo que sea
 - CSUN/Red Solar: datasheet de revisión exacta, CAD y trazabilidad del panel.
 - Ingeniero eléctrico: revisión del unifilar, protecciones, shunts, conductores, aislamiento, puesta a tierra, gabinete y banco de cargas.
 - Fabricante PCB: DFM, cotización, fabricación y montaje después de aprobar archivos release.
+
+
+## 12. Actualización de contingencia — adquisición y archivos locales
+
+Último estado documentado en esta revisión:
+- Se añadió una matriz de adquisición con 11 activos y schedule de compra de 20 líneas; la matriz incluye 7 canales/proveedores locales.
+- Se añadió expediente de adquisición, plantillas RFQ, hoja de levantamiento físico y checklist CAD/medición.
+- Script seguro de copia de seguridad: scripts/LOCAL_UNTRACKED_BACKUP.ps1. El propietario todavía debe ejecutarlo localmente y verificar SHA-256.
+- Los seis grupos untracked reportados después del pull siguen sin inspección local. No asumir que el backup se ha ejecutado.
+- El panel CSUN165-36M es el único equipo declarado como poseído; no se ha visto su placa física.
+- El LP12100GB001 figura en la web del fabricante como “Disponible para reserva” y precio $0.00; no es cotización ni stock confirmado.
+- Herramientas instalables actuales: FreeCAD 1.1.4 y KiCad 10.0.8; aplicaciones independientes, fuera del .venv Python/Torch/CUDA. Usar NVIDIA AIF Pipeline Samples para CAD→USD, en entorno aislado del .venv.
+- La escena NG-DEMO-165 sigue siendo blockout L0 conceptual, no fue abierta ni validada visualmente en USD Composer/Kit. No hay STEP OEM descargado todavía; la página de Espressif sí publica STEP para ESP32-S3-WROOM-1.
+- Nunca afirmar que el gemelo se terminó por la escena. La geometría final requiere CAD del fabricante o reconstrucción paramétrica/medida con fuente, tolerancia y licencia documentadas.
