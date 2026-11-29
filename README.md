@@ -52,6 +52,7 @@ NomoyraGridTwin/
 ├── templates/                    # Plantillas Kit
 ├── docs/
 │   ├── architecture/             # Arquitectura, decisiones y contratos
+│   ├── engineering/              # Roadmap, hardware y captura de datos
 │   └── development/              # Guías de desarrollo
 └── diagrams/architecture/        # Fuentes PlantUML vigentes
 ```
