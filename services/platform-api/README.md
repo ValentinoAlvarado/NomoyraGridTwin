@@ -17,13 +17,15 @@ Writes and reads require authentication. Tokens are verified as RS256 JWTs again
 
 ## Local setup (PowerShell)
 
-From repository root:
+From repository root, use the repository's existing PyCharm environment `.venv`. Do not create a second environment for this service:
 
 ```powershell
-py -3.13 -m venv .venv-platform-api
-& ".\.venv-platform-api\Scripts\python.exe" -m pip install -r services/platform-api/requirements-dev.txt
-Copy-Item services/platform-api/.env.example services/platform-api/.env
+.\.venv\Scripts\Activate.ps1
+python --version
+python -m pip install -r services/platform-api/requirements-dev.txt
 ```
+
+The active interpreter must resolve to `.venv\Scripts\python.exe`. Avoid invoking the global `pip` executable; use `python -m pip` from the activated environment. Preserve the project's existing ML/GPU packages (including its selected PyTorch CUDA build).
 
 Before configuring the API, review and run the development role/database scripts in [`database/roles/`](../../database/roles/README.md) against a new, dedicated development database. The example database is `nomoyra_grid_twin_dev`; do not run the create-database script if that database already exists without first inspecting it.
 
@@ -33,17 +35,18 @@ Set role passwords interactively in `psql` using `\\password nomoyra_migrator` a
 
 The database and roles must be provisioned separately. Do not point either URL at an existing database until its schema, ownership and contents have been inspected. Do not use the PostgreSQL superuser as the runtime or migration role. Alembic intentionally fails closed if `MIGRATION_DATABASE_URL` is absent.
 
-Apply the migration:
+Apply the migration from the repository root with the same active environment:
 
 ```powershell
-& ".\.venv-platform-api\Scripts\python.exe" -m alembic -c services/platform-api/alembic.ini upgrade head
+$env:PYTHONPATH = Join-Path $PWD "services\platform-api"
+python -m alembic -c services/platform-api/alembic.ini upgrade head
 ```
 
 Start the API:
 
 ```powershell
-$env:PYTHONPATH = "services/platform-api"
-& ".\.venv-platform-api\Scripts\python.exe" -m uvicorn app.main:app --reload
+$env:PYTHONPATH = Join-Path $PWD "services\platform-api"
+python -m uvicorn app.main:app --reload
 ```
 
 Open `http://127.0.0.1:8000/docs`. Protected endpoints return 503 until JWT verification is configured and 401 when a valid bearer token is absent. This is fail-closed behavior; there is no anonymous write mode or hardcoded development token.
@@ -65,7 +68,7 @@ Every Site, Asset, Device and Signal response is checked against the shared JSON
 ## Tests
 
 ```powershell
-& ".\.venv-platform-api\Scripts\python.exe" -m pytest services/platform-api/tests -q
+python -m pytest services/platform-api/tests -q
 ```
 
-Tests use isolated in-memory SQLite for endpoint behavior and a temporary SQLite file for Alembic upgrade/downgrade validation. Deployment and integration use PostgreSQL; a real PostgreSQL migration/role integration test remains pending.
+Tests use isolated in-memory SQLite for endpoint behavior and a temporary SQLite file for Alembic upgrade/downgrade validation. Platform API CI additionally provisions disposable PostgreSQL 17, applies migrations using the migrator role, and validates tenant isolation, composite foreign keys, and runtime-role DDL denial. Local PostgreSQL integration is a separate development verification step; run it only against the dedicated `nomoyra_grid_twin_dev` database.
