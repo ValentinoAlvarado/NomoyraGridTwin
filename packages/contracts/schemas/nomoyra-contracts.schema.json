@@ -1113,6 +1113,207 @@
           "maxLength": 128
         }
       }
+    },
+    "Site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tenant_id",
+        "site_id",
+        "name",
+        "timezone",
+        "profile",
+        "lifecycle_state",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "site_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "IANA time zone identifier; semantic validation is performed by the service."
+        },
+        "profile": {
+          "type": "string",
+          "enum": [
+            "NG-DEMO-165",
+            "NG-OFFGRID-REF",
+            "NG-GRID-CONNECTED-REF"
+          ]
+        },
+        "lifecycle_state": {
+          "type": "string",
+          "enum": [
+            "PLANNED",
+            "COMMISSIONING",
+            "OPERATIONAL",
+            "MAINTENANCE",
+            "RETIRED",
+            "UNKNOWN"
+          ]
+        },
+        "configuration_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "created_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      }
+    },
+    "Device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tenant_id",
+        "site_id",
+        "device_id",
+        "device_type",
+        "protocol",
+        "communication_state",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "site_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "device_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "asset_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "device_type": {
+          "type": "string",
+          "enum": [
+            "BMS",
+            "PCS_CONTROLLER",
+            "INVERTER_CONTROLLER",
+            "MPPT_CONTROLLER",
+            "POWER_METER",
+            "ENERGY_METER",
+            "DAQ",
+            "GATEWAY",
+            "ENVIRONMENT_SENSOR",
+            "OTHER"
+          ]
+        },
+        "protocol": {
+          "$ref": "#/$defs/Protocol"
+        },
+        "manufacturer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 160
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 160
+        },
+        "firmware_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "register_map_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "connection_profile_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512,
+          "description": "Reference to protected connection configuration; never store credentials or private connection details in this field."
+        },
+        "credential_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512,
+          "description": "Reference to an external secret manager entry; never the secret itself."
+        },
+        "communication_state": {
+          "type": "string",
+          "enum": [
+            "UNKNOWN",
+            "DISCONNECTED",
+            "CONNECTING",
+            "CONNECTED",
+            "DEGRADED",
+            "FAULT"
+          ]
+        },
+        "last_seen_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/Timestamp"
+        }
+      }
     }
   }
 }

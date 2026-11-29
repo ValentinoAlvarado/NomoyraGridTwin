@@ -171,5 +171,40 @@
     "message": "Illustrative result; no device communication occurred.",
     "measurement_event_id": null,
     "correlation_id": "example-correlation"
+  },
+  "site": {
+    "schema_version": "1.0",
+    "tenant_id": "11111111-1111-4111-8111-111111111111",
+    "site_id": "12121212-1212-4121-8121-121212121212",
+    "name": "Nomoyra demonstration site",
+    "timezone": "America/Lima",
+    "profile": "NG-DEMO-165",
+    "lifecycle_state": "PLANNED",
+    "configuration_version": "site-config-0.1",
+    "attributes": {
+      "country": "PE",
+      "region": "Lima"
+    },
+    "created_at": "2026-11-29T12:00:00Z",
+    "updated_at": "2026-11-29T12:00:00Z"
+  },
+  "device": {
+    "schema_version": "1.0",
+    "tenant_id": "11111111-1111-4111-8111-111111111111",
+    "site_id": "12121212-1212-4121-8121-121212121212",
+    "device_id": "13131313-1313-4131-8131-131313131313",
+    "asset_id": "33333333-3333-4333-8333-333333333333",
+    "device_type": "POWER_METER",
+    "protocol": "MODBUS_TCP",
+    "manufacturer": null,
+    "model": null,
+    "firmware_version": null,
+    "register_map_version": null,
+    "connection_profile_ref": "vault-ref://nomoyra/sites/demo/devices/meter-01",
+    "credential_ref": "secret-ref://nomoyra/sites/demo/devices/meter-01",
+    "communication_state": "UNKNOWN",
+    "last_seen_at": null,
+    "created_at": "2026-11-29T12:00:00Z",
+    "updated_at": "2026-11-29T12:00:00Z"
   }
 }

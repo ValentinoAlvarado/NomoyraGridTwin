@@ -31,12 +31,14 @@ class CanonicalContractTests(unittest.TestCase):
             wrapper, registry=self.registry, format_checker=FormatChecker()
         )
 
-    def test_all_seven_examples_validate(self):
-        self.assertEqual(len(self.examples), 7)
+    def test_all_nine_examples_validate(self):
+        self.assertEqual(len(self.examples), 9)
         for name, example in self.examples.items():
             with self.subTest(contract=name):
                 self.validator({
+                    "site": "Site",
                     "asset": "Asset",
+                    "device": "Device",
                     "signal": "Signal",
                     "measurement-event": "MeasurementEvent",
                     "model-manifest": "ModelManifest",
