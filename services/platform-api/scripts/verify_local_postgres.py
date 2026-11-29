@@ -66,11 +66,11 @@ def main() -> int:
                             JOIN pg_namespace AS ns ON ns.oid = cls.relnamespace
                             WHERE ns.nspname = 'public'
                               AND cls.relkind IN ('r', 'p')
-                              AND cls.relowner = pg_roles.oid
+                              AND cls.relowner = current_user::regrole::oid
                         ) AS owns_public_table,
                         EXISTS (
                             SELECT 1 FROM pg_namespace AS ns
-                            WHERE ns.nspname = 'public' AND ns.nspowner = pg_roles.oid
+                            WHERE ns.nspname = 'public' AND ns.nspowner = current_user::regrole::oid
                         ) AS owns_public_schema,
                         has_table_privilege(current_user, 'public.sites', 'SELECT') AS can_select,
                         has_table_privilege(current_user, 'public.sites', 'INSERT') AS can_insert,
