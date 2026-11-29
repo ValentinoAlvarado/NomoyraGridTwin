@@ -96,3 +96,13 @@ Los diagramas, archivos de configuración, carpetas, modelos CAD y especificacio
 - `nomoyra_app` is separate from the non-login owner and migrator; it has no DDL or BYPASSRLS privilege.
 - GitHub Actions provisions a disposable PostgreSQL 17 database to validate migrations, RLS, referential integrity and runtime DDL denial.
 - Developer-local PostgreSQL: NOT MIGRATED. It must be inspected read-only before any local provisioning or migration.
+
+
+### Evidencia CI — commit `d4ad24360bc953e44d66dbd6cd7086eec969531f`
+
+- Platform API CI: PostgreSQL 17 efímero provisionado con roles separados; Alembic aplicó `0003_tenant_integrity_rls` con el rol migrator; suite completa: **7 passed**.
+- Las pruebas verificaron lectura aislada por tenant, re-aplicación del contexto de tenant en sesiones API, rechazo de una relación Asset→Site entre tenants y denegación de DDL al rol runtime `nomoyra_app`.
+- Los mensajes de error de PostgreSQL observados durante la prueba negativa corresponden a las violaciones esperadas de FK y permisos; el job terminó en éxito.
+- Canonical Contracts CI: éxito.
+- Omniverse Streaming Client CI: pruebas unitarias y build de producción exitosos.
+- Alcance de esta evidencia: CI sobre un servicio PostgreSQL descartable. No acredita migración, RLS ni configuración de roles en el equipo local del propietario.
