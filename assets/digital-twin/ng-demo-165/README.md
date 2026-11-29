@@ -11,13 +11,26 @@ A first native OpenUSD scene for the proposed NG-DEMO-165 energy bench. It place
 
 Each asset is a separate USD prim with custom semantic metadata: assetKey, manufacturer, model, role, geometry status, dimensions and an unregistered asset-ID placeholder.
 
-## Instrument selection correction — 2026-11-29
+## Instrument selection — exact Eastron variant on hold (2026-11-29)
 
-The two DCM230-2 meter placeholders shown in the v001 scene are **not approved for NG-DEMO-165**. The manufacturer's DCM230-2 manual specifies a DC voltage input range beginning at 100 V DC, while the bench is nominally 12.8 V. They remain only as historical geometry placeholders and are marked rejected in the manifest/USD metadata.
+The two DC meter prims in v001 are **historical geometry placeholders**, not approved or rejected hardware selections. The full DCM230 order code must be identified before purchase or wiring.
 
-The correct Eastron family candidate to evaluate is **DCM230 (without the -2 suffix)**. Eastron publishes a 5–1000 V DC input range, 75/60/45 mV shunt options and RS485 Modbus RTU. Before purchase, confirm exact order code, auxiliary supply, shunt full-scale current, Modbus table and mechanical drawing. Do not use the DCM230-2 manual/register table for DCM230.
+Eastron's 2024 DCM230-series datasheet states:
+- standard **DCM230-2** auxiliary supply: 9–40 V DC;
+- voltage measurement ranges: 5–1000 V, 5–600 V or 5–300 V DC;
+- shunt input: 75/60/45 mV;
+- RS485 Modbus RTU.
 
-See [engineering closure and open-CAD reuse strategy](../../../docs/engineering/ng-demo-165-open-cad-and-twin-closure.md) and [asset acquisition matrix](asset_acquisition_matrix.json).
+However, the 2025 **DCM230-2 V2.0 user manual** lists specific models such as DCM230-2-150 at 100–1000 V DC and shows other current-rated variants with no voltage range. The 2024 and 2025 documents cannot safely be applied to an unspecified order code as though they describe one identical SKU.
+
+**Decision: HOLD.** Ask Eastron to map the exact full order code and revision to the correct voltage range, DC auxiliary supply, shunt and Modbus map. Do not use a DCM230-2-150 or other 100 V-minimum variant for a 12.8 V branch. Do not order a generic DCM230/ DCM230-2 by family name alone.
+
+Sources:
+- [2024 DCM230 series datasheet](https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf)
+- [2025 DCM230-2 V2.0 user manual](https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf)
+- [Eastron DCM230 product family](https://www.eastrongroup.com/product/dc-energy-meter/din-rail-single-load-dc-energy-meter-51000v-dc-rs485-modbus-dlt645.html)
+
+See the acquisition dossier and RFQ template for the technical questions to send to Eastron.
 
 ## Critical limitation
 
