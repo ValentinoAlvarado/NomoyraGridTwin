@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "revision": "INTERFACE-ANCHORS-v001",
+  "units": "mm",
+  "coordinate_frame": "Per-asset CAD datum; origin and axes must be documented per exact OEM revision",
+  "status": "NO_PHYSICAL_HARNESS_RELEASE",
+  "rule": "A connector anchor is routable only when state is VERIFIED and position_mm, orientation_xyz and source_evidence are populated. APPROXIMATE, UNPLACED and HOLD anchors are never used to generate production cable geometry.",
+  "anchors": [
+    {"asset_key":"PV-MODULE-001","interface_id":"PV+/-","state":"UNPLACED","position_mm":null,"orientation_xyz":null,"source_evidence":"Actual module junction-box drawing or inspected module required."},
+    {"asset_key":"MPPT-001","interface_id":"PV_IN","state":"UNPLACED","position_mm":null,"orientation_xyz":null,"source_evidence":"Exact XTRA2210N-XDS2 suffix/revision terminal drawing required."},
+    {"asset_key":"MPPT-001","interface_id":"BAT_OUT","state":"UNPLACED","position_mm":null,"orientation_xyz":null,"source_evidence":"Exact XTRA2210N-XDS2 suffix/revision terminal drawing required."},
+    {"asset_key":"MPPT-001","interface_id":"RS485","state":"UNPLACED","position_mm":null,"orientation_xyz":null,"source_evidence":"OEM connector drawing and pin assignment required."},
+    {"asset_key":"BESS-BATTERY-001","interface_id":"BAT+/-","state":"APPROXIMATE","position_mm":null,"orientation_xyz":null,"source_evidence":"M8 terminal type known; terminal centers, height and polarity layout not verified."},
+    {"asset_key":"BESS-BATTERY-001","interface_id":"BMS_COMMS","state":"UNPLACED","position_mm":null,"orientation_xyz":null,"source_evidence":"Exact battery BMS variant, connector and pinout required."},
+    {"asset_key":"INVERTER-001","interface_id":"DC_IN","state":"UNPLACED","position_mm":null,"orientation_xyz":null,"source_evidence":"Exact IPower Plus revision terminal drawing required."},
+    {"asset_key":"INVERTER-001","interface_id":"AC_OUT","state":"UNPLACED","position_mm":null,"orientation_xyz":null,"source_evidence":"Exact IPower Plus revision terminal drawing and electrical rating required."},
+    {"asset_key":"INVERTER-001","interface_id":"RS485_RJ45","state":"APPROXIMATE","position_mm":null,"orientation_xyz":null,"source_evidence":"Manual pin assignment exists; physical connector coordinates require verification."},
+    {"asset_key":"METER-DC-PV-001","interface_id":"DC_V_I_SHUNT","state":"HOLD","position_mm":null,"orientation_xyz":null,"source_evidence":"Exact DCM230 SKU, shunt configuration, wiring diagram and register map unresolved."},
+    {"asset_key":"METER-DC-BAT-001","interface_id":"DC_V_I_SHUNT","state":"HOLD","position_mm":null,"orientation_xyz":null,"source_evidence":"Exact DCM230 SKU, shunt configuration, wiring diagram and register map unresolved."},
+    {"asset_key":"METER-AC-001","interface_id":"L_N","state":"UNPLACED","position_mm":null,"orientation_xyz":null,"source_evidence":"Exact SDM120-M MID order code and terminal drawing required."},
+    {"asset_key":"DAQ-PCB-001","interface_id":"RS485_SEGMENTS","state":"UNPLACED","position_mm":null,"orientation_xyz":null,"source_evidence":"PCB layout, isolation architecture and connector MPNs not frozen."},
+    {"asset_key":"LOAD-BANK-001","interface_id":"AC_INPUT","state":"UNPLACED","position_mm":null,"orientation_xyz":null,"source_evidence":"Load-bank design, protective enclosure, thermal design and terminal selection not released."}
+  ]
+}
