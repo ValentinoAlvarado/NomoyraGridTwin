@@ -1,4 +1,4 @@
-(kicad_sch (version 20250114) (generator "eeschema")
+(kicad_sch (version 20250114) (generator "nomoyra-grid-twin")
  (uuid "c808f920-9e8f-4224-9571-6cdee23347a4")
  (paper "A3")
  (lib_symbols)
@@ -39,5 +39,6 @@
 (text "3 UART endpoints: 2 on-board non-isolated THVD1450 channels (EPEVER) + 1 SDM TTL port to an external isolated RS485 adapter." (at 20.00 230.00 0) (effects (font (size 1.00 1.00)) (justify left)) (uuid "9c3cc266-ba31-4380-99ad-943616cce273"))
 (text "NOTA: el puerto RS485 del IPower-Plus está documentado; su mapa de registros/protocolo aplicable a esta referencia debe confirmarse antes de activar el driver firmware." (at 20.00 237.00 0) (effects (font (size 0.95 0.95)) (justify left)) (uuid "9d2d9c6e-73d9-4e60-8143-107fa0b6f0ed"))
 (text "NOTA: el SoC de batería no se inferirá como BMS real desde tensión. Queda unavailable hasta seleccionar monitor/shunt/BMS con interfaz documentada." (at 20.00 244.00 0) (effects (font (size 0.95 0.95)) (justify left)) (uuid "fd3605a8-3d4f-4575-80c6-acb0994698ce"))
+ (sheet_instances (path "/" (page "1")))
  (embedded_fonts no)
 )
