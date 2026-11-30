@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "system": "NG-DEMO-165",
+  "revision": "ELECTRICAL-TOPOLOGY-v001",
+  "system_boundary": "12.8 V nominal standalone PV demonstrator; not grid-connected",
+  "status": "ENGINEERING_DEFINITION_NOT_WIRING_RELEASE",
+  "principles": [
+    "This topology defines intended functional relationships, not terminal-level wiring instructions.",
+    "Do not infer polarity, terminal positions, conductor sizes, fuse ratings, breaker ratings, grounding or isolation from this file.",
+    "Every physical endpoint must be reconciled against the exact OEM revision and a verified interface anchor before routing or fabrication.",
+    "Eastron DCM230 variants remain HOLD and must not be installed, wired, energized or used for procurement approval.",
+    "AC output and resistive load-bank integration require a separate protection, enclosure, thermal and electrical-safety review."
+  ],
+  "nodes": [
+    {"id":"PV-MODULE-001","type":"source","domain":"DC","nominal_voltage_v":null,"evidence":"G4","status":"ENVELOPE_ONLY"},
+    {"id":"PV-DISCONNECT-001","type":"protection_isolation","domain":"DC","nominal_voltage_v":null,"evidence":"TBD","status":"REQUIRES_ENGINEERING_SELECTION"},
+    {"id":"MPPT-001","type":"controller","domain":"DC","nominal_voltage_v":12.8,"evidence":"G2_G4","status":"MODEL_REVISION_RECONCILIATION_PENDING"},
+    {"id":"BATT-FUSE-001","type":"overcurrent_protection","domain":"DC","nominal_voltage_v":12.8,"evidence":"TBD","status":"REQUIRES_ENGINEERING_SELECTION"},
+    {"id":"BESS-BATTERY-001","type":"storage","domain":"DC","nominal_voltage_v":12.8,"evidence":"G4","status":"ENVELOPE_ONLY"},
+    {"id":"BATT-DISCONNECT-001","type":"isolation","domain":"DC","nominal_voltage_v":12.8,"evidence":"TBD","status":"REQUIRES_ENGINEERING_SELECTION"},
+    {"id":"INVERTER-001","type":"converter","domain":"DC_AC","nominal_voltage_v":12.8,"evidence":"G4","status":"MODEL_REVISION_RECONCILIATION_PENDING"},
+    {"id":"AC-PROTECTION-001","type":"overcurrent_protection","domain":"AC","nominal_voltage_v":null,"evidence":"TBD","status":"REQUIRES_ENGINEERING_SELECTION"},
+    {"id":"LOAD-BANK-001","type":"load","domain":"AC","nominal_voltage_v":null,"evidence":"G5","status":"CONCEPT_THERMAL_AND_BOM_NOT_RELEASED"},
+    {"id":"METER-DC-PV-001","type":"measurement","domain":"DC","evidence":"G4","status":"HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED"},
+    {"id":"METER-DC-BAT-001","type":"measurement","domain":"DC","evidence":"G4","status":"HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED"},
+    {"id":"METER-AC-001","type":"measurement","domain":"AC","evidence":"G4","status":"ORDER_CODE_AND_TERMINAL_DRAWING_PENDING"},
+    {"id":"DAQ-PCB-001","type":"data_acquisition","domain":"DATA_LOW_VOLTAGE","evidence":"G5","status":"PCB_NOT_FROZEN"},
+    {"id":"MPPT-COMMS-001","type":"communications_endpoint","domain":"RS485","evidence":"TBD","status":"PINOUT_AND_REGISTER_MAP_RECONCILIATION_PENDING"},
+    {"id":"INVERTER-COMMS-001","type":"communications_endpoint","domain":"RS485","evidence":"TBD","status":"PINOUT_AND_REGISTER_MAP_RECONCILIATION_PENDING"}
+  ],
+  "connections": [
+    {"id":"PWR-PV-001","from":"PV-MODULE-001","to":"PV-DISCONNECT-001","domain":"DC_POWER","state":"FUNCTIONAL_INTENT_ONLY","endpoint_interfaces":["PV+/-","LINE+/LINE-"],"cable_spec":"TBD_AFTER_CURRENT_AND_VOLTAGE_DROP_CALCULATION"},
+    {"id":"PWR-PV-002","from":"PV-DISCONNECT-001","to":"MPPT-001","domain":"DC_POWER","state":"FUNCTIONAL_INTENT_ONLY","endpoint_interfaces":["LOAD+/LOAD-","PV_IN"],"cable_spec":"TBD_AFTER_OEM_TERMINAL_AND_PROTECTION_REVIEW"},
+    {"id":"PWR-BAT-001","from":"MPPT-001","to":"BATT-FUSE-001","domain":"DC_POWER","state":"FUNCTIONAL_INTENT_ONLY","endpoint_interfaces":["BAT_OUT","LINE+/LINE-"],"cable_spec":"TBD_AFTER_MPPT_MAX_OUTPUT_CURRENT_AND_FUSE_COORDINATION"},
+    {"id":"PWR-BAT-002","from":"BATT-FUSE-001","to":"BESS-BATTERY-001","domain":"DC_POWER","state":"FUNCTIONAL_INTENT_ONLY","endpoint_interfaces":["LOAD+/LOAD-","BAT+/-"],"cable_spec":"TBD_AFTER_BATTERY_BMS_LIMITS_AND_TERMINAL_REVIEW"},
+    {"id":"PWR-INV-001","from":"BESS-BATTERY-001","to":"BATT-DISCONNECT-001","domain":"DC_POWER","state":"FUNCTIONAL_INTENT_ONLY","endpoint_interfaces":["BAT+/-","LINE+/LINE-"],"cable_spec":"TBD_AFTER_INVERTER_INPUT_CURRENT_AND_PROTECTION_REVIEW"},
+    {"id":"PWR-INV-002","from":"BATT-DISCONNECT-001","to":"INVERTER-001","domain":"DC_POWER","state":"FUNCTIONAL_INTENT_ONLY","endpoint_interfaces":["LOAD+/LOAD-","DC_IN"],"cable_spec":"TBD_AFTER_OEM_TERMINAL_AND_PROTECTION_REVIEW"},
+    {"id":"PWR-AC-001","from":"INVERTER-001","to":"AC-PROTECTION-001","domain":"AC_POWER","state":"FUNCTIONAL_INTENT_ONLY","endpoint_interfaces":["AC_OUT","LINE/NEUTRAL"],"cable_spec":"TBD_AFTER_OUTPUT_VOLTAGE_AND_PROTECTION_REVIEW"},
+    {"id":"PWR-AC-002","from":"AC-PROTECTION-001","to":"LOAD-BANK-001","domain":"AC_POWER","state":"FUNCTIONAL_INTENT_ONLY","endpoint_interfaces":["LOAD/NEUTRAL","AC_INPUT"],"cable_spec":"TBD_AFTER_LOAD_BANK_BOM_THERMAL_AND_GUARDING_DESIGN"},
+    {"id":"MEAS-DC-001","from":"METER-DC-PV-001","to":"DAQ-PCB-001","domain":"MEASUREMENT_DATA","state":"BLOCKED_HOLD","endpoint_interfaces":["RS485","RS485_SEGMENTS"],"cable_spec":"PROHIBITED_UNTIL_EXACT_DCM230_VARIANT_AND_PINOUT_APPROVED"},
+    {"id":"MEAS-DC-002","from":"METER-DC-BAT-001","to":"DAQ-PCB-001","domain":"MEASUREMENT_DATA","state":"BLOCKED_HOLD","endpoint_interfaces":["RS485","RS485_SEGMENTS"],"cable_spec":"PROHIBITED_UNTIL_EXACT_DCM230_VARIANT_AND_PINOUT_APPROVED"},
+    {"id":"MEAS-AC-001","from":"METER-AC-001","to":"DAQ-PCB-001","domain":"MEASUREMENT_DATA","state":"BLOCKED_PENDING","endpoint_interfaces":["RS485","RS485_SEGMENTS"],"cable_spec":"TBD_AFTER_ORDER_CODE_AND_MODBUS_MAP"},
+    {"id":"COMM-001","from":"MPPT-COMMS-001","to":"DAQ-PCB-001","domain":"RS485","state":"BLOCKED_PENDING","endpoint_interfaces":["RS485","RS485_SEGMENTS"],"cable_spec":"TBD_AFTER_ISOLATION_BIAS_TERMINATION_AND_PINOUT_DESIGN"},
+    {"id":"COMM-002","from":"INVERTER-COMMS-001","to":"DAQ-PCB-001","domain":"RS485","state":"BLOCKED_PENDING","endpoint_interfaces":["RS485_RJ45","RS485_SEGMENTS"],"cable_spec":"TBD_AFTER_PINOUT_AND_REGISTER_MAP_REVIEW"}
+  ],
+  "release_gates": {
+    "GATE_E1_TOPOLOGY": "Functional endpoints and system boundary reviewed.",
+    "GATE_E2_PROTECTION": "Protection coordination, conductor ampacity, voltage drop, fault current, disconnect ratings and AC safety review completed.",
+    "GATE_E3_INTERFACES": "Exact OEM model/revision, terminal pinout, connector orientation and physical anchor coordinates verified.",
+    "GATE_E4_HARNESS": "Cable schedule, wire labels, segregation, routing, bend radius, glands, strain relief and continuity plan approved.",
+    "GATE_E5_COMMISSIONING": "Insulation/continuity/polarity tests, calibrated measurement chain, controlled commissioning and safety sign-off."
+  }
+}
