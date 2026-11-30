@@ -107,3 +107,15 @@ The ESP32 emits a boot UUID, sequence, uptime, ROM address and status. The PC su
 The first prototype does not need local Wi-Fi, MQTT credentials, a database password or API token on the ESP32. USB connects it to the Edge PC; Edge owns the outbox and authenticated gateway integration. Local ambient temperature/humidity/wind/irradiance sensors are deferred; GHI satellite and NWP weather covariates are handled by the separate Weather Ingestion service.
 
 Firmware and sensor wiring: [ESP32-S3 node documentation](../esp32-node/README.md).
+
+## Read-only Modbus map validation
+
+The USB Modbus bridge validates the mapping structure before opening the serial port. The validator rejects invalid unit IDs, function codes outside FC02/FC04, overlapping blocks, address overflow, invalid field widths, non-finite scales, missing units and unsupported float word orders. This proves structural consistency only; it does not verify OEM register addresses, scaling, device model/firmware, terminal wiring or live measurements. Maps with `protocol_data_verified=false` continue to produce `UNCERTAIN` events.
+
+Run the structural check and focused tests from the repository root:
+
+```powershell
+$env:PYTHONPATH = Join-Path $PWD "services\edge-runtime"
+.venv\Scripts\python.exe -m edge_runtime_modbus.validate_mapping services/edge-runtime/edge_runtime_modbus/profiles/ng165_usb_modbus_mapping.example.json
+.venv\Scripts\python.exe -m pytest services/edge-runtime/edge_runtime_modbus/tests -q
+```
