@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "units": "mm",
+  "states": [
+    "VERIFIED",
+    "APPROXIMATE",
+    "UNPLACED",
+    "HOLD",
+    "NOT_APPLICABLE"
+  ],
+  "note": "Functional interface registry. Coordinates not supported by an OEM drawing remain UNPLACED; never infer terminal position from a rendered proxy.",
+  "assets": [
+    {
+      "asset_key": "PV-MODULE-001",
+      "interfaces": [
+        {
+          "id": "PV+/-",
+          "kind": "DC_POWER_OUTPUT",
+          "state": "UNPLACED",
+          "evidence": "actual panel junction-box drawing/photo pending"
+        }
+      ]
+    },
+    {
+      "asset_key": "MPPT-001",
+      "interfaces": [
+        {
+          "id": "PV_IN",
+          "kind": "DC_POWER_INPUT",
+          "state": "UNPLACED"
+        },
+        {
+          "id": "BAT_OUT",
+          "kind": "DC_CHARGE_OUTPUT",
+          "state": "UNPLACED"
+        },
+        {
+          "id": "RS485",
+          "kind": "DATA_SERVICE",
+          "state": "UNPLACED"
+        }
+      ]
+    },
+    {
+      "asset_key": "BESS-BATTERY-001",
+      "interfaces": [
+        {
+          "id": "BAT+/-",
+          "kind": "DC_POWER",
+          "state": "APPROXIMATE",
+          "evidence": "M8 terminal type published; centers and height unverified"
+        },
+        {
+          "id": "BMS_COMMS",
+          "kind": "DATA",
+          "state": "UNPLACED",
+          "evidence": "protocol options published; exact BMS/pinout/map pending"
+        }
+      ]
+    },
+    {
+      "asset_key": "INVERTER-001",
+      "interfaces": [
+        {
+          "id": "DC_IN",
+          "kind": "DC_POWER_INPUT",
+          "state": "UNPLACED"
+        },
+        {
+          "id": "AC_OUT",
+          "kind": "AC_POWER_OUTPUT",
+          "state": "UNPLACED"
+        },
+        {
+          "id": "RS485_RJ45",
+          "kind": "DATA_SERVICE",
+          "state": "APPROXIMATE",
+          "evidence": "OEM manual pin assignment exists; exact mounting/connector position and register map pending"
+        }
+      ]
+    },
+    {
+      "asset_key": "METER-DC-PV-001",
+      "interfaces": [
+        {
+          "id": "DC_V_I_SHUNT",
+          "kind": "DC_MEASUREMENT",
+          "state": "HOLD"
+        },
+        {
+          "id": "RS485",
+          "kind": "DATA",
+          "state": "HOLD"
+        }
+      ]
+    },
+    {
+      "asset_key": "METER-DC-BAT-001",
+      "interfaces": [
+        {
+          "id": "DC_V_I_SHUNT",
+          "kind": "DC_MEASUREMENT",
+          "state": "HOLD"
+        },
+        {
+          "id": "RS485",
+          "kind": "DATA",
+          "state": "HOLD"
+        }
+      ]
+    },
+    {
+      "asset_key": "METER-AC-001",
+      "interfaces": [
+        {
+          "id": "L_N",
+          "kind": "AC_MEASUREMENT",
+          "state": "UNPLACED"
+        },
+        {
+          "id": "RS485",
+          "kind": "DATA",
+          "state": "UNPLACED"
+        }
+      ]
+    },
+    {
+      "asset_key": "DAQ-PCB-001",
+      "interfaces": [
+        {
+          "id": "USB_C",
+          "kind": "SERVICE",
+          "state": "APPROXIMATE"
+        },
+        {
+          "id": "RS485_SEGMENTS",
+          "kind": "DATA",
+          "state": "UNPLACED",
+          "evidence": "port count/topology not frozen"
+        },
+        {
+          "id": "DS18B20",
+          "kind": "SENSOR",
+          "state": "UNPLACED"
+        }
+      ]
+    },
+    {
+      "asset_key": "LOAD-BANK-001",
+      "interfaces": [
+        {
+          "id": "AC_INPUT",
+          "kind": "AC_POWER",
+          "state": "UNPLACED"
+        },
+        {
+          "id": "THERMAL_EXHAUST",
+          "kind": "THERMAL",
+          "state": "UNPLACED"
+        }
+      ]
+    }
+  ]
+}

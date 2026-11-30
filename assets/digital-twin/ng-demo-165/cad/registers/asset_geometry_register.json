@@ -1,0 +1,447 @@
+{
+  "schema_version": "1.0",
+  "package": "NG-DEMO-165-CAD-RECONSTRUCTION-PACKAGE",
+  "generated_by": "build_ng_demo_165_cad_package.py",
+  "units": "mm",
+  "axis_convention": "X=width/long axis; Y=vertical; Z=depth; assembly inherits v001 Y-up translations",
+  "protocol": "NGEP-1 Nomoyra Geometry Evidence Protocol",
+  "warning": "STEP files are reconstructions/envelopes/concept proxies, not OEM CAD or fabrication release. Unknown connectors, terminals, holes and safety clearances are not implied.",
+  "known_reconciliation_flags": [
+    {
+      "asset_key": "MPPT-001",
+      "type": "STAGE_PROXY_AXIS_ORIENTATION_MISMATCH",
+      "step_bbox_mm_xyz": [
+        158,
+        217,
+        56.5
+      ],
+      "legacy_stage_manifest_bbox_mm_xyz": [
+        217,
+        158,
+        56.5
+      ],
+      "action": "Inspect v003 import and explicitly resolve in v004; do not distort STEP source."
+    }
+  ],
+  "assets": [
+    {
+      "asset_key": "PV-MODULE-001",
+      "file": "01_PV_Module_CSUN165-36M_RECONSTRUCTION.step",
+      "bytes": 98581,
+      "sha256": "2bd9f57d7020134a8f70930feeb3d2580c5dfef64088741dfc452150f6ad1390",
+      "expected_envelope_mm_xyz": [
+        1480.0,
+        670.0,
+        35.0
+      ],
+      "step_bbox_mm_xyz": [
+        1480.0,
+        670.0,
+        35.0
+      ],
+      "evidence_class": "G4_ENVELOPE_FROM_SECONDARY_DATASHEET",
+      "manufacturer": "CSUN",
+      "model": "CSUN165-36M",
+      "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
+      "official_step_url": null,
+      "confidence": "Third-party external dimensions; physical nameplate/revision pending",
+      "not_verified": [
+        "OEM revision",
+        "frame section",
+        "mounting holes",
+        "junction box coordinates",
+        "connectors",
+        "cell layout"
+      ],
+      "selection_status": null,
+      "stage_manifest_dimensions_mm_xyz": null,
+      "orientation_reconciliation_required": false,
+      "orientation_note": null
+    },
+    {
+      "asset_key": "MPPT-001",
+      "file": "02_MPPT_EPEVER_XTRA2210N-XDS2_RECONSTRUCTION.step",
+      "bytes": 247608,
+      "sha256": "530b2b971814e2b05a78b6924511a4ef819b999e431dc78e1c61bb871d3f36f9",
+      "expected_envelope_mm_xyz": [
+        158.0,
+        217.0,
+        56.5
+      ],
+      "step_bbox_mm_xyz": [
+        158.0,
+        217.0,
+        56.5
+      ],
+      "evidence_class": "G2_G4_OEM_FAMILY_DIMENSION_ENVELOPE",
+      "manufacturer": "EPEVER",
+      "model": "XTRA2210N-XDS2",
+      "source_url": "https://www.epever.com/upload/file/2108/XTRA-N-Manual-EN-V4.0%28ETL%29.pdf",
+      "official_step_url": null,
+      "confidence": "XTRA N family envelope; exact XDS2 suffix/revision pending",
+      "not_verified": [
+        "hole coordinates",
+        "terminal pitch/covers",
+        "LCD/control positions",
+        "vents",
+        "RS485 connector"
+      ],
+      "selection_status": null,
+      "stage_manifest_dimensions_mm_xyz": [
+        217.0,
+        158.0,
+        56.5
+      ],
+      "orientation_reconciliation_required": true,
+      "orientation_note": "STEP X=158 width, Y=217 height, Z=56.5 depth; legacy v001 proxy stores X=217,Y=158,Z=56.5. Inspect and explicitly resolve in v004; do not distort source STEP."
+    },
+    {
+      "asset_key": "BESS-BATTERY-001",
+      "file": "03_Battery_LiTech_LP12100GB001_RECONSTRUCTION.step",
+      "bytes": 124734,
+      "sha256": "584cf4d62ec03bece43cbf6fe52f72d9641d802e38107ab51a1ef12d81a20199",
+      "expected_envelope_mm_xyz": [
+        282.0,
+        225.0,
+        225.0
+      ],
+      "step_bbox_mm_xyz": [
+        282.0,
+        225.0,
+        225.0
+      ],
+      "evidence_class": "G4_OEM_PUBLISHED_EXTERNAL_ENVELOPE",
+      "manufacturer": "LiTech Power",
+      "model": "LP12100GB001",
+      "source_url": "https://litechpower.com/es/producto/lifepo4-12v-12-8v-100ah-battery-pack-lp12100gb001/",
+      "official_step_url": null,
+      "confidence": "OEM external envelope; terminal/BMS drawing pending",
+      "not_verified": [
+        "M8 centers/heights",
+        "BMS connector/pinout",
+        "seams/handles/vents",
+        "internal cells"
+      ],
+      "selection_status": null,
+      "stage_manifest_dimensions_mm_xyz": null,
+      "orientation_reconciliation_required": false,
+      "orientation_note": null
+    },
+    {
+      "asset_key": "INVERTER-001",
+      "file": "04_Inverter_EPEVER_IP500-12-Plus_RECONSTRUCTION.step",
+      "bytes": 242816,
+      "sha256": "3447a7d9958dadc865ccedf7383462f5c897ac7716c5762d5363ec23485e7cb5",
+      "expected_envelope_mm_xyz": [
+        286.0,
+        163.5,
+        78.0
+      ],
+      "step_bbox_mm_xyz": [
+        286.0,
+        163.5,
+        78.0
+      ],
+      "evidence_class": "G4_OEM_MANUAL_EXTERNAL_ENVELOPE",
+      "manufacturer": "EPEVER",
+      "model": "IP500-12-Plus",
+      "source_url": "https://www.epever.com/upload/file/2108/IPower-Plus-Manual-EN-V2.1.pdf",
+      "official_step_url": null,
+      "confidence": "OEM manual external dimensions; regional revision pending",
+      "not_verified": [
+        "mounting holes",
+        "fans/vents",
+        "DC/AC terminal coordinates",
+        "RJ45 position"
+      ],
+      "selection_status": null,
+      "stage_manifest_dimensions_mm_xyz": null,
+      "orientation_reconciliation_required": false,
+      "orientation_note": null
+    },
+    {
+      "asset_key": "METER-DC-PV-001",
+      "file": "05A_DC_Meter_PV_Eastron_DCM230_HOLD_RECONSTRUCTION.step",
+      "bytes": 137156,
+      "sha256": "36afe2831d686eb4611d3944191cc21b57e21a5ea857d1fa56644284c6941cc1",
+      "expected_envelope_mm_xyz": [
+        36.0,
+        100.0,
+        63.0
+      ],
+      "step_bbox_mm_xyz": [
+        36.0,
+        100.0,
+        63.0
+      ],
+      "evidence_class": "G4_OEM_CATALOG_FAMILY_ENVELOPE_HOLD",
+      "manufacturer": "Eastron",
+      "model": "DCM230 family / exact SKU HOLD",
+      "source_url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
+      "official_step_url": null,
+      "confidence": "Family enclosure only; exact order code unresolved",
+      "not_verified": [
+        "full SKU",
+        "minimum voltage",
+        "auxiliary wiring",
+        "shunt",
+        "terminal covers",
+        "Modbus map"
+      ],
+      "selection_status": "HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED",
+      "stage_manifest_dimensions_mm_xyz": null,
+      "orientation_reconciliation_required": false,
+      "orientation_note": null
+    },
+    {
+      "asset_key": "METER-DC-BAT-001",
+      "file": "05B_DC_Meter_Battery_Eastron_DCM230_HOLD_RECONSTRUCTION.step",
+      "bytes": 137156,
+      "sha256": "535c6c6b4803dcdd6a74b5e2c7f135d6ab2e59c937aa6eb5a5f0d00d81d13f98",
+      "expected_envelope_mm_xyz": [
+        36.0,
+        100.0,
+        63.0
+      ],
+      "step_bbox_mm_xyz": [
+        36.0,
+        100.0,
+        63.0
+      ],
+      "evidence_class": "G4_OEM_CATALOG_FAMILY_ENVELOPE_HOLD",
+      "manufacturer": "Eastron",
+      "model": "DCM230 family / exact SKU HOLD",
+      "source_url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
+      "official_step_url": null,
+      "confidence": "Family enclosure only; exact order code unresolved",
+      "not_verified": [
+        "full SKU",
+        "minimum voltage",
+        "auxiliary wiring",
+        "shunt",
+        "terminal covers",
+        "Modbus map"
+      ],
+      "selection_status": "HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED",
+      "stage_manifest_dimensions_mm_xyz": null,
+      "orientation_reconciliation_required": false,
+      "orientation_note": null
+    },
+    {
+      "asset_key": "METER-AC-001",
+      "file": "06_AC_Meter_Eastron_SDM120-M_MID_RECONSTRUCTION.step",
+      "bytes": 137097,
+      "sha256": "708eed859313b0baa0cb11343a88f340b7a0c52f9a4f17c79a096a8bdad02963",
+      "expected_envelope_mm_xyz": [
+        18.0,
+        118.0,
+        64.0
+      ],
+      "step_bbox_mm_xyz": [
+        18.0,
+        118.0,
+        64.0
+      ],
+      "evidence_class": "G4_OEM_CATALOG_ENVELOPE_ORDER_CODE_PENDING",
+      "manufacturer": "Eastron",
+      "model": "SDM120-M MID",
+      "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+      "official_step_url": null,
+      "confidence": "Family envelope; exact MID order code/revision pending",
+      "not_verified": [
+        "terminal geometry",
+        "DIN clip",
+        "front panel",
+        "exact MID revision"
+      ],
+      "selection_status": null,
+      "stage_manifest_dimensions_mm_xyz": null,
+      "orientation_reconciliation_required": false,
+      "orientation_note": null
+    },
+    {
+      "asset_key": "DAQ-PCB-001",
+      "file": "07_NG-DAQ-S3-R1_BOARD_CONCEPT.step",
+      "bytes": 210584,
+      "sha256": "8393769b42ab5b6a48060fd884cf6d53c7f33b719edef4d015ffb86ec1d53830",
+      "expected_envelope_mm_xyz": [
+        160.0,
+        110.0,
+        25.0
+      ],
+      "step_bbox_mm_xyz": [
+        160.0,
+        110.0,
+        25.0
+      ],
+      "evidence_class": "G5_CONCEPT_NOT_FROZEN_PCB",
+      "manufacturer": "Nomoyra",
+      "model": "NG-DAQ-S3-R1",
+      "source_url": null,
+      "official_step_url": null,
+      "confidence": "Concept envelope only; no released PCB",
+      "not_verified": [
+        "outline",
+        "holes",
+        "stackup",
+        "MPNs",
+        "connector positions",
+        "power tree",
+        "isolation",
+        "ERC/DRC/DFM"
+      ],
+      "selection_status": null,
+      "stage_manifest_dimensions_mm_xyz": null,
+      "orientation_reconciliation_required": false,
+      "orientation_note": null
+    },
+    {
+      "asset_key": "ESP32-S3-WROOM-1-N16R8",
+      "file": "08_ESP32-S3-WROOM-1-N16R8_PARAMETRIC_PROXY.step",
+      "bytes": 719527,
+      "sha256": "727f7c9bef7bcf9de2758dea66b792d5a0ac09fc31292f597148133ab37b93c6",
+      "expected_envelope_mm_xyz": [
+        18.0,
+        25.5,
+        3.1
+      ],
+      "step_bbox_mm_xyz": [
+        18.0,
+        25.5,
+        3.1
+      ],
+      "evidence_class": "G2_OFFICIAL_DATASHEET_DIMENSIONAL_PROXY_OEM_STEP_AVAILABLE",
+      "manufacturer": "Espressif",
+      "model": "ESP32-S3-WROOM-1-N16R8",
+      "source_url": "https://www.espressif.com/en/products/modules/esp32/esp32-s3-wroom-1",
+      "official_step_url": "https://www.espressif.com/sites/default/files/3dmodel/ESP32-S3-WROOM-1%203D%20Model.STEP",
+      "confidence": "External envelope; proxy not official STEP geometry",
+      "not_verified": [
+        "shield contour/pin coplanarity",
+        "redistribution terms"
+      ],
+      "selection_status": null,
+      "stage_manifest_dimensions_mm_xyz": null,
+      "orientation_reconciliation_required": false,
+      "orientation_note": null
+    },
+    {
+      "asset_key": "LOAD-BANK-001",
+      "file": "09_AC_LoadBank_CONCEPT_ENVELOPE.step",
+      "bytes": 136886,
+      "sha256": "7598c68d7e679c85265acd6af19b9b1da20b0b9b506b015ec2ec37f6e8a93089",
+      "expected_envelope_mm_xyz": [
+        250.0,
+        200.0,
+        150.0
+      ],
+      "step_bbox_mm_xyz": [
+        250.0,
+        200.0,
+        150.0
+      ],
+      "evidence_class": "G5_CONCEPT_NO_BOM_OR_THERMAL_RATING",
+      "manufacturer": "Nomoyra",
+      "model": "RESISTIVE_LOAD_BANK_CONCEPT",
+      "source_url": null,
+      "official_step_url": null,
+      "confidence": "Illustrative envelope only",
+      "not_verified": [
+        "resistor MPN/rating",
+        "duty",
+        "thermal limits",
+        "airflow",
+        "guards",
+        "protection"
+      ],
+      "selection_status": null,
+      "stage_manifest_dimensions_mm_xyz": null,
+      "orientation_reconciliation_required": false,
+      "orientation_note": null
+    },
+    {
+      "asset_key": "MNT-DIN-TS35-400",
+      "file": "10_DIN_TS35x7.5_400mm_LAYOUT_REFERENCE.step",
+      "expected_envelope_mm_xyz": null,
+      "step_bbox_mm_xyz": [
+        35.0,
+        7.5,
+        400.0
+      ],
+      "evidence_class": "G2_STANDARD_PROFILE_WITH_LAYOUT_LENGTH_ASSUMPTION",
+      "manufacturer": "Generic standard profile",
+      "model": "TS35x7.5",
+      "source_url": "https://www.en-standard.eu/bs-en-60715-2017-dimensions-of-low-voltage-switchgear-and-controlgear-standardized-mounting-rails-for-mechanical-support-of-electrical-devices-in-switchgear-and-controlgear-installations/",
+      "confidence": "Nominal profile; 400mm length and formed details are layout assumptions",
+      "not_verified": [
+        "rail MPN",
+        "material",
+        "thickness variant",
+        "cut length"
+      ],
+      "bytes": 43470,
+      "sha256": "1f9a11fc0e84084af7429145187301bc8a5b65c3787c05a9dc26a3c1982f4992"
+    },
+    {
+      "asset_key": "MNT-BACKPLATE-001",
+      "file": "11_NG-DEMO-165_Backplate_1000x900x25_LAYOUT.step",
+      "expected_envelope_mm_xyz": [
+        1000,
+        900,
+        25
+      ],
+      "step_bbox_mm_xyz": [
+        1000.0,
+        900.0,
+        25.0
+      ],
+      "evidence_class": "G5_EXISTING_USD_LAYOUT_ENVELOPE",
+      "manufacturer": "Nomoyra layout study",
+      "model": "InstrumentBackplate",
+      "source_url": null,
+      "confidence": "Inherited v001 layout envelope; not released for fabrication",
+      "not_verified": [
+        "material",
+        "hole pattern",
+        "edge distances",
+        "thickness/material selection"
+      ],
+      "bytes": 63852,
+      "sha256": "86d7bf437dd0a7fed1a600543626cac33a0dcb21444bdb7db78c70a7801d44b6"
+    },
+    {
+      "asset_key": "NG-DEMO-165-ASM-LAYOUT",
+      "file": "12_NG-DEMO-165_Assembly_Layout_Study.step",
+      "expected_envelope_mm_xyz": null,
+      "step_bbox_mm_xyz": [
+        3215.0,
+        1365.0,
+        622.5
+      ],
+      "evidence_class": "G5_LAYOUT_STUDY_ASSEMBLY",
+      "manufacturer": "Nomoyra",
+      "model": "NG-DEMO-165_LAYOUT_STUDY",
+      "source_url": null,
+      "confidence": "v001 translations; not final mechanical mounting layout",
+      "not_verified": [
+        "collision/clearance",
+        "mounting hardware",
+        "cable paths",
+        "service access",
+        "thermal clearances",
+        "electrical separation"
+      ],
+      "bytes": 1539595,
+      "sha256": "4357a29c3e279d3bd365221ff64700794748e276c77e781ef4af999f91a66200"
+    }
+  ],
+  "oem_step_downloads": [
+    {
+      "asset_key": "ESP32-S3-WROOM-1-N16R8",
+      "vendor": "Espressif",
+      "url": "https://www.espressif.com/sites/default/files/3dmodel/ESP32-S3-WROOM-1%203D%20Model.STEP",
+      "status": "OEM STEP listed by vendor; local package contains dimensional proxy until downloaded",
+      "note": "Replace proxy only after checking downloaded file, revision and redistribution terms."
+    }
+  ]
+}

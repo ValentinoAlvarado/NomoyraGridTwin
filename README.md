@@ -1,304 +1,127 @@
-# Omniverse Kit App Template
-
-<p align="center">
-  <img src="readme-assets/kit_app_template_banner.png" width=100% />
-</p>
-
-## :memo: Feature Branch Information
-**This repository is based on a Feature Branch of the Omniverse Kit SDK.** Feature Branches are regularly updated and best suited for testing and prototyping.
-For stable, production-oriented development, please use the [Production Branch of the Kit SDK on NVIDIA GPU Cloud (NGC)](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/omniverse/collections/omniverse_26h1).
-
-[Omniverse Release Information](https://docs.omniverse.nvidia.com/dev-overview/latest/omniverse-releases.html#)
-
-
-## Overview
-
-Welcome to `kit-app-template`, a toolkit designed for developers interested in GPU-accelerated application development within the NVIDIA Omniverse ecosystem. This repository offers streamlined tools and templates to simplify creating high-performance, OpenUSD-based desktop or cloud streaming applications using the Omniverse Kit SDK.
-
-### About Omniverse Kit SDK
-
-The Omniverse Kit SDK enables developers to build immersive 3D applications. Key features include:
-- **Language Support:** Develop with either Python or C++, offering flexibility for various developer preferences.
-- **OpenUSD Foundation:** Utilize the robust Open Universal Scene Description (OpenUSD) for creating, manipulating, and rendering rich 3D content.
-- **GPU Acceleration:** Leverage GPU-accelerated capabilities for high-fidelity visualization and simulation.
-- **Extensibility:** Create specialized extensions that provide dynamic user interfaces, integrate with various systems, and offer direct control over OpenUSD data, making the Omniverse Kit SDK versatile for numerous applications.
-
-### Applications and Use Cases
-
-The `kit-app-template` repository enables developers to create cross-platform applications (Windows and Linux) optimized for desktop use and cloud streaming. Potential use cases include designing and simulating expansive virtual environments, producing high-quality synthetic data for AI training, and building advanced tools for technical analysis and insights. Whether you're crafting engaging virtual worlds, developing comprehensive analysis tools, or creating simulations, this repository, along with the Kit SDK, provides the foundational components required to begin development.
-
-### A Deeper Understanding
-
-The `kit-app-template` repository is designed to abstract complexity, jumpstarting your development with pre-configured templates, tools, and essential boilerplate. For those seeking a deeper understanding of the application and extension creation process, we have provided the following resources:
-
-#### Companion Tutorial
-
-**[Explore the Kit SDK Companion Tutorial](https://docs.omniverse.nvidia.com/kit/docs/kit-app-template/latest/docs/intro.html)**: This tutorial offers detailed insights into the underlying structure and mechanisms, providing a thorough grasp of both the Kit SDK and the development process.
-
-### New Developers
-
-For a beginner-friendly introduction to application development using the Omniverse Kit SDK, see the NVIDIA DLI course:
-
-#### Beginner Tutorial
-
-**[Developing an Omniverse Kit-Based Application](https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+S-OV-11+V1)**: This course offers an accessible introduction to application development (account and login required).
-
-These resources empower developers at all experience levels to fully utilize the `kit-app-template` repository and the Omniverse Kit SDK.
-
-## Table of Contents
-- [Overview](#overview)
-- [Prerequisites and Environment Setup](#prerequisites-and-environment-setup)
-- [Repository Structure](#repository-structure)
-- [Quick Start](#quick-start)
-- [Templates](#templates)
-    - [Applications](#applications)
-    - [Extensions](#extensions)
-- [Tools](#tools)
-- [License](#license)
-- [Additional Resources](#additional-resources)
-- [Contributing](#contributing)
-
-## Prerequisites and Environment Setup
-
-Ensure your system is set up with the following to work with Omniverse Applications and Extensions:
-
-- **Operating System**: Windows 10/11 or Linux (Ubuntu 22.04 or newer)
-
-- **GPU**: NVIDIA RTX capable GPU (RTX 3070 or Better recommended)
-
-- **Driver**: Minimum and recommended - This update requires driver version >=550.54.15 (Linux) or >=551.78 (Windows). Please verify your driver versions before upgrading. Newer versions may work but are not equally validated.
-
-- **Internet Access**: Required for downloading the Omniverse Kit SDK, extensions, and tools.
-
-### Required Software Dependencies
-
-- [**Git**](https://git-scm.com/downloads): For version control and repository management
-
-- **(Windows - C++ Only) Microsoft Visual Studio (2019 or 2022)**: You can install the latest version from [Visual Studio Downloads](https://visualstudio.microsoft.com/downloads/). Ensure that the **Desktop development with C++** workload is selected.  [Additional information on Windows development configuration](readme-assets/additional-docs/windows_developer_configuration.md)
-
-- **(Windows - C++ Only) Windows SDK**: Install this alongside MSVC. You can find it as part of the Visual Studio Installer. [Additional information on Windows development configuration](readme-assets/additional-docs/windows_developer_configuration.md)
-
-- **(Linux) build-essentials**: A package that includes `make` and other essential tools for building applications.  For Ubuntu, install with `sudo apt-get install build-essential`
-
-### Recommended Software
-
-- [**(Linux) Docker**](https://docs.docker.com/engine/install/ubuntu/): For containerized development and deployment. **Ensure non-root users have Docker permissions.**
-
-- [**(Linux) NVIDIA Container Toolkit**](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html): For GPU-accelerated containerized development and deployment. **Installation and Configuring Docker steps are required.**
-
-- [**VSCode**](https://code.visualstudio.com/download) (or your preferred IDE): For code editing and development
-
-
-## Repository Structure
-
-| Directory Item   | Purpose                                                    |
-|------------------|------------------------------------------------------------|
-| .vscode          | VS Code configuration details and helper tasks             |
-| readme-assets/   | Images and additional repository documentation             |
-| templates/       | Template Applications and Extensions.                      |
-| tools/           | Tooling settings and repository specific (local) tools     |
-| .editorconfig    | [EditorConfig](https://editorconfig.org/) file.            |
-| .gitattributes   | Git configuration.                                         |
-| .gitignore       | Git configuration.                                         |
-| LICENSE          | License for the repo.                                      |
-| README.md        | Project information.                                       |
-| premake5.lua     | Build configuration - such as what apps to build.          |
-| repo.bat         | Windows repo tool entry point.                             |
-| repo.sh          | Linux repo tool entry point.                               |
-| repo.toml        | Top level configuration of repo tools.                     |
-| repo_tools.toml  | Setup of local, repository specific tools                  |
-
-## Quick Start
-
-This section guides you through creating your first Kit SDK-based Application using the `kit-app-template` repository. For a more comprehensive explanation of functionality previewed here, reference the following [Tutorial](https://docs.omniverse.nvidia.com/kit/docs/kit-app-template/latest/docs/intro.html) for an in-depth exploration.
-
-### 1. Clone the Repository
-
-Begin by cloning the `kit-app-template` to your local workspace:
-
-#### 1a. Clone
-
-```bash
-git clone https://github.com/NVIDIA-Omniverse/kit-app-template.git
-```
-
-#### 1b. Navigate to Cloned Directory
-
-```bash
-cd kit-app-template
-```
-
-### 2. Create and Configure New Application From Template
-
-Run the following command to initiate the configuration wizard:
-
-**Linux:**
-```bash
-./repo.sh template new
-```
-
-**Windows:**
-```powershell
-.\repo.bat template new
-```
-
-> **NOTE:** If this is your first time running the `template new` tool, you'll be prompted to accept the Omniverse Licensing Terms.
-
-Follow the prompt instructions:
-- **? Select what you want to create with arrow keys ↑↓:** Application
-- **? Select desired template with arrow keys ↑↓:** Kit Base Editor
-- **? Enter name of application .kit file [name-spaced, lowercase, alphanumeric]:** [set application name]
-- **? Enter application_display_name:** [set application display name]
-- **? Enter version:** [set application version]
-
-  Application [application name] created successfully in [path to project]/source/apps/[application name]
-
-- **? Do you want to add application layers?** No
-
-#### Explanation of Example Selections
-
-• **`.kit` file name:** This file defines the application according to Kit SDK guidelines. The file name should be lowercase and alphanumeric to remain compatible with Kit’s conventions.
-
-• **display name:** This is the application name users will see. It can be any descriptive text.
-
-• **version:** The version number of the application. While you can use any format, semantic versioning (e.g., 0.1.0) is recommended for clarity and consistency.
-
-• **application layers:** These optional layers add functionality for features such as streaming to web browsers. For this quick-start, we skip adding layers, but choosing “yes” would let you enable and configure streaming capabilities.
-
-### 3. Build
-
-Build your new application with the following command:
-
-
-**Linux:**
-```bash
-./repo.sh build
-```
-**Windows:**
-```powershell
-.\repo.bat build
- ```
-
-A successful build will result in the following message:
+# Nomoyra Grid Twin
+
+**Plataforma de gemelo digital energético, simulación y gestión supervisada de energía.**
+
+Nomoyra Grid Twin integra activos energéticos físicos, adquisición de datos, modelos físicos y predictivos, escenarios, visualización 3D y supervisión de BESS/PCS. La arquitectura separa los datos operativos del canal de comandos y mantiene la autoridad de seguridad local en los controladores OEM.
+
+> **Estado del repositorio:** desarrollo activo. Este repositorio contiene la base NVIDIA Omniverse Kit, una escena OpenUSD inicial y un cliente de streaming WebRTC integrado. La arquitectura objetivo está documentada; no debe interpretarse como prueba de que todos los servicios, gemelos, conexiones físicas o comandos estén implementados.
+
+## Alcance del producto
+
+- Inventario semántico de sites, activos, dispositivos y señales.
+- Adquisición de telemetría con calidad, procedencia y trazabilidad temporal.
+- Gemelos digitales de PV, PCS/inversor, BESS/batería, interfaz BMS, cargas, adquisición, control supervisado y sistema energético.
+- Modelo físico FV existente y forecasting probabilístico como artefactos separados, sujetos a auditoría e integración.
+- Balance energético, estimación, validación, escenarios y optimización.
+- Control supervisado BESS/PCS con autorización, restricciones, interlocks, expiración, feedback y auditoría.
+- Dos runtimes 3D: Omniverse Kit/OpenUSD para ingeniería y alta fidelidad; Babylon.js/GLB para visualización web ligera. WebRTC se reserva para streaming remoto de una sesión Kit.
+
+## Principios arquitectónicos no negociables
+
+1. **NMY-PA-001 está retirado.** No reutilizar su PCB, firmware, topología, aislamiento, microcontrolador ni selección de componentes. El nuevo bloque se denomina *Measurement & Acquisition Subsystem* y se define desde requisitos; aún no tiene SKU ni BOM aprobados.
+2. **Control supervisado es una decisión arquitectónica, no una capacidad física ya habilitada.** La opción B requiere manual OEM, mapa de registros/protocolo, permisos, límites, interlocks, expiración, ACK, feedback y pruebas HIL/FAT/SAT.
+3. Las protecciones locales del BMS y del controlador PCS permanecen bajo autoridad OEM. Nomoyra no las sustituye ni las puentea.
+4. React, WebRTC y Omniverse no acceden directamente a actuadores. Las solicitudes pasan por API, Command Service y Edge Command Adapter autorizados.
+5. Telemetría y comandos son planos separados. MQTT transporta eventos/telemetría; WebRTC transmite una sesión 3D; ninguno sustituye al otro.
+6. El modelo físico FV y AutoGluon-TimeSeries se mantienen separados. No introducir `pvlib` ni reemplazar modelos existentes sin auditoría comparativa.
+7. El perfil inicial off-grid y el perfil conectado a red son configuraciones distintas. No mezclar sus topologías ni ecuaciones.
+8. Una escena CAD/USD estática es geometría L0, no un gemelo digital sincronizado por sí sola.
+
+## Estado de implementación conocido
+
+| Área | Evidencia en el repositorio | Estado |
+|---|---|---|
+| Omniverse Kit | Aplicaciones `.kit` y escena `.usda` inicial | Base presente; extensiones de producto por auditar |
+| Streaming web | React + TypeScript + `@nvidia/ov-web-rtc` | Cliente integrado; prueba local Kit → Chrome e interacción de cámara reportada; reconexión y pérdida de red pendientes |
+| Frontend de producto | `apps/platform-web`: consola React/TypeScript read-only, login OIDC Authorization Code + PKCE genérico, scopes de site, inventario y mediciones | Typecheck/build CI OK Windows + Ubuntu; configuración de IdP real y browser E2E pendientes |
+| Backend y API | Platform API con registros Site/Asset/Device/Signal y eventos de medición normalizados; JWT RS256, SQLAlchemy, Alembic, PostgreSQL RLS y roles separados | Primer vertical slice; migración local `nomoyra_grid_twin_dev` hasta `0003_tenant_integrity_rls`; smoke test runtime local PASS; CI PostgreSQL valida aislamiento, DDL denial y suite de integración. IdP real y despliegue pendientes |
+| Edge Acquisition | Simulación + ESP32-S3/DS18B20 por USB JSONL, outbox SQLite, MQTT 5/QoS 1 y consumidor tenant-scoped con JWT | CI Edge 24/24 Windows + Ubuntu; firmware ESP32-S3 compila en PlatformIO; adquisición física, driver eléctrico Modbus/CAN y commissioning pendientes |
+| Twin Core / System Energy | Kernel de balance perfil-aware v0.1 con estados BALANCED/DEGRADED/IMBALANCED/INCOMPLETE; CI 9/9 en Windows y Ubuntu | Sin parámetros físicos hardcodeados; calibración y conexión a señales reales pendientes |
+| Weather Ingestion | Adaptador Open-Meteo: GHI satelital como ESTIMATED y variables meteo NWP como FORECAST; CLI JSON snapshot separado de MeasurementEvent | CI 5/5 Windows + Ubuntu; consulta live por coordenadas de sitio y benchmark contra ERA5-Land/AutoGluon aún pendientes |
+| Modelos FV/forecast | Declarados en documentación y manuscrito | Código/artefactos del modelo no están en el árbol actual de esta rama; auditoría/integración pendientes; no se reemplaza el baseline ERA5-Land/AutoGluon |
+| Supervisión BESS/PCS | Decisión de arquitectura | Implementación física no verificada |
+| Instrumentación | NMY-PA-001 retirado; nuevo M&A por requisitos | Diseño y selección pendientes |
+
+## Estructura del repositorio
 
 ```text
-BUILD (RELEASE) SUCCEEDED (Took XX.XX seconds)
+NomoyraGridTwin/
+├── source/                       # Aplicaciones y configuración NVIDIA Kit
+├── assets/scenes/                # Escenas OpenUSD
+├── apps/
+│   ├── platform-web/             # Consola operativa de producto (read-only)
+│   └── omniverse-streaming/      # Cliente React/WebRTC del runtime Kit
+├── tools/                        # Toolchain Repo/Packman de Kit
+├── templates/                    # Plantillas Kit
+├── docs/
+│   ├── architecture/             # Arquitectura, decisiones y contratos
+│   ├── engineering/              # Roadmap, hardware y captura de datos
+│   └── development/              # Guías de desarrollo
+└── diagrams/architecture/        # Fuentes PlantUML vigentes
 ```
 
- If you experience issues related to build, please see the [Usage and Troubleshooting](readme-assets/additional-docs/usage_and_troubleshooting.md) section for additional information.
+El frontend `apps/platform-web` ya contiene una primera consola de consulta para inventario, estado y telemetría, con soporte OIDC Authorization Code + PKCE genérico; aún requiere configuración del IdP real y validación local del propietario. Twin Core sólo dispone del kernel inicial de balance energético; PCS/BESS/Load, Command Service y despliegue reproducible siguen pendientes. Edge puede reenviar por MQTT a Platform API con un JWT real de gateway; hardware real y broker de producción siguen pendientes. `services/platform-api` y `packages/contracts` ya contienen el primer corte funcional y sus contratos, pero no representan la plataforma completa.
 
+## Ejecutar la consola de producto
 
-### 4. Launch
+La consola principal de lectura es independiente de WebRTC/Omniverse. Desde la raíz:
 
-Initiate your newly created application using:
-
-**Linux:**
-```bash
-./repo.sh launch
-```
-**Windows:**
 ```powershell
-.\repo.bat launch
+cd apps/platform-web
+Copy-Item .env.example .env
+npm install
+npm run build
+npm run dev
 ```
 
-**? Select with arrow keys which App would you like to launch:** [Select the created editor application]
+Abre `http://127.0.0.1:5173`. La API local en `APP_ENV=development` permite CORS sólo desde `localhost:5173` y `127.0.0.1:5173`. En otros entornos, define `CORS_ALLOWED_ORIGINS` con orígenes exactos, separados por comas; no uses `*` con bearer authentication.
 
-![Kit Base Editor Image](readme-assets/kit_base_editor.png)
+La consola requiere un token RS256 válido emitido por el IdP. OIDC Authorization Code + PKCE genérico está implementado: configura authority, client_id y redirect URI en `.env`. El access token sólo vive en memoria; sessionStorage se usa únicamente para el estado temporal/code verifier del redirect. El modo manual es fallback de desarrollo cuando OIDC no está configurado. No introduzcas tokens, client secrets ni private keys en variables `VITE_*`.
 
+## Ejecutar el cliente de streaming
 
-> **NOTE:** The initial startup may take 5 to 8 minutes as shaders compile for the first time. After initial shader compilation, startup time will reduce dramatically
+Requisitos declarados por el módulo: Node.js 20 o superior, npm 10 o superior, Chromium y una aplicación Omniverse Kit configurada para streaming.
 
-## Templates
+En PowerShell:
 
-`kit-app-template` features an array of configurable templates for `Extensions` and `Applications`, catering to a range of desired development starting points from minimal to feature rich.
+```powershell
+cd apps/omniverse-streaming
+Copy-Item .env.example .env
+npm ci
+npm test
+npm run build
+npm run dev
+```
 
-### Applications
+Antes de abrir el navegador, inicia la aplicación Kit configurada para streaming y comprueba que el servidor de señalización sea accesible desde el equipo donde se ejecuta el navegador.
 
-Begin constructing Omniverse Applications using these templates
+Configura `VITE_OMNI_SIGNALING_SERVER` en el archivo `.env`. En desarrollo, el cliente usa `127.0.0.1` como valor local predeterminado. En compilación de producción, la dirección debe declararse explícitamente. Las variables `VITE_*` se incorporan al bundle del navegador: no guardes credenciales ni secretos en ellas.
 
-- **[Kit Service](./templates/apps/kit_service)**: The minimal definition of an Omniverse Kit SDK based service. This template is useful for creating headless services leveraging Omniverse Kit functionality.
+## Documentación de arquitectura
 
-- **[Kit Base Editor](./templates/apps/kit_base_editor/)**: A minimal template application for loading, manipulating and rendering OpenUSD content from a graphical interface.
+- [Arquitectura objetivo y límites de implementación](docs/architecture/README.md)
+- [Registro de decisiones arquitectónicas](docs/architecture/decision-register.md)
+- [Perfiles físicos y niveles de madurez de gemelos](docs/architecture/system-profiles-and-digital-twins.md)
+- [Contratos de datos canónicos](docs/architecture/data-contracts.md)
+- [Requisitos del Measurement & Acquisition Subsystem](docs/architecture/measurement-acquisition-requirements.md)
+- [Control supervisado BESS/PCS](docs/architecture/supervisory-control.md)
+- [Estado de implementación y evidencia](docs/architecture/implementation-status.md)
+- [Plan maestro de ejecución de ingeniería, software y hardware](docs/engineering/implementation-roadmap.md)
+- [Hoja de captura de sitio, equipos y puntos de medición](docs/engineering/site-and-equipment-data-capture.md)
+- [Desarrollo del cliente Omniverse Streaming](docs/development/omniverse-streaming.md)
+- [Desarrollo del Edge Acquisition Runtime](docs/development/edge-runtime.md)
+- [Estrategia de fuentes meteorológicas](docs/engineering/weather-data-source-strategy.md)
+- [Firmware ESP32-S3 de adquisición](services/esp32-node/README.md)
+- [Adaptador Open-Meteo](services/weather-ingestion/README.md)
+- [Contrato de telemetría Edge/MQTT](docs/engineering/edge-telemetry-interface.md)
+- [Twin Core — System Energy Balance](services/twin-core/README.md)
+- [Plan del nodo embebido e instrumentación](docs/engineering/embedded-node-and-instrumentation-plan.md)
+- [Desarrollo de Platform Web](docs/development/platform-web.md)
+- [Diagrama de contexto](diagrams/architecture/nomoyra-system-context.puml)
+- [Diagrama de planos de datos y comandos](diagrams/architecture/nomoyra-data-and-command-planes.puml)
 
-- **[USD Composer](./templates/apps/usd_composer)**: A template application for authoring complex OpenUSD scenes, such as configurators.
+La referencia de arquitectura utilizada es **NG-ARCH-REV-001, revisión 0.1, 29-11-2026**. Es una arquitectura objetivo pendiente de revisión formal y de verificación integral del código, equipo OEM y sistema físico. No constituye liberación de compra, diseño eléctrico para construcción ni certificación.
 
-- **[USD Explorer](./templates/apps/usd_explorer)**: A template application for exploring and collaborating on large Open USD scenes.
+## Licencias
 
-- **[USD Viewer](./templates/apps/usd_viewer)**: A viewport-only template application that can be easily streamed and interacted with remotely, well-suited for streaming content to web pages.
-
-### Extensions
-
-Enhance Omniverse capabilities with extension templates:
-
-- **[Basic Python](./templates/extensions/basic_python)**: The minimal definition of an Omniverse Python Extension.
-
-- **[Python UI](./templates/extensions/python_ui)**: An extension that provides an easily extendable Python-based user interface.
-
-- **[Basic C++](./templates/extensions/basic_cpp)**: The minimal definition of an Omniverse C++ Extension.
-
-- **[Basic C++ w/ Python Bindings](./templates/extensions/basic_python_binding)**: The minimal definition of an Omniverse C++ Extension that also exposes a Python interface via Pybind11.
-
-   **Note for Windows C++ Developers** : This template requires `"platform:windows-x86_64".enabled` and `link_host_toolchain` within the `repo.toml` file be set to `true`. For additional C++ configuration information [see here](readme-assets/additional-docs/windows_developer_configuration.md).
-
-
-## Application Streaming
-
-The Omniverse Platform supports streaming Kit-based applications directly to a web browser. You can either manage your own deployment or use an NVIDIA-managed service:
-
-### Self-Managed
-- **Omniverse Kit App Streaming :** A reference implementation on GPU-enabled Kubernetes clusters for complete control over infrastructure and scalability.
-
-### NVIDIA-Managed
-- **NVIDIA Cloud Functions (NVCF):** Offloads hardware, streaming, and network complexities for secure, large scale deployments.
-
-[Configuring and packaging streaming-ready Kit applications](readme-assets/additional-docs/kit_app_streaming_config.md)
-
-### Deploying to NVIDIA DGX Cloud (DGXC)
-
-> ⚠️ **Planning to deploy on DGX Cloud?**
-> Applications deployed on NVIDIA DGX Cloud via NVCF need NVCF-compatible streaming configuration. The **NVCF Streaming** layer provides this out of the box, or you can create your own custom layer. Add layers during `template new` or later with `./repo.sh template modify` (Linux) or `.\repo.bat template modify` (Windows). Standard streaming configurations are not DGXC-compatible.
-
-See the [DGXC Deployment Guide](readme-assets/additional-docs/dgxc_nvcf_deployment.md) for configuration details and the [public DGXC documentation](https://docs.omniverse.nvidia.com/omniverse-dgxc/latest/) for deployment steps.
-
-
-## Tools
-
-The Kit SDK includes a suite of tools to aid in the development, testing, and deployment of your projects. For a more detailed overview of available tooling, see the [Kit SDK Tooling Guide](readme-assets/additional-docs/kit_app_template_tooling_guide.md).
-
-Here's a brief overview of some key tools:
-
-- **Help (`./repo.sh -h` or `.\repo.bat -h`):** Provides a list of available tools and their descriptions.
-
-- **Template Creation (`./repo.sh template` or `.\repo.bat template`):** Assists in starting a new project by generating a scaffold from a template application or extension.
-
-- **Build (`./repo.sh build` or `.\repo.bat build`):** Compiles your applications and extensions, preparing them for launch.
-
-- **Launch (`./repo.sh launch`or`.\repo.bat launch`):** Starts your compiled application or extension.
-
-- **Testing (`./repo.sh test` or `.\repo.bat test`):** Facilitates the execution of test suites for your extensions, ensuring code quality and functionality. See [Testing Applications and Extensions](readme-assets/additional-docs/testing_apps_and_extensions.md) for a detailed guide.
-
-- **Packaging (`./repo.sh package` or `.\repo.bat package`):** Aids in packaging your application for distribution, making it easier to share or deploy in cloud environments.
-
-## Governing Terms
-The software and materials are governed by the [NVIDIA Software License Agreement](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/) and the [Product-Specific Terms for NVIDIA Omniverse](https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-omniverse/).
-
-## Data Collection
-The Omniverse Kit SDK collects anonymous usage data to help improve software performance and aid in diagnostic purposes. Rest assured, no personal information such as user email, name or any other field is collected.
-
-To learn more about what data is collected, how we use it and how you can change the data collection setting [see details page](readme-assets/additional-docs/data_collection_and_use.md).
-
-
-## Additional Resources
-
-- [Kit SDK Companion Tutorial](https://docs.omniverse.nvidia.com/kit/docs/kit-app-template/latest/docs/intro.html)
-
-- [Usage and Troubleshooting](readme-assets/additional-docs/usage_and_troubleshooting.md)
-
-- [Developer Bundle Extensions](readme-assets/additional-docs/developer_bundle_extensions.md)
-
-- [Omniverse Kit SDK Manual](https://docs.omniverse.nvidia.com/kit/docs/kit-manual/latest/index.html)
-
-
-## Contributing
-
-We provide this source code as-is and are currently not accepting outside contributions.
+La base Kit/Omniverse y el cliente WebRTC incorporan componentes y avisos de terceros. Revisa `LICENSE`, `PRODUCT_TERMS_OMNIVERSE`, `apps/omniverse-streaming/LICENSE.txt` y las licencias de dependencias antes de redistribuir o desplegar. No elimines avisos de copyright ni supongas que todo el repositorio comparte una única licencia.

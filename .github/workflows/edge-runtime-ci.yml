@@ -1,0 +1,41 @@
+name: Edge Runtime CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/architecture-baseline-v0.2
+    paths:
+      - "services/edge-runtime/**"
+      - "packages/contracts/schemas/**"
+      - ".github/workflows/edge-runtime-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "services/edge-runtime/**"
+      - "packages/contracts/schemas/**"
+      - ".github/workflows/edge-runtime-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Edge Runtime dependencies
+        run: python -m pip install -r services/edge-runtime/requirements-dev.txt
+      - name: Run Edge Runtime tests
+        env:
+          PYTHONPATH: services/edge-runtime
+        run: python -m pytest services/edge-runtime/tests -q

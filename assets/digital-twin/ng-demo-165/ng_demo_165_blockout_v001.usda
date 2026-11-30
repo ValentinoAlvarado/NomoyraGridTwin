@@ -1,0 +1,238 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 0.01
+    upAxis = "Y"
+)
+
+def Xform "World"
+{
+    custom string nomoyra:systemProfile = "NG-DEMO-165"
+    custom string nomoyra:assetPackage = "NG-DEMO-165-USD-BLOCKOUT-001"
+    custom string nomoyra:geometryStatus = "CONCEPTUAL_VISUAL_BLOCKOUT"
+    custom string nomoyra:warning = "Envelope blockout only. Not manufacturer CAD or fabrication geometry. Stage units are centimetres. The two Eastron meter prims are historical envelope proxies; exact DCM230 family order code and voltage measurement range remain on hold pending written OEM confirmation."
+
+    def Scope "Environment"
+    {
+        def Cube "LayoutFloor"
+        {
+            double size = 1
+            color3f[] primvars:displayColor = [(0.22, 0.24, 0.27)]
+            uniform token primvars:displayColor:interpolation = "constant"
+            double3 xformOp:scale = (280, 2.5, 180)
+            double3 xformOp:translate = (0, -1.5, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "InstrumentBackplate"
+        {
+            double size = 1
+            color3f[] primvars:displayColor = [(0.72, 0.74, 0.76)]
+            uniform token primvars:displayColor:interpolation = "constant"
+            double3 xformOp:scale = (100, 90, 2.5)
+            double3 xformOp:translate = (78, 80, 8)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+
+    def Scope "Assets"
+    {
+        def Xform "PV_Module_Csun165_36M"
+        {
+            custom string nomoyra:assetKey = "PV-MODULE-001"
+            custom string nomoyra:manufacturer = "CSUN"
+            custom string nomoyra:model = "CSUN165-36M"
+            custom string nomoyra:role = "PV_MODULE"
+            custom string nomoyra:geometryStatus = "REFERENCE_ENVELOPE_NON_PRIMARY_SOURCE"
+            custom float3 nomoyra:dimensionsMm = (1480, 670, 35)
+            custom string nomoyra:assetId = "UNREGISTERED"
+            double3 xformOp:translate = (-105, 34, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            def Cube "Envelope"
+            {
+                double size = 1
+                color3f[] primvars:displayColor = [(0.08, 0.19, 0.25)]
+                uniform token primvars:displayColor:interpolation = "constant"
+                double3 xformOp:scale = (148, 67, 3.5)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def Xform "MPPT_EPEVER_XTRA2210N_XDS2"
+        {
+            custom string nomoyra:assetKey = "MPPT-001"
+            custom string nomoyra:manufacturer = "EPEVER"
+            custom string nomoyra:model = "XTRA2210N-XDS2"
+            custom string nomoyra:role = "PV_CHARGE_CONTROLLER"
+            custom string nomoyra:geometryStatus = "DATASHEET_ENVELOPE"
+            custom float3 nomoyra:dimensionsMm = (217, 158, 56.5)
+            custom string nomoyra:assetId = "UNREGISTERED"
+            double3 xformOp:translate = (52, 100, 13)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            def Cube "Envelope"
+            {
+                double size = 1
+                color3f[] primvars:displayColor = [(0.13, 0.36, 0.24)]
+                uniform token primvars:displayColor:interpolation = "constant"
+                double3 xformOp:scale = (21.7, 15.8, 5.65)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def Xform "Battery_LiTech_LP12100GB001"
+        {
+            custom string nomoyra:assetKey = "BESS-BATTERY-001"
+            custom string nomoyra:manufacturer = "LiTech Power"
+            custom string nomoyra:model = "LP12100GB001"
+            custom string nomoyra:role = "LFP_BATTERY_WITH_BMS"
+            custom string nomoyra:geometryStatus = "MANUFACTURER_PRODUCT_ENVELOPE"
+            custom float3 nomoyra:dimensionsMm = (282, 225, 225)
+            custom string nomoyra:assetId = "UNREGISTERED"
+            double3 xformOp:translate = (76, 12, -20)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            def Cube "Envelope"
+            {
+                double size = 1
+                color3f[] primvars:displayColor = [(0.25, 0.29, 0.33)]
+                uniform token primvars:displayColor:interpolation = "constant"
+                double3 xformOp:scale = (28.2, 22.5, 22.5)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def Xform "Inverter_EPEVER_IP500_12_Plus"
+        {
+            custom string nomoyra:assetKey = "INVERTER-001"
+            custom string nomoyra:manufacturer = "EPEVER"
+            custom string nomoyra:model = "IP500-12-Plus"
+            custom string nomoyra:role = "OFFGRID_INVERTER"
+            custom string nomoyra:geometryStatus = "MANUFACTURER_MANUAL_ENVELOPE"
+            custom float3 nomoyra:dimensionsMm = (286, 163.5, 78)
+            custom string nomoyra:assetId = "UNREGISTERED"
+            double3 xformOp:translate = (92, 43, 15)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            def Cube "Envelope"
+            {
+                double size = 1
+                color3f[] primvars:displayColor = [(0.18, 0.20, 0.23)]
+                uniform token primvars:displayColor:interpolation = "constant"
+                double3 xformOp:scale = (28.6, 16.35, 7.8)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def Xform "DC_Meter_PV_Eastron_DCM230_2"
+        {
+            custom string nomoyra:assetKey = "METER-DC-PV-001"
+            custom string nomoyra:manufacturer = "Eastron"
+            custom string nomoyra:model = "DCM230-2"
+            custom string nomoyra:role = "DC_ENERGY_METER_CANDIDATE"
+            custom string nomoyra:selectionStatus = "HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED"
+            custom bool nomoyra:activeInSystem = false
+            custom bool nomoyra:includedInCandidateConfiguration = true
+            custom string nomoyra:candidateVariant = "DCM230-2 standard DC auxiliary variant described in 2024 series datasheet; exact full order code pending"
+            custom string nomoyra:warning = "2024 DCM230 series datasheet specifies DCM230-2 DC auxiliary supply 9-40V and voltage measurement 5-1000V DC; 2025 DCM230-2-150 manual lists 100-1000V. Exact SKU/revision must be confirmed by Eastron before purchase or wiring."
+            custom string nomoyra:geometryStatus = "LEGACY_ENVELOPE_VARIANT_NOT_CONFIRMED"
+            custom float3 nomoyra:dimensionsMm = (36, 100, 63)
+            custom string nomoyra:assetId = "UNREGISTERED"
+            double3 xformOp:translate = (34, 132, 13)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            def Cube "Envelope"
+            {
+                double size = 1
+                color3f[] primvars:displayColor = [(0.86, 0.88, 0.89)]
+                uniform token primvars:displayColor:interpolation = "constant"
+                double3 xformOp:scale = (3.6, 10, 6.3)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def Xform "DC_Meter_Battery_Eastron_DCM230_2"
+        {
+            custom string nomoyra:assetKey = "METER-DC-BAT-001"
+            custom string nomoyra:manufacturer = "Eastron"
+            custom string nomoyra:model = "DCM230-2"
+            custom string nomoyra:role = "DC_ENERGY_METER_CANDIDATE"
+            custom string nomoyra:selectionStatus = "HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED"
+            custom bool nomoyra:activeInSystem = false
+            custom bool nomoyra:includedInCandidateConfiguration = true
+            custom string nomoyra:candidateVariant = "DCM230-2 standard DC auxiliary variant described in 2024 series datasheet; exact full order code pending"
+            custom string nomoyra:warning = "2024 DCM230 series datasheet specifies DCM230-2 DC auxiliary supply 9-40V and voltage measurement 5-1000V DC; 2025 DCM230-2-150 manual lists 100-1000V. Exact SKU/revision must be confirmed by Eastron before purchase or wiring."
+            custom string nomoyra:geometryStatus = "LEGACY_ENVELOPE_VARIANT_NOT_CONFIRMED"
+            custom float3 nomoyra:dimensionsMm = (36, 100, 63)
+            custom string nomoyra:assetId = "UNREGISTERED"
+            double3 xformOp:translate = (42, 132, 13)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            def Cube "Envelope"
+            {
+                double size = 1
+                color3f[] primvars:displayColor = [(0.80, 0.83, 0.85)]
+                uniform token primvars:displayColor:interpolation = "constant"
+                double3 xformOp:scale = (3.6, 10, 6.3)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def Xform "AC_Meter_Eastron_SDM120_M_MID"
+        {
+            custom string nomoyra:assetKey = "METER-AC-001"
+            custom string nomoyra:manufacturer = "Eastron"
+            custom string nomoyra:model = "SDM120-M MID"
+            custom string nomoyra:role = "AC_ENERGY_METER"
+            custom string nomoyra:geometryStatus = "CATALOG_ENVELOPE_VARIANT_CHECK_REQUIRED"
+            custom float3 nomoyra:dimensionsMm = (18, 118, 64)
+            custom string nomoyra:assetId = "UNREGISTERED"
+            double3 xformOp:translate = (51, 130, 13)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            def Cube "Envelope"
+            {
+                double size = 1
+                color3f[] primvars:displayColor = [(0.91, 0.92, 0.93)]
+                uniform token primvars:displayColor:interpolation = "constant"
+                double3 xformOp:scale = (1.8, 11.8, 6.4)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def Xform "DAQ_PCB_NG_DAQ_S3_R1"
+        {
+            custom string nomoyra:assetKey = "DAQ-PCB-001"
+            custom string nomoyra:manufacturer = "Nomoyra"
+            custom string nomoyra:model = "NG-DAQ-S3-R1"
+            custom string nomoyra:role = "CUSTOM_EMBEDDED_DATA_ACQUISITION_PCB"
+            custom string nomoyra:geometryStatus = "CONCEPTUAL_PLACEHOLDER_NOT_A_PCB_OUTLINE"
+            custom float3 nomoyra:dimensionsMm = (160, 110, 25)
+            custom string nomoyra:assetId = "UNREGISTERED"
+            double3 xformOp:translate = (83, 112, 13)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            def Cube "Envelope"
+            {
+                double size = 1
+                color3f[] primvars:displayColor = [(0.10, 0.34, 0.19)]
+                uniform token primvars:displayColor:interpolation = "constant"
+                double3 xformOp:scale = (16, 11, 2.5)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def Xform "LoadBank_Resistive_Prototype"
+        {
+            custom string nomoyra:assetKey = "LOAD-BANK-001"
+            custom string nomoyra:manufacturer = "Nomoyra"
+            custom string nomoyra:model = "RESISTIVE_LOAD_BANK_CONCEPT"
+            custom string nomoyra:role = "AC_TEST_LOAD"
+            custom string nomoyra:geometryStatus = "CONCEPTUAL_PLACEHOLDER"
+            custom float3 nomoyra:dimensionsMm = (250, 200, 150)
+            custom string nomoyra:assetId = "UNREGISTERED"
+            double3 xformOp:translate = (130, 12, -5)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            def Cube "Envelope"
+            {
+                double size = 1
+                color3f[] primvars:displayColor = [(0.44, 0.29, 0.12)]
+                uniform token primvars:displayColor:interpolation = "constant"
+                double3 xformOp:scale = (25, 20, 15)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+    }
+}

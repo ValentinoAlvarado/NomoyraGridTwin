@@ -1,0 +1,314 @@
+@startuml Nomoyra_Grid_Architecture
+' ================================================================
+' NOMOYRA GRID | UML Component Architecture
+' Baseline: Documento Maestro de Arquitectura Técnica y Producto v0.1
+' Scope: first off-grid demonstrator + hybrid digital-twin platform
+' ================================================================
+
+left to right direction
+skinparam backgroundColor #F8FAFC
+skinparam shadowing false
+skinparam linetype ortho
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam defaultTextAlignment center
+skinparam ArrowColor #475569
+skinparam ArrowFontColor #334155
+skinparam ArrowThickness 1.15
+skinparam nodesep 32
+skinparam ranksep 48
+skinparam roundcorner 8
+
+skinparam package {
+  BorderColor #94A3B8
+  FontColor #0F172A
+  FontStyle bold
+}
+skinparam component {
+  BorderColor #2563EB
+  BackgroundColor #DBEAFE
+  FontColor #1E3A8A
+}
+skinparam database {
+  BorderColor #B45309
+  BackgroundColor #FEF3C7
+  FontColor #78350F
+}
+skinparam node {
+  BorderColor #64748B
+  BackgroundColor #F1F5F9
+  FontColor #0F172A
+}
+skinparam queue {
+  BorderColor #0F766E
+  BackgroundColor #CCFBF1
+  FontColor #134E4A
+}
+skinparam artifact {
+  BorderColor #7C3AED
+  BackgroundColor #EDE9FE
+  FontColor #4C1D95
+}
+skinparam cloud {
+  BorderColor #0F766E
+  BackgroundColor #CFFAFE
+  FontColor #164E63
+}
+skinparam actor {
+  BorderColor #334155
+  FontColor #0F172A
+}
+skinparam note {
+  BorderColor #D97706
+  BackgroundColor #FFFBEB
+  FontColor #78350F
+}
+
+actor "Ingeniero / operador" as A_ENGINEER
+actor "Usuario doméstico" as A_HOME
+
+package "NOMOYRA GRID | GEMELO DIGITAL HÍBRIDO" as SYSTEM #EFF6FF {
+
+  package "1 · PLANTA FÍSICA | OT" as OT #ECFDF5 {
+    node "Microrred fotovoltaica aislada\n(topología y dimensionamiento por cerrar)" as PLANT #D1FAE5 {
+      component "Generación\nfotovoltaica" as PV #BBF7D0
+      component "Conversión /\ncontrol de carga" as CHARGER #BBF7D0
+      component "Inversor\noff-grid" as INVERTER #BBF7D0
+      component "Batería + BMS" as BATTERY #BBF7D0
+      component "Distribución\ny cargas" as LOADS #BBF7D0
+      component "Medidores y\nsensores ambientales" as METERS #BBF7D0
+      component "NMY-PA-001\nESP32 + ADE7758" as NMYPA #BBF7D0
+      component "Protecciones\neléctricas" as PROTECTION #BBF7D0
+    }
+  }
+
+  package "2 · ADQUISICIÓN EDGE" as EDGE #F0FDFA {
+    node "Gateway industrial / computador edge" as EDGE_NODE #CCFBF1 {
+      component "Adaptador\nModbus RTU / TCP" as MODBUS #99F6E4
+      component "Adaptador OPC UA\n(si el equipo lo ofrece)" as OPCUA #99F6E4
+      component "Adaptador de I/O\nanalógica / digital / pulsos" as IO_ADAPTER #99F6E4
+      component "Normalización\nde unidades y esquema" as NORMALIZER #99F6E4
+      component "Validación de límites\ny calidad del dato" as QUALITY #99F6E4
+      component "Buffer local + reloj\n+ watchdog + logs" as BUFFER #99F6E4
+      component "Publicador\nMQTT 5.0" as PUBLISHER #99F6E4
+    }
+  }
+
+  package "3 · PLATAFORMA DE DATOS Y SERVICIOS" as DATA #EFF6FF {
+    queue "Eclipse Mosquitto\nMQTT 5.0 Broker" as MQTT #CCFBF1
+
+    package "Backend modular | Python + FastAPI" as BACKEND #DBEAFE {
+      component "Ingesta MQTT\n+ validación de esquema" as INGEST #BFDBFE
+      component "API HTTPS REST\n(OpenAPI)" as API #BFDBFE
+      component "Identidad, RBAC\ny auditoría" as IAM #BFDBFE
+      component "Gestión de sites,\nactivos y configuración" as ASSETS #BFDBFE
+      component "Servicio de telemetría\ne históricos" as TELEMETRY #BFDBFE
+      component "Canal de eventos\nWebSocket / SSE" as STREAM #BFDBFE
+    }
+
+    database "PostgreSQL 17\nnomoyra_grid_twin" as DB #FEF3C7
+  }
+
+  package "4 · TWIN CORE | MODELOS Y ESCENARIOS" as TWIN #F5F3FF {
+    component "Twin Core\nEstado versionado por site / asset" as TWINCORE #DDD6FE
+    component "Estimador de estado\ny balance energético" as ESTIMATOR #DDD6FE
+    component "Comparador\nmedido vs. calculado\n(residuales y calidad)" as VALIDATOR #DDD6FE
+    component "Forecast Service\nAutoGluon + pvlib-python" as FORECAST #DDD6FE
+    component "Scenario Engine\nparámetros virtuales y resultados" as SCENARIO #DDD6FE
+    component "Adaptador de simulación\ny orquestación FMI / FMU" as SIM_ADAPTER #DDD6FE
+  }
+
+  package "5 · ESCENA 3D Y EXPERIENCIA" as EXPERIENCE #FFF7ED {
+    artifact "Escena de ingeniería\nOpenUSD (.usd / .usda)" as USD #EDE9FE
+    artifact "Activos web optimizados\nGLB / glTF + asset_id + LOD" as GLB #EDE9FE
+
+    node "NVIDIA Omniverse Kit SDK 110.4.1" as KIT_NODE #EDE9FE {
+      component "Nomoyra Grid Twin\nKit application" as KIT_APP #DDD6FE
+      component "RTX / Hydra\nrendering" as RTX #DDD6FE
+      component "PhysX + OmniGraph\n+ Warp" as PHYSICS #DDD6FE
+      component "Kit Streaming\nWebRTC extension" as KIT_STREAM #DDD6FE
+    }
+
+    node "Cliente web" as WEB_NODE #FFEDD5 {
+      component "React + TypeScript\nApplication shell" as REACT #FED7AA
+      component "Babylon.js\nGLB / glTF viewer" as BABYLON #FED7AA
+      component "Nomoyra Grid Twin\nB2B · ingeniería / operación" as GRID_TWIN #FED7AA
+      component "Nomoyra Home\nB2C · modo laboratorio" as HOME #FED7AA
+      component "OVAppStreamer\ncliente de streaming (opcional)" as OV_STREAM #FED7AA
+    }
+  }
+}
+
+package "6 · BANCO DE INGENIERÍA | NO ES RUNTIME DE PRODUCCIÓN" as ENGINEERING #F1F5F9 {
+  node "Estación de ingeniería Windows" as WORKSTATION #E2E8F0 {
+    component "Siemens Software Center\ninstalación / actualización\n(no participa en ejecución del gemelo)" as SW_CENTER #E5E7EB
+    component "Simcenter Amesim\nmodelo dinámico multidominio" as AMESIM #E2E8F0
+    component "SAM (NREL)\ncontraste FV y escenarios\n(off-line)" as SAM #E2E8F0
+    component "Siemens NX / CAD geométrico\n(según licencia y flujo)" as CAD #E2E8F0
+    component "EPLAN Electric P8\nesquemas y documentación" as EPLAN #E2E8F0
+  }
+  artifact "FMU / parámetros / versión\n(solo si FMI y licencias son compatibles)" as FMU #EDE9FE
+  artifact "Resultados de referencia\nCSV / informe SAM" as SAM_OUT #EDE9FE
+}
+
+node "Docker Desktop / WSL 2" as DOCKER #F1F5F9 {
+  component "Grafana Enterprise 13.3.0\nobservabilidad y dashboards" as GRAFANA #FDE68A
+}
+
+' --------------------------
+' Flujo físico y adquisición
+' --------------------------
+PV .. CHARGER : interfaz FV / conversión\nsegún unifilar definitivo
+CHARGER .. BATTERY : estrategia de carga\ny límites BMS
+CHARGER .. INVERTER : interfaz eléctrica\nsegún topología aprobada
+BATTERY .. INVERTER : almacenamiento / conversión\nsegún topología aprobada
+INVERTER .. LOADS : alimentación de cargas\nsegún unifilar definitivo
+PROTECTION .. INVERTER : protección local\nsegún diseño eléctrico
+PROTECTION .. BATTERY : protección local\nsegún fabricante y diseño
+METERS --> IO_ADAPTER : señales analógicas / digitales
+NMYPA ..> NORMALIZER : interfaz / contrato de telemetría\npor validar; no asumir Modbus
+INVERTER --> MODBUS : registros disponibles
+BATTERY --> MODBUS : BMS / SOC disponible
+METERS --> MODBUS : Modbus, cuando aplique
+MODBUS --> NORMALIZER : lecturas
+IO_ADAPTER --> NORMALIZER : señales adquiridas
+OPCUA --> NORMALIZER : datos semánticos, si aplica
+NORMALIZER --> QUALITY
+QUALITY --> BUFFER
+BUFFER --> PUBLISHER
+PUBLISHER --> MQTT : telemetría / eventos\nMQTT 5.0 · TLS · ACL
+
+' --------------------------
+' Ingesta, backend y persistencia
+' --------------------------
+MQTT --> INGEST : publicación / suscripción
+INGEST --> TELEMETRY : datos validados
+INGEST --> TWINCORE : evento de telemetría aceptado
+API --> IAM : autenticación / autorización
+API --> ASSETS : sites, assets, configuración
+API --> TELEMETRY : consultas / históricos
+ASSETS --> DB : metadatos / configuración
+TELEMETRY --> DB : mediciones / históricos
+IAM --> DB : usuarios / roles / auditoría
+TWINCORE --> DB : snapshots / versión / alarmas
+TWINCORE --> STREAM : estado / alarmas / eventos
+API --> SCENARIO : solicitud de escenario
+SCENARIO --> API : resultados / restricciones
+SCENARIO --> DB : escenarios / resultados
+FORECAST --> DB : pronósticos / métricas
+
+' --------------------------
+' Núcleo híbrido: física, predicción y simulación
+' --------------------------
+TWINCORE --> ESTIMATOR : estado + entradas aceptadas
+ESTIMATOR --> VALIDATOR : magnitudes calculadas
+TELEMETRY --> VALIDATOR : magnitudes medidas
+TELEMETRY --> FORECAST : histórico validado
+FORECAST --> TWINCORE : horizonte / cuantiles / model_id
+SIM_ADAPTER --> TWINCORE : salidas de simulación
+TWINCORE --> SCENARIO : estado base / restricciones
+SCENARIO --> SIM_ADAPTER : parámetros virtuales
+SIM_ADAPTER --> VALIDATOR : series simuladas
+
+' Amesim: intercambio técnico condicionado, no asumir compatibilidad automática
+AMESIM ..> FMU : exportación de modelo\nsi la edición lo permite
+FMU ..> SIM_ADAPTER : importación FMI / FMU\ntras prueba de compatibilidad
+SAM ..> SAM_OUT : resultados de contraste
+SAM_OUT ..> VALIDATOR : benchmark energético\nno telemetría en tiempo real
+
+' --------------------------
+' Geometría e interfaces 3D
+' --------------------------
+CAD ..> USD : ensamblajes / geometría\nCAD → OpenUSD
+EPLAN ..> ASSETS : esquemas, circuitos\ny documentación eléctrica
+USD --> KIT_APP : composición y revisión\nde escena
+KIT_APP --> RTX
+KIT_APP --> PHYSICS
+KIT_APP ..> GLB : exportación optimizada\npara cliente web
+GLB --> BABYLON : carga de escena
+
+' Los IDs semánticos mantienen el vínculo entre escena y activo lógico
+ASSETS --> BABYLON : asset_id / metadatos
+API --> REACT : HTTPS REST
+STREAM --> REACT : estado reciente / eventos\nWebSocket o SSE
+REACT --> GRID_TWIN
+REACT --> HOME
+GRID_TWIN --> API : consulta / escenarios
+HOME --> API : datos autorizados /\nsimulación aislada
+KIT_STREAM --> OV_STREAM : WebRTC
+OV_STREAM ..> REACT : visualización remota\ncuando se habilite streaming
+
+' --------------------------
+' Observabilidad
+' --------------------------
+DB --> GRAFANA : datasource PostgreSQL\nlectura de históricos
+
+' --------------------------
+' Actores
+' --------------------------
+A_ENGINEER --> GRID_TWIN : consulta / escenarios
+A_ENGINEER --> KIT_APP : revisión técnica 3D
+A_HOME --> HOME : visualización / laboratorio
+
+' --------------------------
+' Notas de arquitectura y límites
+' --------------------------
+note bottom of OT
+  La primera planta es off-grid.
+  La topología AC/DC, tensiones, potencia y autonomía
+  requieren dimensionamiento y cierre de ingeniería.
+end note
+
+note right of EDGE_NODE
+  El gateway es el único componente autorizado
+  a leer equipos de campo. Debe conservar buffer
+  local ante pérdida de WAN y publicar datos
+  normalizados con timestamp y calidad.
+  La interfaz NMY-PA-001 debe corresponder
+  al firmware y protocolo realmente implementados.
+end note
+
+note bottom of TWINCORE
+  El Twin Core mantiene estado por site/asset,
+  versión del modelo, último dato aceptado,
+  calidad, residuales y horizonte predictivo.
+  No es un dashboard.
+end note
+
+note right of DB
+  PostgreSQL almacena entidades, configuración,
+  identidad, auditoría, telemetría y snapshots.
+  La escena 3D no es autoridad del estado operativo.
+end note
+
+note bottom of ENGINEERING
+  Amesim y SAM son herramientas de ingeniería:
+  sus resultados se incorporan mediante interfaces
+  y artefactos validados. No se asume que ejecuten
+  dentro del backend ni en cada actualización live.
+end note
+
+note bottom of SYSTEM
+  POLÍTICA V1: adquisición de solo lectura.
+  Sin escrituras Modbus, cambios de consigna,
+  control remoto ni accionamiento de relés.
+  Nomoyra Home solo modifica escenarios virtuales.
+  ROS 2 queda fuera del baseline aprobado.
+end note
+
+legend bottom
+  |= Color |= Significado |
+  |<#D1FAE5> Verde | Planta física / OT |
+  |<#CCFBF1> Turquesa | Edge y mensajería |
+  |<#DBEAFE> Azul | Backend y datos |
+  |<#DDD6FE> Violeta | Twin Core, simulación y escena de ingeniería |
+  |<#FED7AA> Naranja | Experiencias web |
+  |<#E2E8F0> Gris | Herramientas de ingeniería / entorno de trabajo |
+  |<#FEF3C7> Amarillo | Observabilidad y persistencia |
+  | Línea continua | Flujo operativo / intercambio de datos |
+  | Línea discontinua | Asociación física, exportación o interfaz condicionada |
+endlegend
+
+@enduml

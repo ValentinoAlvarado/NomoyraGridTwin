@@ -1,0 +1,18 @@
+{
+  "profile_name": "SYNTHETIC-PV-MODULE-TEMPERATURE",
+  "simulation_only": true,
+  "tenant_id": "10000000-0000-4000-8000-000000000001",
+  "site_id": "20000000-0000-4000-8000-000000000001",
+  "asset_id": "30000000-0000-4000-8000-000000000001",
+  "device_id": "40000000-0000-4000-8000-000000000001",
+  "signal_id": "50000000-0000-4000-8000-000000000001",
+  "semantic_name": "pv.module.temperature",
+  "quantity_kind": "TEMPERATURE",
+  "unit": "Cel",
+  "value_type": "NUMBER",
+  "direction": "NOT_APPLICABLE",
+  "expected_period_ms": 1000,
+  "valid_range": {"minimum": 0, "maximum": 100},
+  "simulation": {"center": 35, "amplitude": 5, "period_samples": 60},
+  "warning": "Synthetic IDs and values for pipeline testing only. They are not registered assets, actual measurements, sensor specifications, or approved physical operating limits."
+}

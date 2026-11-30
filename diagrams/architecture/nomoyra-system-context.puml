@@ -1,0 +1,113 @@
+@startuml NG_System_Context
+title Nomoyra Grid Twin — System Context (target architecture)
+left to right direction
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam linetype ortho
+
+actor "Operator / Engineer" as Operator
+
+package "Physical Energy System | OT" {
+  component "PV Generator" as PV
+  component "MPPT / DC-DC" as MPPT
+  component "Inverter / PCS OEM Controller" as PCS
+  component "Battery + BMS" as BESS
+  component "Loads / Feeders" as Loads
+  component "Measurement & Acquisition\nSubsystem (new design)" as MA
+  component "Local electrical protections" as Protections
+}
+
+package "Edge" {
+  component "Device Acquisition\nAdapters" as AcqAdapters
+  component "Acquisition Runtime\n(normalize / quality / time / buffer)" as AcqRuntime
+  component "Edge Command Adapter\n(restricted / OEM documented)" as CmdAdapter
+}
+
+package "Data Platform" {
+  queue "MQTT 5 / TLS" as MQTT
+  component "Ingestion Service" as Ingestion
+  database "PostgreSQL\ncanonical store" as DB
+  component "API / Identity / RBAC" as API
+  component "WebSocket / SSE" as Events
+}
+
+package "Twin Core / EMS" {
+  component "Asset Registry" as Assets
+  component "Digital State Manager" as State
+  component "PV Physics Model Service" as PVModel
+  component "Forecast Service\n(AutoGluon, audit pending)" as Forecast
+  component "PCS / BESS / Load Models" as AssetModels
+  component "System Energy Twin" as SystemTwin
+  component "Scenario / Optimization" as Scenario
+  component "Supervisory Control Service" as Supervisory
+  component "Constraint Validator + Audit" as Validator
+}
+
+package "3D and Product Experiences" {
+  component "Omniverse Kit / OpenUSD\nengineering runtime" as Kit
+  component "React / Babylon.js / GLB\nproduct web" as Web
+  component "WebRTC Streaming Client\noptional remote session" as WebRTC
+  component "Grafana\nobservability" as Grafana
+}
+
+Operator --> Web
+Operator --> Kit : engineering review
+PV --> AcqAdapters
+PCS --> AcqAdapters
+BESS --> AcqAdapters
+MA --> AcqAdapters
+Loads --> AcqAdapters
+Protections .. PCS : local authority
+Protections .. BESS : local authority
+
+AcqAdapters --> AcqRuntime
+AcqRuntime --> MQTT
+MQTT --> Ingestion
+Ingestion --> DB
+Ingestion --> State
+Assets --> DB
+State --> PVModel
+State --> Forecast
+State --> AssetModels
+PVModel --> SystemTwin
+Forecast --> SystemTwin
+AssetModels --> SystemTwin
+SystemTwin --> Scenario
+DB --> API
+State --> Events
+Events --> Web
+API --> Web
+Assets --> Web : asset_id / metadata
+Kit --> WebRTC : rendered Kit session
+WebRTC --> Web : WebRTC only when remote streaming is needed
+Kit ..> Web : USD-derived scene assets / references
+
+Web --> API : REST requests
+API --> Supervisory
+Supervisory --> Validator
+Validator --> CmdAdapter : approved command envelope only
+CmdAdapter --> PCS : OEM documented interface only
+CmdAdapter --> BESS : OEM documented interface only
+PCS --> AcqAdapters : ACK / status / feedback
+BESS --> AcqAdapters : status / feedback
+DB --> Grafana : approved read-only datasource
+
+note bottom of Supervisory
+  Architecture option B is adopted.
+  Physical writes remain disabled until OEM compatibility,
+  limits, interlocks, ACK/feedback and HIL/FAT/SAT gates pass.
+end note
+
+note bottom of MA
+  NMY-PA-001 is retired. No legacy board, firmware,
+  MCU, isolation or topology is reused.
+end note
+
+note bottom of Kit
+  OpenUSD is scene representation, not the telemetry bus
+  or the canonical operational database.
+end note
+@enduml
