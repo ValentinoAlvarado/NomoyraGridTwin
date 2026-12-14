@@ -134,3 +134,16 @@ The selected application direction is **Nomoyra Grid Shield**: a predictive supe
 The authoritative product decision, engineering scope, mathematical research question, simulation/SIL/HIL plan, safety requirements and next-session instructions are in [Nomoyra Grid Shield — Product Decision and Embedded-System Roadmap](docs/product/nomoyra-grid-shield-product-and-embedded-roadmap.md).
 
 This is an approved development direction, not a claim of field validation or commercial proof. The immediate engineering path is to audit and reuse the existing Twin Core, Edge Runtime and contracts; define hardware/telemetry/forecast interfaces; implement the hardware-independent supervisory core; then validate through simulation, shadow operation and HIL before any physical actuation.
+
+
+## NG-DEMO-165 electrical baseline and ESE selection source
+
+The electrical reference configuration for the controlled NG-DEMO-165 bench is documented in [NG-DEMO-165 — Electrical Baseline and Energy Systems Engine Link](docs/engineering/ng-demo-165-electrical-baseline-and-ese-link.md).
+
+The authoritative equipment-selection source is **Energy Systems Engine (ESE)**:
+- Repository: https://github.com/ValentinoAlvarado/energy-systems-engine
+- Reference branch: `feat/main`
+- Deployed engineering application: https://energy-systems-engine.streamlit.app/
+- NG-DEMO-165 selection baseline: `data/reference_cases/ng-demo-165/device_selection_baseline.json`
+
+ESE currently marks the case `ENGINEERING_APPROVED_FOR_CONTROLLED_BENCH_TEST`. This is approval of the reference design for controlled bench testing, not proof that all devices are purchased, physically inspected, assembled, energized, commissioned or certified. The Twin documentation contains historical equipment variants that must be reconciled against the current ESE baseline; DC meter selection and other documented HOLDs remain blocked pending exact OEM evidence and engineering closure. See the linked electrical baseline for the exact scope, MPN schedule, discrepancy log and remaining release gates.
