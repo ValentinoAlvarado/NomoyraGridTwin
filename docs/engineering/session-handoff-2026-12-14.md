@@ -260,3 +260,58 @@ Important limitation: Rev. 0.4 sets the rigorous authoring method and mathematic
 5. Close the EPEVER exact RJ45/Modbus HOLD, SmartShunt VE.Direct electrical-level HOLD, and SDM120-M serial configuration HOLD before final ICD or PCB pinout.
 6. Populate the technical chapters from the verified baseline one subsystem at a time. Every equation, parameter, passive value and component choice must include symbol definitions, SI units, assumptions, range of validity, derivation, tolerance/worst-case analysis, exact primary-source citation and a verification method.
 7. No fabricated MPN, parameter, register, GPIO, passive value, protection margin or actuation behavior. Keep unresolved points marked HOLD.
+
+
+---
+
+## 11. NotebookLM technical integration — Overleaf Rev. 0.5
+
+**Delivered project:** `NG165_EMB_001_OVERLEAF_REV05.zip`  
+**Standalone preview:** `NG165_EMB_001_REV05_PREVIEW.pdf`  
+**Source project root:** `main.tex` and `references.bib` at ZIP root.  
+**Build:** pdfLaTeX + Biber; independent extraction smoke test PASS; 62 A4 pages.  
+**Artifact ZIP is delivered in the conversation, not committed as a binary asset to this repository.**
+
+### 11.1 Active Rev. 0.5 technical chapters
+
+- `chapters/09_reconstruccion_sistema_electrico.tex`: topology, DC power-flow boundary, cable equations, PV single-diode array model, CSUN source discrepancy, conditional thermal calculations, MPPT checks and cable-drop reconstruction.
+- `chapters/10_bateria_inversor_y_tierra.tex`: nominal battery energy, EFS/SmartShunt interface boundary, corrected 2RC/Thevenin model and SoC differential equation, inverter DC current, cable/protection coordination and AC grounding HOLD.
+- `chapters/11_electronica_pcb_master.tex`: LTC4368 current sense and UV/OV divider, retry timing, LMR36520 CCM/passive equations, candidate passives, ISOW1412, ISO1211/1212, TLP291-4/TPL7407L, RTC/watchdog and DS18B20.
+- `chapters/12_firmware_y_comunicaciones.tex`: classic ESP32 vs S3 mismatch, UART resource conflict (classic ESP32 has UART0/1/2, not UART3), Modbus timing, SDM120-M register extraction/parity discrepancy, VE.Direct checksum, telemetry quality, polling and fault-state requirements.
+- `chapters/13_energy_systems_engine.tex`: inspected ESE version/build/dependencies, A-F data provenance, DAG, PASS/FAIL/HOLD, discrete optimisation formulation and reproducibility contract.
+- `chapters/14_brechas_y_validacion.tex`: HOLD register, SIL/HIL test plan, latency/error metrics, GO/NO-GO and explicit evidence requests.
+
+The previous methodology chapters 00--08 and historical archives Rev. 0.2/0.3 are retained. The active project now includes Spanish chapter/table/figure labels and BibLaTeX/Biber references.
+
+### 11.2 Important technical audit corrections
+
+- The extracted CSUN165-36M dataset conflicts with ESE baseline values. Both (V_{mp}I_{mp}) pairs are arithmetically near 165 W, but this does not prove the exact module ratings. Both datasets remain HOLD until exact OEM evidence/physical label/measurement.
+- Under NotebookLM's conditional coefficients, (V_{oc}(-10^circ C)=24.6864,V), (I_{sc}(65^circ C)=9.792,A), and (1.25I_{sc}=12.24,A). Normative applicability is not established.
+- (24.6864/92=0.2683) is limit utilisation; remaining relative margin is (73.17%), not (26.8%). The 92/100 V MPPT limit interpretation remains HOLD.
+- The communicated 3.81% cable drop cannot be reproduced without an explicit reference voltage, one-way/loop length, current, temperature and section basis. A conditional reconstruction gives (0.7262,V) at 12.24 A, 10 m one-way and 6 mm²; percentage depends on reference voltage.
+- The 2RC SoC equation supplied by NotebookLM was physically inconsistent. Rev. 0.5 replaces it with a current-driven SoC derivative under an explicit positive-discharge sign convention; discharge integrates terminal current directly and charge applies (eta_c).
+- EPEVER XTRA2210N-XDS2 RJ45 pinout and exact Modbus map remain HOLD.
+- SmartShunt VE.Direct signal levels, exact cable pinout and pin-4 Power+ behavior remain HOLD.
+- SDM120-M parity defaults contradict in the source material and must be verified on the physical unit.
+- AC neutral/earth/IT/TN/RCD/IMD conclusions remain HOLD pending exact inverter wiring documentation and system PE diagram.
+- Candidate passive values for the LMR36520 and other devices are not final; exact IC variant, OEM application circuit, load conditions, PCB layout and component datasheets are needed.
+- ESE PASS/FAIL/HOLD statements attributed by NotebookLM were not reproduced from an executable project export in this session.
+- NotebookLM internal IDs such as `[142--148]` and `[154--170]` are not portable citations; source filename/revision/section/page mapping is still required.
+
+### 11.3 Build and package validation
+
+- Final ZIP has `main.tex` and `references.bib` at its root.
+- Clean extraction to a separate directory and `latexmk -pdf` build succeeded.
+- PDF output: 62 A4 pages; no unresolved citations/references, no LaTeX errors, no undefined control sequences and no overfull boxes in final `main.log`.
+- Build artefacts are excluded from the Overleaf ZIP; the standalone PDF preview is delivered separately.
+
+### 11.4 Required next work
+
+1. Obtain the NotebookLM source-ID mapping for [142--148] and [154--170] so the exact OEM source, revision and page can be cited.
+2. Obtain actual KiCad schematic/PCB, netlist and MPN-level BOM. Without them, component/passive-level reverse engineering cannot be completed.
+3. Resolve the physical MCU family and module marking; do not alter existing S3 firmware target until classic-vs-S3 is decided.
+4. Obtain exact EPEVER Modbus/RJ45 package, SmartShunt VE.Direct electrical details, SDM120-M configuration and inverter grounding instructions.
+5. Continue the electrical calculations and component-by-component justification against those exact sources, with conditional inputs separated from verified design data.
+6. Reproduce the exact NG-DEMO-165 ESE run at a pinned commit with exported inputs/results/logs before asserting its reported PASS/FAIL/HOLD.
+
+Rev. 0.5 is a substantive technical draft, not a released schematic, BOM, PCB, procurement package, installation instruction, or authorization to energize/actuate hardware.
