@@ -125,3 +125,12 @@ La referencia de arquitectura utilizada es **NG-ARCH-REV-001, revisión 0.1, 29-
 ## Licencias
 
 La base Kit/Omniverse y el cliente WebRTC incorporan componentes y avisos de terceros. Revisa `LICENSE`, `PRODUCT_TERMS_OMNIVERSE`, `apps/omniverse-streaming/LICENSE.txt` y las licencias de dependencias antes de redistribuir o desplegar. No elimines avisos de copyright ni supongas que todo el repositorio comparte una única licencia.
+
+
+## Product direction — Nomoyra Grid Shield
+
+The selected application direction is **Nomoyra Grid Shield**: a predictive supervisory controller for continuity of prioritized loads in existing PV+BESS installations. It uses probabilistic PV forecasts and site telemetry to estimate energy deficits, calculate dynamic reserve and manage only approved secondary-load feeders. Native inverter, MPPT, BMS and protection functions retain authority; physical actuation remains gated by OEM evidence, authorization, interlocks and HIL/FAT/SAT.
+
+The authoritative product decision, engineering scope, mathematical research question, simulation/SIL/HIL plan, safety requirements and next-session instructions are in [Nomoyra Grid Shield — Product Decision and Embedded-System Roadmap](docs/product/nomoyra-grid-shield-product-and-embedded-roadmap.md).
+
+This is an approved development direction, not a claim of field validation or commercial proof. The immediate engineering path is to audit and reuse the existing Twin Core, Edge Runtime and contracts; define hardware/telemetry/forecast interfaces; implement the hardware-independent supervisory core; then validate through simulation, shadow operation and HIL before any physical actuation.
