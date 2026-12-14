@@ -51,22 +51,22 @@ Estados: **EXISTENTE** = hay implementación o baseline en el repositorio; **REQ
 | EE-02 | Programación y consola | USB-C de datos | EXISTENTE | Uso de laboratorio. Evitar fuentes de alimentación simultáneas incompatibles. |
 | EE-03 | Temperatura de módulo | DS18B20 + pull-up 4.7 kΩ | EXISTENTE | Mide backsheet; no es temperatura ambiente ni de célula. |
 | EE-04 | Adquisición MPPT | RS-485 / Modbus RTU del EPEVER XTRA2210N-XDS2 | REQUERIDO | Usar registros del manual exacto. Verificar sufijo, firmware, pinout y mapa; comenzar en read-only. |
-| EE-05 | Interfaz física RS-485 | Transceptor/módulo RS-485 compatible con lógica 3.3 V, aislamiento galvánico y protección de bus | REQUERIDO | MPN pendiente. Definir aislamiento, alimentación de campo, TVS, terminación, polarización, conectores y DE/RE. |
+| EE-05 | Interfaces físicas RS-485 | 2 × TI ISOW1412BDFMR, uno por bus independiente | CANDIDATO PARA ESQUEMÁTICO | RS-485 half-duplex aislado con DC/DC integrado. Añadir protección SM712, terminación seleccionable y polarización según topología. |
 | EE-06 | Medición AC | Eastron SDM120-M MID | SELECCIONADO EN ESE | Medición monofásica 1P2W y Modbus RTU; conexión directa hasta 45 A y 100–277 VAC según fabricante. Verificar order code y configuración física. |
 | EE-07 | Medición neta de batería | Monitor DC externo con shunt y salida digital | REQUERIDO PARA SOC/Ibat | No tratar la Victron BAT512110740 como BMS con CAN/Modbus disponible. Su M12 EFS es señal externa EDS/ECS, no bus de telemetría. |
 | EE-08 | Candidato de monitor de batería | Victron SmartShunt 300 A con VE.Direct | CANDIDATO | Rango de alimentación publicado 6.5–70 VDC, VE.Direct y exactitud de corriente publicada ±0.4 %. Verificar corriente admisible, capacidad de cortocircuito, instalación del shunt y configuración LiFePO4. No sustituye al BMS. |
-| EE-09 | Interfaz SmartShunt–ESP32 | Interfaz VE.Direct aislada hacia UART/host | REQUERIDO SI SE ELIGE EE-08 | VE.Direct no es Modbus ni RS-485. No conectar directamente a GPIO por suposición; verificar niveles y aislamiento. |
+| EE-09 | Interfaz SmartShunt–ESP32 | TI ISO7721FDR + alimentación aislada RECOM R05C1TF05S-R y selección 3.3/5 V | CANDIDATO PARA ESQUEMÁTICO | VE.Direct usa UART; Victron advierte que los niveles dependen del producto (3.3 o 5 V) y recomienda aislamiento galvánico. Validar el SmartShunt exacto y el pinout antes de cerrar el conector. |
 | EE-10 | Medición FV | Telemetría PV del MPPT por Modbus | PRIMERA FUENTE | No añadir inicialmente otro medidor FV si los registros disponibles cubren Vpv, Ipv y Ppv con calidad suficiente. Instrumento independiente sólo si el plan metrológico lo exige. |
 | EE-11 | Pronóstico meteorológico | Wi-Fi integrado + HTTPS/TLS hacia Open-Meteo | REQUERIDO | Integración obligatoria del producto. Cachear ubicación, horizonte, issue time, validez, unidades, origen y frescura. La pérdida de WAN no debe detener control local. |
 | EE-12 | Integración Grid Twin | USB serial inicialmente; transporte de red como extensión | EXISTENTE / EXTENSIÓN | Reutilizar Edge Runtime, SQLite outbox, contratos y Platform API; no crear un segundo pipeline paralelo. |
 | EE-13 | Alimentación de prototipo | USB regulado de laboratorio | EXISTENTE | Medir consumo real de DevKit y periféricos antes de seleccionar fuente permanente. |
 | EE-14 | Alimentación de producto | DC/DC desde bus auxiliar a 5 V/3.3 V, con protección | REQUERIDO PARA PCB FUTURA | MPN pendiente. Calcular rango de entrada, transitorios, corriente pico, térmica, eficiencia, EMC, fusible, polaridad inversa y brownout. No alimentar la DevKit directamente desde batería. |
-| EE-15 | Entradas digitales aisladas | Etapa DI para EFS, contactos auxiliares, alarmas y selector manual | REQUERIDO PARA CONTROL COMPLETO | Definir tensión de campo, polaridad, umbral, filtrado, aislamiento, diagnóstico y número de canales. |
-| EE-16 | Salidas digitales aisladas | Módulo DO con driver externo para relés/contactores | REQUERIDO PARA ACTUACIÓN; DIFERIDO | Canales según número de alimentadores secundarios. Incluir realimentación física. GPIO no acciona bobinas ni contactos de potencia. |
+| EE-15 | Entradas digitales aisladas | 4 × TI ISO1212DBQR (8 canales totales) | CANDIDATO PARA ESQUEMÁTICO | Receptores de entrada digital aislada; diseños 9–300 V DC/AC con resistencias externas. Configurar por señal EFS, feedback, alarmas y bypass. Verificar umbrales y agrupación de referencias en datasheet. |
+| EE-16 | Salidas digitales aisladas | Toshiba TLP291-4 + TI TPL7407LDR + RECOM R05C1TF05S-R | CANDIDATO PARA ESQUEMÁTICO | Cuatro órdenes aisladas y cuatro drivers low-side. TPL7407L: salida máx. 40 V y rating hasta 600 mA/ch sujeto a límites térmicos. Alcance inicial: bobinas/interfaz externa 12/24 V, no cargas de potencia. |
 | EE-17 | Maniobra de potencia | Relés/contactores externos | REQUERIDO CUANDO SE HABILITE ACTUACIÓN | Seleccionar según carga, tensión, corriente, inrush, categoría de empleo, frecuencia de maniobra y coordinación con protección. |
-| EE-18 | Tiempo local | NTP mientras exista WAN; RTC respaldado si se requiere hora absoluta tras pérdida total de alimentación | CONDICIONAL | No congelar RTC hasta definir retención temporal y comportamiento tras apagado. |
+| EE-18 | Tiempo local | Analog Devices DS3231SN# + batería de respaldo | CANDIDATO PARA ESQUEMÁTICO | RTC I²C con respaldo para conservar hora tras pérdida total de alimentación; NTP corrige/sincroniza cuando existe conectividad. |
 | EE-19 | Registro local | Flash/NVS/LittleFS; microSD si la retención lo exige | EXISTENTE / EXPANSIÓN | Estimar volumen, frecuencia, vida de escritura y retención. El Edge host ya ofrece persistencia SQLite. |
-| EE-20 | Segundo bus de campo | Segundo RS-485 aislado | EXPANSIÓN | Reservado para estación meteorológica Modbus, otro instrumento o segmentación de buses. |
+| EE-20 | Segmentos de campo | 2 × RS-485 aislados independientes en Rev. A | CANDIDATO PARA ESQUEMÁTICO | Un bus dedicado al MPPT y otro al SDM120-M. Un tercer bus para estación meteorológica futura queda como expansión. |
 | EE-21 | Ethernet cableado | Módulo externo tipo W5500 o equivalente | EXPANSIÓN | No necesario para el primer prototipo; evaluar cuando el despliegue exija red cableada. |
 | EE-22 | CAN | Transceptor CAN físico, aislado cuando la instalación lo requiera | NO REQUERIDO AHORA | No instalar anticipadamente. Añadir sólo si un equipo real del alcance documenta CAN y se necesita. |
 | EE-23 | Estación meteorológica | Estación/controlador RS-485 Modbus o Ethernet con sensores apropiados | EXPANSIÓN FUTURA | Open-Meteo cubre la integración inicial. Los sensores/transductores pertenecen al conjunto de estación. |
@@ -175,3 +175,92 @@ Esto no elimina la necesidad de diseñar con márgenes, protecciones, aislamient
 - Eastron, [SDM120-M User Manual V1.0](https://es.eastrongroup.com/eastrongroup/2025/03/22/eastronsdm120-musermanualv1.0.pdf).
 
 **Criterio de aceptación:** el inventario identifica los bloques electrónicos y las decisiones abiertas sin congelar componentes no demostrados. No constituye BOM final, diseño liberado, permiso de energización ni certificación.
+
+
+## 10. Propuesta de BOM para la PCB portadora ESP32-S3 — Rev. A
+
+**Decisión:** la primera PCB será una carrier board donde se inserta la ESP32-S3-DevKitC-1 N16R8 mediante conectores hembra. No se duplica MCU, memoria, Wi-Fi ni USB de programación. La PCB añade alimentación protegida, interfaces aisladas, E/S y conectores de campo.
+
+Los MPN indicados son candidatos concretos para captura de esquemático. No equivalen a BOM liberada para compra o fabricación.
+
+### 10.1 Componentes para el primer esquemático
+
+| Ref. | Componente / MPN candidato | Cant. | Función y decisión |
+|---|---|---:|---|
+| U1 | ESP32-S3-DevKitC-1 N16R8, enchufable | 1 | Control local, Wi-Fi, HTTPS/Open-Meteo, lógica Grid Shield y conexión Grid Twin. |
+| U2 | Analog Devices LTC4368IDD-1#PBF | 1 | Protección UV/OV, polaridad inversa y sobrecorriente; requiere dos MOSFET N externos back-to-back, resistencia de sensado y red de ajuste. |
+| U3 | TI LMR36520FADDAR | 1 | Buck síncrono 4.2–65 V a 5 V, hasta 2 A, para alimentar la entrada 5 V de la DevKit. Requiere inductor, capacitores, realimentación y layout de referencia. |
+| U4, U5 | TI ISOW1412BDFMR | 2 | RS-485 half-duplex aislado, con DC/DC integrado: bus dedicado EPEVER y bus dedicado Eastron. |
+| D1, D2 | Littelfuse SM712-02HTG | 2 | Protección TVS de las líneas A/B en cada segmento RS-485. |
+| RTERM1, RTERM2 | 120 Ω con jumper/DIP | 2 | Terminación seleccionable de cada bus; activar según topología y terminación presente en el equipo OEM. |
+| U6–U9 | TI ISO1212DBQR | 4 | Ocho entradas digitales aisladas para feedback de cuatro salidas, EFS/EDS/ECS, alarmas y bypass. Confirmar agrupación de canales y referencia según datasheet. |
+| U10 | Toshiba TLP291-4, variante CTR adecuada | 1 | Cuatro canales ópticos para separar órdenes lógicas de la etapa de drivers. |
+| U11 | TI TPL7407LDR | 1 | Array de siete drivers NMOS low-side; cuatro canales previstos, tres de reserva. Salida máxima 40 V; corriente por canal sujeta a límite térmico del encapsulado. |
+| U12 | RECOM R05C1TF05S-R | 1 | DC/DC aislado de 1 W para el lado de campo de TLP291-4/TPL7407L; rail aislado de 5 V. |
+| U13 | TI ISO7721FDR | 1 | Aislador digital bidireccional 1/1 para UART VE.Direct del SmartShunt. |
+| U14 | RECOM R05C1TF05S-R | 1 | Alimentación aislada separada de VE.Direct. Selección de 3.3/5 V en el lado Victron según variante; no unir esta referencia con la del driver de salidas. |
+| U15 | Analog Devices DS3231SN# | 1 | RTC I²C con respaldo de batería para timestamps durante pérdida total de WAN/alimentación. |
+| U16 | TI TPS3435JFMAFDSER | 1 | Watchdog externo programable. Su salida debe generar reset y bloquear físicamente el permiso común de DO. |
+| J1 | Terminal de entrada auxiliar DC, 2 polos | 1 | Entrada de alimentación electrónica; no conectar directamente a PV ni a AC. Rating y sección pendientes del rango auxiliar real. |
+| J2, J3 | Terminales RS-485 A/B/REF, 3 polos | 2 | Puertos independientes para EPEVER y SDM120-M. |
+| J4 | Conector/harness VE.Direct 4 pines | 1 | Puerto SmartShunt. Footprint y orientación pendientes de confirmar cable y pinout exactos. |
+| J5 | Conector DI | 1 | Ocho entradas de campo con identificación de canal y rango. |
+| J6 | Conector DO | 1 | Cuatro salidas low-side para bobinas/interfases externas; fuente de bobinas externa. No son contactos de potencia. |
+| J7 | Conector DS18B20 | 1 | Reutiliza el sensor de temperatura posterior FV y pull-up 4.7 kΩ. |
+| J8 | Headers hembra de DevKit | 2 tiras | Permiten insertar/retirar ESP32-S3-DevKitC-1 sin soldar el módulo a la carrier. |
+| BT1 | Portabatería CR2032 compatible con DS3231 | 1 | Respaldo del RTC; celda no recargable. |
+
+### 10.2 Pasivos y protección que deben figurar
+
+- Entrada DC: fusible reemplazable, TVS seleccionado tras definir máximo continuo/transitorio, protección de polaridad con LTC4368/MOSFET externos, filtro EMI y capacitores de bulk/desacoplo.
+- Buck: inductor, capacitores de entrada/salida, realimentación y bootstrap conforme a hoja de datos/referencia del LMR36520.
+- RS-485: resistencias fail-safe/bias, terminación seleccionable de 120 Ω, puntos de prueba y protección ESD/surge. No fijar bias ni terminación sin conocer bus y equipos.
+- ISO1212: red de entrada por canal (resistencia de sensado/umbral), filtrado y protección para 24 V industriales y señal EFS. No conectar señales de tensión desconocida directamente.
+- TLP291-4: resistencias limitadoras de LED, pull-ups del lado aislado y red de apagado por defecto.
+- TPL7407L: estado por defecto, retorno de campo y pin de clamp conectado según datasheet; bornes para fuente externa de bobinas.
+- Watchdog: configuración temporal y conexión hardware a RESET y DO_INHIBIT.
+- RTC: desacoplo I²C, batería de respaldo y pull-ups compatibles con 3.3 V.
+- Todas las E/S: conectores polarizados, protección de línea, etiquetas y puntos de prueba.
+
+### 10.3 Recursos y asignación funcional inicial
+
+| Recurso | Canales | Uso |
+|---|---:|---|
+| UART1 + ISOW1412 #1 | RS-485 1 | EPEVER XTRA2210N-XDS2 |
+| UART2 + ISOW1412 #2 | RS-485 2 | Eastron SDM120-M |
+| UART3 + ISO7721 | VE.Direct | Victron SmartShunt externo |
+| OneWire | 1 | DS18B20 |
+| I²C | 1 bus | DS3231 |
+| DI | 8 | 4 feedback, EFS/EDS/ECS, alarmas y override |
+| DO | 4 | Mando aislado a relés/interfases externas |
+| Wi-Fi | Integrado | Open-Meteo HTTPS y conectividad según firmware |
+| USB | DevKit | Programación, consola y depuración de laboratorio |
+
+### 10.4 Límites y verificaciones específicas
+
+1. **Salidas:** el TPL7407L admite hasta 40 V de salida y su corriente por canal está sujeta a condiciones térmicas. Rev. A se orienta a bobinas/interfases de 12/24 V. No se declara compatible con bobinas de 48 V ni con cuatro fuentes de bobina eléctricamente independientes.
+2. Los DO no alimentan cargas ni interrumpen conductores de potencia. Conducen interfaces/relés/contactores externos, seleccionados por tensión, corriente de bobina, inrush y coordinación.
+3. Los relés/contactores de riel DIN, SmartShunt, fusible EFS, shunt y SDM120-M son externos a la PCB.
+4. **VE.Direct:** Victron confirma UART y advierte que los niveles pueden ser 3.3 o 5 V según producto; recomienda aislamiento galvánico. El rail seleccionable 3.3/5 V y el ISO7721 se validarán con el SmartShunt SHU050130050 y cable exacto antes de fabricar.
+5. **EFS:** la salida Lithium SuperPack NG está flotante a 0 V en operación normal y, cuando se activa, entrega +Vbat respecto al negativo de batería, hasta 250 mA. Victron exige fusible rápido 315 mA, DC ≥32 V, cerca del positivo de batería. Esa protección va en el cableado externo; la PCB solo lee la señal mediante entrada acondicionada.
+6. El front-end admite candidatos con rangos amplios (LTC4368 hasta 60 V de operación; LMR36520 4.2–65 V), pero no se aprueba conexión a un bus de 48 V hasta calcular tensión máxima de carga, transitorios y margen de protección.
+7. No se incorporan en Rev. A CAN, Ethernet/W5500, microSD, SBC ni estación meteorológica local. Un tercer RS-485 para meteo queda como expansión.
+8. No se fijan GPIO, valores de resistencias, MOSFET externos, TVS de entrada, fusible, ancho de pistas, cobre, clearance/creepage ni stack-up. Corresponden al dimensionamiento y revisión eléctrica posterior.
+
+### 10.5 Fuentes primarias de los candidatos
+
+- TI ISOW1412: https://www.ti.com/product/ISOW1412 — RS-485 aislado, 500 kbps y DC/DC integrado.
+- TI ISO1212: https://www.ti.com/product/ISO1212 — receptor digital aislado dual; 9–300 V con resistencias externas.
+- TI TPL7407L: https://www.ti.com/product/TPL7407L — driver NMOS low-side de siete canales, salida 40 V.
+- Toshiba TLP291-4: https://toshiba.semicon-storage.com/us/semiconductor/product/isolators-solid-state-relays/detail.TLP291-4.html — fotocoplador cuádruple.
+- TI LMR36520: https://www.ti.com/product/LMR36520 — buck 4.2–65 V, 2 A; MPN LMR36520FADDAR.
+- Analog Devices LTC4368: https://www.analog.com/en/products/ltc4368.html — protección UV/OV, polaridad inversa y sobrecorriente.
+- TI TPS3435: https://www.ti.com/product/TPS3435 — watchdog externo programable.
+- Analog Devices DS3231: https://www.analog.com/en/products/ds3231.html — RTC I²C.
+- RECOM R05C1TF05S-R: https://recom-power.com/en/products/dc-dc-converters/dc-dc-converters-regulated/rec-s-RxxC1TFxxS.html — DC/DC aislado 1 W, salida 3.3/5 V seleccionable según alimentación.
+- Littelfuse SM712: https://www.littelfuse.com/assetdocs/tvs-diode-array-spa-sm712-datasheet — protección para RS-485.
+- Victron SmartShunt: https://www.victronenergy.com/media/pg/SmartShunt/en/technical-data.html — VE.Direct y datos de medida.
+- Victron VE.Direct FAQ: https://www.victronenergy.com/live/vedirect_protocol:faq — UART, pinout y niveles 3.3/5 V según producto.
+- Victron Lithium SuperPack NG, EFS: https://www.victronenergy.com/media/pg/Lithium_SuperPack_NG/en/installation.html — comportamiento EFS, límites y fusible requerido.
+
+**Estado de liberación:** BOM candidata para captura y revisión del esquemático Rev. A. No es liberación para compra masiva, fabricación, energización ni actuación física.
