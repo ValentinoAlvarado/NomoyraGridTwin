@@ -190,3 +190,73 @@ Use this handoff plus the current repository files as the continuity baseline. D
 - **HOLD:** insufficient evidence to decide or implement.
 
 No component value, pin assignment, protocol register, safety function or energization instruction is final merely because it appears in the NotebookLM extraction.
+
+
+---
+
+## 10. Overleaf master-document revision 0.4 (prepared 2026-12-14)
+
+A new importable LaTeX source package was prepared in the ChatGPT working session:
+
+- Package: `NG165_EMB_001_OVERLEAF_REV04.zip`
+- Main source: `main.tex` at the ZIP root.
+- Bibliography: `references.bib` using BibLaTeX with Biber.
+- Compiler: pdfLaTeX.
+- Separate rendered preview: `NG165_EMB_001_REV04_PREVIEW.pdf`.
+- Local build: 33 A4 pages.
+- Clean extraction smoke test: PASS; Biber resolved; no unresolved citations/references, LaTeX errors, undefined control sequences or overfull boxes in the final build.
+- The ZIP is an artifact delivered in the conversation, not yet committed as a binary asset into this GitHub repository.
+
+### 10.1 Active editorial architecture
+
+The active document is **NG165-EMB-001 — Memoria maestra de ingeniería, Rev. 0.4**. It is a methodological and technical authoring baseline, not a completed engineering calculation package and not a design release.
+
+Active source chapters:
+- `chapters/00_control_y_uso.tex`
+- `chapters/01_sistema_y_fronteras.tex`
+- `chapters/02_metodo_ingenieria_inversa.tex`
+- `chapters/03_notacion_matematica.tex`
+- `chapters/04_modelado_multidominio.tex`
+- `chapters/05_aplicaciones_y_reproducibilidad.tex`
+- `chapters/06_justificacion_componentes.tex`
+- `chapters/07_verificacion_y_metrologia.tex`
+- `chapters/08_trazabilidad_y_decisiones.tex`
+- Appendices A/B: component justification sheet and traceability matrix.
+
+LaTeX packages include AMS math/mathtools, bold and tensor notation, SI units, chemical notation, TikZ/CircuitikZ/PGFPlots, tables/longtables, algorithms, code listings, BibLaTeX/Biber, hyperref and cleveref. Mathematical object conventions explicitly distinguish scalars, complex scalars, vectors, matrices, tensors, sets, continuous signals and discrete samples. Use matrices/tensors only when their axes and physical semantics are real and defined.
+
+The old Rev. 0.2 technical proposal is retained under `archive/legacy_rev02/`; the previous Rev. 0.3 methodology snapshot is retained under `archive/rev03_methodology/`. Neither archive is the active design. The prior material must be reverse-engineered and reconciled rather than copied into the active document.
+
+### 10.2 ESE software profile now documented
+
+The ESE profile was inspected from `ValentinoAlvarado/energy-systems-engine`, branch `feat/main`:
+- `pyproject.toml` declares version 0.1.0 and Python >=3.11.
+- Streamlit entry point: `apps/web/app.py`.
+- Observed build ID: `ESE-ELECTRICAL-ENGINE-3.0-NATIVE-COMMERCIAL-IOT`.
+- Direct dependencies include Pydantic, NumPy, SciPy, pandas, Pint, PyMuPDF, Streamlit, FastAPI, Uvicorn, python-multipart, python-docx and openpyxl.
+- Pyomo >=6.8 is an optional optimization extra; dependency presence does not prove a solver is used/validated for every formula.
+- The document records the A-F provenance classes: design/user, OEM, site/scenario, measurement, calculated and normative.
+- The ESE README declares formula families EQ-PV, EQ-BAT, EQ-MPPT, EQ-INV and EQ-CABLE; a catalogue of 29 design equations and 33 registered physical models in six domains. Catalogue membership is not solver validation.
+- Known ESE limits recorded include incomplete ampacity derating, short-circuit, breaking-capacity and protection-coordination workflows. Results remain PASS/FAIL/HOLD by evidence and scope.
+- NG-DEMO-165 approval is interpreted only within the controlled-bench scope in its baseline JSON.
+
+### 10.3 New engineering-method requirements
+
+The Rev. 0.4 source adds:
+- Recurring reverse engineering across schematic, PCB, netlist, BOM, physical assembly, firmware and test data.
+- Inverse sizing examples for capacitor effective value from ripple/charge limits, divider ratio including loading, and buck inductance from ripple constraints.
+- Parameter sensitivity and multivariable constraints across operating scenarios.
+- Component-level requirements for ICs, passives, inductors, ferrites, TVS, fuses, connectors and mechanical mounting.
+- Reproducibility contracts for ESE calculations, source hashes, software environment and independent verification.
+
+Important limitation: Rev. 0.4 sets the rigorous authoring method and mathematical scaffolding. It does **not** yet perform final numerical design for every NG-DEMO-165 circuit/passive, prove the current schematic, or release a PCB/BOM. Actual capacitor/resistor/inductor values and MPNs must be justified only after the currently authoritative configuration, actual schematic/netlist, exact component variants and OEM source pages are established.
+
+### 10.4 New-session continuation order
+
+1. Retrieve the delivered Overleaf ZIP from the conversation or ask for its re-upload if the artifact is no longer accessible. Its filename is `NG165_EMB_001_OVERLEAF_REV04.zip`.
+2. Do not overwrite the archived Rev. 0.2/0.3 material.
+3. Reconcile the 30-pin classic ESP32 board against the repository's ESP32-S3 firmware and carrier baseline. Keep both platform options explicit until the user selects one and the module shield is identified.
+4. Continue ESE, KiCad and physical-system reverse engineering from actual code, equipment evidence, schematic/netlist, BOM and measurements.
+5. Close the EPEVER exact RJ45/Modbus HOLD, SmartShunt VE.Direct electrical-level HOLD, and SDM120-M serial configuration HOLD before final ICD or PCB pinout.
+6. Populate the technical chapters from the verified baseline one subsystem at a time. Every equation, parameter, passive value and component choice must include symbol definitions, SI units, assumptions, range of validity, derivation, tolerance/worst-case analysis, exact primary-source citation and a verification method.
+7. No fabricated MPN, parameter, register, GPIO, passive value, protection margin or actuation behavior. Keep unresolved points marked HOLD.
