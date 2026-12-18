@@ -315,3 +315,62 @@ The previous methodology chapters 00--08 and historical archives Rev. 0.2/0.3 ar
 6. Reproduce the exact NG-DEMO-165 ESE run at a pinned commit with exported inputs/results/logs before asserting its reported PASS/FAIL/HOLD.
 
 Rev. 0.5 is a substantive technical draft, not a released schematic, BOM, PCB, procurement package, installation instruction, or authorization to energize/actuate hardware.
+
+
+---
+
+## 12. Overleaf architecture Rev. 0.6.1 — based on NotebookLM outline
+
+**Delivered archive:** `Nomoyra_NG165_Overleaf_Rev06_1.zip`  
+**PDF preview:** `Nomoyra_NG165_Rev06_1_Preview.pdf`  
+**Local source root:** `/mnt/data/NOMOYRA_NG165_REV06`  
+**Archive composition:** 104 source/resource files; 166,997 bytes compressed; `main.tex` and `TesisUNI.cls` at archive root; no generated PDF or LaTeX auxiliary files in ZIP.  
+**Build:** XeLaTeX + Biber; clean extraction smoke test PASS; 47 A4 pages; no unresolved citations/references or overfull boxes in final log.  
+**The archive and preview are conversation deliverables, not binary files committed in this Git repository.**
+
+### 12.1 Structure
+The active structure uses nine main chapters:
+1. Introduction, scope and engineering requirements.
+2. Theoretical foundations and mathematical models.
+3. Electrical system.
+4. Electronics and master-controller PCB.
+5. Firmware, communications and supervisory control.
+6. Energy Systems Engine and computational methods.
+7. Multidisciplinary simulation and co-simulation.
+8. Verification, metrology and risk.
+9. Integration and economics.
+
+The FIIS-UNI class/layout has been used as a typographic/structural starting point. The source template is explicitly a pregraduate thesis template; Rev. 0.6.1 does not claim to be an officially approved doctoral/postgraduate format. Programme metadata remain editable.
+
+### 12.2 Multi-agent organization
+Sixteen workspaces exist:
+- AG00: coordinator and master editor.
+- AG01–AG15: requirements/regulation; PV/MPPT; BESS/inverter; conductors/protection/grounding; MCU resources; power/protection electronics; isolated interfaces/buses; outputs/safety; KiCad audit; Fusion 360; SPICE; ESE/economics; firmware/control; verification/metrology/FMEA/HIL; engineering graphics/UML.
+
+Each specialist has an exclusive source path and must provide a LaTeX fragment, parameter/symbol register, reproducible calculations, source citations, editable figures/data, version identifiers and HOLD items. AG00 integrates rather than silently rewriting technical work.
+
+### 12.3 Simulation architecture
+A controlled matrix exists in `data/requirements/simulation_matrix.csv` and Appendix C. It includes ESE energy/economic scenarios and Monte Carlo; SPICE operating point, transients, AC/stability/ripple/loss, RS-485 and inductive I/O; Fusion 360 studies visible in the user's UI (electronics cooling, thermal, thermal stress, static stress, modal, buckling, nonlinear static, quasi-static events, dynamic events, shape optimization and injection molding); SIL/HIL/PHIL.
+
+The matrix distinguishes HOLD, conditional, proposed and post-baseline studies. Tool-menu availability does not prove licensing, solver availability, physical applicability, valid boundary conditions or model fidelity. Fusion studies require actual STEP/CAD, materials, losses, loads and supports. SPICE requires exact schematic, MPNs, models and parasitics. No fabricated study results are included.
+
+### 12.4 Regulatory gate
+`REGULATORY_GATE.md` and Chapter 1 apply DS 031-2026-EM as a profile filter. The isolated lab bench (Profile A) is separated from the future grid-connected user installation (Profile B). For Profile B the source records the nominal AC installed power cap as the minimum of contracted power and the class limit (10 kW single-phase BT, 50 kW three-phase BT, 200 kW MT); EDE integration capability is a separate network-specific constraint, not a fixed national percentage. Art. 6.2 no-export control, Art. 10 connection package and Art. 11 metering/protection duties are also distinguished. Official PDF is registered as source SRC-REG-001.
+
+### 12.5 Current contents and limitations
+- Requirement, parameter, interface, evidence, simulation, component-justification and simulation-run CSV templates are provided.
+- PlantUML source diagrams are provided for system context/state logic. No fabricated electrical schematic or decorative cover diagram is included.
+- KiCad schematic/PCB/netlist/BOM and STEP mechanical models are not present. Their folders contain intake/verification instructions only.
+- Hardware HOLDs remain: classic ESP32 30-pin versus ESP32-S3 firmware/carrier, EPEVER exact RJ45/Modbus map, SmartShunt VE.Direct electrical levels/pinout, SDM120-M serial parity and grounding arrangement.
+- Source evidence register intentionally marks package revision/page locators HOLD until exact source documents are mapped; do not cite NotebookLM internal index numbers as bibliographic locators.
+- No final component-by-component passive sizing, manufacturing release, or energization approval is implied by this structure.
+
+### 12.6 Next steps
+1. Import the ZIP with Overleaf `New Project → Upload Project`; root `main.tex` is the master. Set compiler XeLaTeX; Biber is configured.
+2. Assign AG01–AG15 according to `agents/AGxx/PROMPT.md`; do not let multiple agents edit the same path.
+3. Populate the source register with document title, exact MPN/variant, revision, page/table/figure and claim supported.
+4. Upload KiCad `.kicad_sch`, `.kicad_pcb`, BOM, netlist and STEP exports when they exist; do not infer their contents from a proposed BOM.
+5. Resolve hardware HOLDs before final pinout, SPICE models, Fusion loads/BCs or PCB release.
+6. Develop and correlate simulations before physical build; preserve input decks, solver versions, mesh/time-step studies, raw data and acceptance evidence.
+
+Rev. 0.6.1 is a project architecture and collaboration scaffold for technical authoring; it is not a completed thesis, validated design, released PCB/BOM or manufacturing/installation document.
