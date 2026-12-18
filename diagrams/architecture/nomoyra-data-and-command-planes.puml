@@ -1,0 +1,63 @@
+@startuml NG_Data_And_Command_Planes
+title Nomoyra Grid Twin — Data Plane and Command Plane
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+skinparam defaultFontName "Segoe UI"
+
+actor Operator
+participant "React Product UI" as UI
+participant "API / RBAC" as API
+participant "EMS / Twin Core" as EMS
+participant "Constraint Validator" as Validator
+participant "Command Service" as Command
+participant "Edge Command Adapter" as Edge
+participant "OEM PCS/BESS Controller" as OEM
+participant "BMS local protection" as BMS
+participant "Telemetry / Acquisition" as Telemetry
+database "PostgreSQL / Audit" as DB
+
+== Data plane ==
+OEM -> Telemetry : status / measurements / ACK
+Telemetry -> DB : persist normalized events\nquality + provenance + timestamps
+Telemetry -> EMS : accepted state updates
+EMS -> UI : authorized state via API / SSE
+
+== Command plane ==
+Operator -> UI : request operating strategy / setpoint
+UI -> API : HTTPS request + user session
+API -> API : authenticate + authorize RBAC scope
+API -> DB : record command intent + actor + reason
+API -> EMS : request candidate setpoint
+EMS -> Validator : candidate + current state + model versions
+Validator -> Validator : freshness / quality / topology / limits\nSOC / temperature / modes / alarms
+Validator --> Command : validated envelope or reject
+Command -> DB : persist approval + command_id + sequence + expiry
+Command -> Edge : restricted authorized envelope
+Edge -> Edge : verify expiry / idempotency / sequence\ntarget + OEM map version
+Edge -> OEM : documented OEM command interface
+OEM -> BMS : local limits / protection authority
+BMS --> OEM : local constraints / trip / allow
+OEM --> Edge : ACK / reject / actual state
+Edge -> Telemetry : ACK + feedback event
+Telemetry -> DB : correlate command_id + actual measurements
+Telemetry -> EMS : observed state
+EMS -> Validator : compare target vs observed
+Validator --> API : final status / deviation
+API --> UI : result + audit reference
+
+note over UI,Edge
+  UI has no fieldbus address and cannot command an actuator directly.
+  WebRTC is a video/interaction stream, not this control channel.
+end note
+
+note over OEM,BMS
+  OEM PCS/BESS controller and BMS retain local safety authority.
+  Nomoyra cannot bypass or replace local protections.
+end note
+
+note over Command,Edge
+  On stale/unknown state or expired command, do not dispatch.
+  Safe fallback is defined by the OEM/site safety case, not assumed.
+end note
+@enduml

@@ -1,0 +1,13 @@
+{
+  "profile_name": "NG-DEMO-165-DS18B20",
+  "tenant_id": "00000000-0000-0000-0000-000000000000",
+  "site_id": "00000000-0000-0000-0000-000000000000",
+  "asset_id": "00000000-0000-0000-0000-000000000000",
+  "device_id": "00000000-0000-0000-0000-000000000000",
+  "signal_id": "00000000-0000-0000-0000-000000000000",
+  "semantic_name": "pv.module.back_temperature",
+  "unit": "Cel",
+  "source_protocol": "ONEWIRE",
+  "expected_period_ms": 10000,
+  "note": "Replace all-zero UUIDs with Site/Asset/Device/Signal IDs issued by Platform API. This file is an example, not a registered signal."
+}

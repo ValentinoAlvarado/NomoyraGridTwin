@@ -1,0 +1,210 @@
+{
+  "asset": {
+    "schema_version": "1.0",
+    "tenant_id": "11111111-1111-4111-8111-111111111111",
+    "site_id": "22222222-2222-4222-8222-222222222222",
+    "asset_id": "33333333-3333-4333-8333-333333333333",
+    "asset_type": "PV_MODULE",
+    "name": "PV module — NG-DEMO-165",
+    "lifecycle_state": "PLANNED",
+    "manufacturer": "CSUN",
+    "model": "CSUN165-36M",
+    "attributes": {
+      "rated_power_wp": 165
+    },
+    "created_at": "2026-11-29T12:00:00Z",
+    "updated_at": "2026-11-29T12:00:00Z"
+  },
+  "signal": {
+    "schema_version": "1.0",
+    "tenant_id": "11111111-1111-4111-8111-111111111111",
+    "site_id": "22222222-2222-4222-8222-222222222222",
+    "asset_id": "33333333-3333-4333-8333-333333333333",
+    "signal_id": "44444444-4444-4444-8444-444444444444",
+    "semantic_name": "pv.dc.voltage",
+    "display_name": "PV DC voltage",
+    "quantity_kind": "VOLTAGE",
+    "unit": "V",
+    "value_type": "NUMBER",
+    "direction": "NOT_APPLICABLE",
+    "ac_dc": "DC",
+    "phase": "DC",
+    "valid_range": {
+      "minimum": 0,
+      "maximum": 100
+    },
+    "expected_period_ms": 1000,
+    "provenance_policy": [
+      "MEASURED",
+      "OEM_REPORTED"
+    ],
+    "source_protocols": [
+      "MODBUS_TCP"
+    ],
+    "calibration_required": true,
+    "created_at": "2026-11-29T12:00:00Z"
+  },
+  "measurement-event": {
+    "schema_version": "1.0",
+    "event_id": "55555555-5555-4555-8555-555555555555",
+    "tenant_id": "11111111-1111-4111-8111-111111111111",
+    "site_id": "22222222-2222-4222-8222-222222222222",
+    "asset_id": "33333333-3333-4333-8333-333333333333",
+    "device_id": "66666666-6666-4666-8666-666666666666",
+    "signal_id": "44444444-4444-4444-8444-444444444444",
+    "timestamp_device": "2026-11-29T12:00:00.000Z",
+    "timestamp_acquired": "2026-11-29T12:00:00.010Z",
+    "timestamp_received": "2026-11-29T12:00:00.120Z",
+    "sequence_number": 18422,
+    "source_protocol": "MODBUS_TCP",
+    "register_map_version": "OEM-MODEL-FW-MAP-v1",
+    "value_raw": 1234,
+    "raw_scale": 0.1,
+    "value": 123.4,
+    "unit": "V",
+    "quality": "GOOD",
+    "provenance": "MEASURED",
+    "uncertainty": {
+      "kind": "ABSOLUTE",
+      "value": 0.5,
+      "unit": "V"
+    },
+    "calibration_ref": "CAL-CERT-REF-2026-001"
+  },
+  "model-manifest": {
+    "schema_version": "1.0",
+    "model_id": "77777777-7777-4777-8777-777777777777",
+    "model_version": "1.0.0",
+    "model_type": "PV_PHYSICS",
+    "display_name": "Existing PV Physics Model — pending audit",
+    "implementation": {
+      "name": "existing-pv-model",
+      "language": "PYTHON",
+      "runtime": "Python"
+    },
+    "artifact": null,
+    "input_signal_ids": [
+      "44444444-4444-4444-8444-444444444444"
+    ],
+    "output_signal_ids": [
+      "88888888-8888-4888-8888-888888888888"
+    ],
+    "validity": {
+      "description": "Placeholder manifest; implementation and operating domain must be inspected before use."
+    },
+    "validation": {
+      "status": "NOT_VALIDATED",
+      "test_ids": []
+    }
+  },
+  "command-intent": {
+    "schema_version": "1.0",
+    "intent_id": "99999999-9999-4999-8999-999999999999",
+    "idempotency_key": "ng-demo-165-command-intent-0001",
+    "tenant_id": "11111111-1111-4111-8111-111111111111",
+    "site_id": "22222222-2222-4222-8222-222222222222",
+    "target_asset_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "target_signal_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "operation": "SETPOINT",
+    "requested_value": 0,
+    "unit": "W",
+    "requested_by": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    "requested_at": "2026-11-29T12:00:00Z",
+    "expires_at": "2026-11-29T12:00:30Z",
+    "reason": "Illustrative contract example only; not an executable device command.",
+    "approval_policy": "REQUIRED",
+    "source": "WEB_UI"
+  },
+  "authorized-command-envelope": {
+    "schema_version": "1.0",
+    "command_id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    "intent_id": "99999999-9999-4999-8999-999999999999",
+    "sequence_number": 1,
+    "tenant_id": "11111111-1111-4111-8111-111111111111",
+    "site_id": "22222222-2222-4222-8222-222222222222",
+    "target_asset_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "target_signal_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "value": 0,
+    "unit": "W",
+    "issued_at": "2026-11-29T12:00:05Z",
+    "expires_at": "2026-11-29T12:00:30Z",
+    "validator_version": "constraints-1.0.0",
+    "approval": {
+      "approval_id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      "approver_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      "role": "energy_operator",
+      "approved_at": "2026-11-29T12:00:04Z"
+    },
+    "constraint_snapshot": {
+      "snapshot_id": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+      "evaluated_at": "2026-11-29T12:00:03Z",
+      "minimum": 0,
+      "maximum": 500,
+      "max_ramp_per_second": 25,
+      "source": "COMBINED"
+    },
+    "oem_binding": {
+      "device_id": "66666666-6666-4666-8666-666666666666",
+      "protocol": "MODBUS_TCP",
+      "register_map_version": "OEM-MODEL-FW-MAP-v1",
+      "command_profile_id": "PCS-SETPOINT-PROFILE-v1"
+    },
+    "integrity": {
+      "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "signature_reference": "kms://nomoyra/commands/signature-ref-example"
+    }
+  },
+  "command-result": {
+    "schema_version": "1.0",
+    "command_id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    "target_asset_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "status": "REJECTED",
+    "reported_at": "2026-11-29T12:00:06Z",
+    "dispatched_at": null,
+    "acknowledged_at": null,
+    "verified_at": null,
+    "requested_value": 0,
+    "observed_value": null,
+    "unit": "W",
+    "acknowledgement": "NOT_SENT",
+    "reason_code": "EXAMPLE_ONLY",
+    "message": "Illustrative result; no device communication occurred.",
+    "measurement_event_id": null,
+    "correlation_id": "example-correlation"
+  },
+  "site": {
+    "schema_version": "1.0",
+    "tenant_id": "11111111-1111-4111-8111-111111111111",
+    "site_id": "12121212-1212-4121-8121-121212121212",
+    "name": "Nomoyra demonstration site",
+    "timezone": "America/Lima",
+    "profile": "NG-DEMO-165",
+    "lifecycle_state": "PLANNED",
+    "configuration_version": "site-config-0.1",
+    "attributes": {
+      "country": "PE",
+      "region": "Lima"
+    },
+    "created_at": "2026-11-29T12:00:00Z",
+    "updated_at": "2026-11-29T12:00:00Z"
+  },
+  "device": {
+    "schema_version": "1.0",
+    "tenant_id": "11111111-1111-4111-8111-111111111111",
+    "site_id": "12121212-1212-4121-8121-121212121212",
+    "device_id": "13131313-1313-4131-8131-131313131313",
+    "asset_id": "33333333-3333-4333-8333-333333333333",
+    "device_type": "POWER_METER",
+    "protocol": "MODBUS_TCP",
+    "manufacturer": null,
+    "model": null,
+    "firmware_version": null,
+    "register_map_version": null,
+    "connection_profile_ref": "vault-ref://nomoyra/sites/demo/devices/meter-01",
+    "credential_ref": "secret-ref://nomoyra/sites/demo/devices/meter-01",
+    "communication_state": "UNKNOWN",
+    "last_seen_at": null,
+    "created_at": "2026-11-29T12:00:00Z",
+    "updated_at": "2026-11-29T12:00:00Z"
+  }
+}

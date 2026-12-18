@@ -1,0 +1,39 @@
+name: Twin Core CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/architecture-baseline-v0.2
+    paths:
+      - "services/twin-core/**"
+      - ".github/workflows/twin-core-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "services/twin-core/**"
+      - ".github/workflows/twin-core-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test dependency
+        run: python -m pip install pytest==9.2.0
+      - name: Run Twin Core tests
+        env:
+          PYTHONPATH: services/twin-core
+        run: python -m pytest services/twin-core/tests -q

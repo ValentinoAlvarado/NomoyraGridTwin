@@ -1,0 +1,44 @@
+name: NG-DEMO-165 Metadata CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/architecture-baseline-v0.2
+    paths:
+      - "assets/digital-twin/ng-demo-165/patch_ng_demo_165_eastron_metadata_v003.py"
+      - "assets/digital-twin/ng-demo-165/validate_ng_demo_165_usd_v3.py"
+      - "assets/digital-twin/ng-demo-165/test_ng_demo_165_metadata_reconciliation.py"
+      - ".github/workflows/ng-demo-165-metadata-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "assets/digital-twin/ng-demo-165/patch_ng_demo_165_eastron_metadata_v003.py"
+      - "assets/digital-twin/ng-demo-165/validate_ng_demo_165_usd_v3.py"
+      - "assets/digital-twin/ng-demo-165/test_ng_demo_165_metadata_reconciliation.py"
+      - ".github/workflows/ng-demo-165-metadata-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata-reconciliation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile metadata scripts
+        run: |
+          python -m py_compile \
+            assets/digital-twin/ng-demo-165/patch_ng_demo_165_eastron_metadata_v003.py \
+            assets/digital-twin/ng-demo-165/validate_ng_demo_165_usd_v3.py \
+            assets/digital-twin/ng-demo-165/test_ng_demo_165_metadata_reconciliation.py
+      - name: Run manifest reconciliation tests
+        run: |
+          python assets/digital-twin/ng-demo-165/test_ng_demo_165_metadata_reconciliation.py -v

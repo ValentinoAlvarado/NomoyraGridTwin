@@ -1,0 +1,275 @@
+{
+  "schema_version": "0.4",
+  "system_profile": "NG-DEMO-165",
+  "asset_package": "NG-DEMO-165-USD-BLOCKOUT-001",
+  "units": {
+    "source_dimensions": "mm",
+    "stage_meters_per_unit": 0.01,
+    "stage_unit": "cm",
+    "up_axis": "Y"
+  },
+  "status": "CONCEPTUAL_BLOCKOUT_WITH_EASTRON_VARIANT_HOLD",
+  "warning": "The USDA is a conceptual blockout, not manufacturer CAD or fabrication geometry. DCM230-series meter SKU and range are on hold: Eastron's 2024 series datasheet describes standard DCM230-2 as 9-40V DC auxiliary and 5-1000VDC measurement, while the 2025 manual for DCM230-2-150 lists 100-1000V. Do not reject/approve by family name; get full order-code confirmation.",
+  "assets": [
+    {
+      "prim_path": "/World/Assets/PV_Module_Csun165_36M",
+      "asset_key": "PV-MODULE-001",
+      "manufacturer": "CSUN",
+      "model": "CSUN165-36M",
+      "role": "PV_MODULE",
+      "dimensions_mm_xyz": [
+        1480,
+        670,
+        35
+      ],
+      "geometry_status": "SECONDARY_DATASHEET_MATCHES_MODEL_PHYSICAL_NAMEPLATE_PENDING",
+      "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
+      "source_note": "Third-party Red Solar datasheet identifies CSUN165-36M manufactured by CSUN for Red Solar: 165W, Vmp 18.95V, Imp 8.71A, Voc 22.35V, Isc 9.15A, 1480x670x35mm, 12.5kg. Verify actual panel nameplate and revision.",
+      "asset_id": null,
+      "signal_ids": []
+    },
+    {
+      "prim_path": "/World/Assets/MPPT_EPEVER_XTRA2210N_XDS2",
+      "asset_key": "MPPT-001",
+      "manufacturer": "EPEVER",
+      "model": "XTRA2210N-XDS2",
+      "role": "PV_CHARGE_CONTROLLER",
+      "dimensions_mm_xyz": [
+        217,
+        158,
+        56.5
+      ],
+      "geometry_status": "DATASHEET_ENVELOPE",
+      "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+      "source_note": "Manufacturer XTRA N series mechanical table. Confirm exact suffix and revision before mounting.",
+      "asset_id": null,
+      "signal_ids": []
+    },
+    {
+      "prim_path": "/World/Assets/Battery_LiTech_LP12100GB001",
+      "asset_key": "BESS-BATTERY-001",
+      "manufacturer": "LiTech Power",
+      "model": "LP12100GB001",
+      "role": "LFP_BATTERY_WITH_BMS",
+      "dimensions_mm_xyz": [
+        282,
+        225,
+        225
+      ],
+      "geometry_status": "MANUFACTURER_PRODUCT_ENVELOPE",
+      "source_url": "https://litechpower.com/product/litech-power-lifepo4-12v-12-8v-100ah-floor-scrubber-battery-lp12100gb001/",
+      "source_note": "Manufacturer lists 282x225x225 mm, 12.8 V, 100 Ah and Modbus RS485/232 as a communication option. Confirm exact ordered variant and register map.",
+      "asset_id": null,
+      "signal_ids": []
+    },
+    {
+      "prim_path": "/World/Assets/Inverter_EPEVER_IP500_12_Plus",
+      "asset_key": "INVERTER-001",
+      "manufacturer": "EPEVER",
+      "model": "IP500-12-Plus",
+      "role": "OFFGRID_INVERTER",
+      "dimensions_mm_xyz": [
+        286,
+        163.5,
+        78
+      ],
+      "geometry_status": "MANUFACTURER_MANUAL_ENVELOPE",
+      "source_url": "https://www.epever.com/upload/file/2108/IPower-Plus-Manual-EN-V2.1.pdf",
+      "source_note": "Manufacturer manual lists 286x163.5x78 mm for IP500-Plus. Confirm exact regional/connector suffix. RS485 does not prove Modbus register compatibility.",
+      "asset_id": null,
+      "signal_ids": []
+    },
+    {
+      "prim_path": "/World/Assets/DC_Meter_PV_Eastron_DCM230_2",
+      "asset_key": "METER-DC-PV-001",
+      "manufacturer": "Eastron",
+      "model": "DCM230-2",
+      "role": "DC_ENERGY_METER_PV",
+      "dimensions_mm_xyz": [
+        100,
+        63,
+        36
+      ],
+      "geometry_status": "LEGACY_ENVELOPE_VARIANT_NOT_CONFIRMED",
+      "source_url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
+      "source_note": "Not rejected by family label. 2024 DCM230 series datasheet describes DCM230-2 with 9-40V DC auxiliary and 5-1000V DC measurement. The 2025 DCM230-2 V2.0 manual lists specific DCM230-2-150 as 100-1000V; other shunt current models show no voltage range. Match full order code/revision in writing with Eastron.",
+      "asset_id": null,
+      "signal_ids": [],
+      "active_in_system": false,
+      "selection_status": "HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED",
+      "included_in_candidate_configuration": true,
+      "conflicting_official_source": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+      "next_action": "Hold purchase and wiring. Obtain written Eastron confirmation of full order code, voltage-input minimum, auxiliary supply, shunt and exact Modbus manual."
+    },
+    {
+      "prim_path": "/World/Assets/DC_Meter_Battery_Eastron_DCM230_2",
+      "asset_key": "METER-DC-BAT-001",
+      "manufacturer": "Eastron",
+      "model": "DCM230-2",
+      "role": "DC_ENERGY_METER_BATTERY_BRANCH",
+      "dimensions_mm_xyz": [
+        100,
+        63,
+        36
+      ],
+      "geometry_status": "LEGACY_ENVELOPE_VARIANT_NOT_CONFIRMED",
+      "source_url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
+      "source_note": "Not rejected by family label. 2024 DCM230 series datasheet describes DCM230-2 with 9-40V DC auxiliary and 5-1000V DC measurement. The 2025 DCM230-2 V2.0 manual lists specific DCM230-2-150 as 100-1000V; other shunt current models show no voltage range. Match full order code/revision in writing with Eastron.",
+      "asset_id": null,
+      "signal_ids": [],
+      "active_in_system": false,
+      "selection_status": "HOLD_OEM_VARIANT_RECONCILIATION_REQUIRED",
+      "included_in_candidate_configuration": true,
+      "conflicting_official_source": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+      "next_action": "Hold purchase and wiring. Obtain written Eastron confirmation of full order code, voltage-input minimum, auxiliary supply, shunt and exact Modbus manual."
+    },
+    {
+      "prim_path": "/World/Assets/AC_Meter_Eastron_SDM120_M_MID",
+      "asset_key": "METER-AC-001",
+      "manufacturer": "Eastron",
+      "model": "SDM120-M MID",
+      "role": "AC_ENERGY_METER",
+      "dimensions_mm_xyz": [
+        18,
+        118,
+        64
+      ],
+      "geometry_status": "CATALOG_ENVELOPE_VARIANT_CHECK_REQUIRED",
+      "source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html",
+      "source_note": "Eastron product/catalog documentation describes a 118 mm height, 18 mm width and 64 mm depth for the SDM120 family. Confirm this envelope against the exact SDM120-M MID order code and hardware revision before DIN layout.",
+      "asset_id": null,
+      "signal_ids": []
+    },
+    {
+      "prim_path": "/World/Assets/DAQ_PCB_NG_DAQ_S3_R1",
+      "asset_key": "DAQ-PCB-001",
+      "manufacturer": "Nomoyra",
+      "model": "NG-DAQ-S3-R1",
+      "role": "CUSTOM_EMBEDDED_DATA_ACQUISITION_PCB",
+      "dimensions_mm_xyz": [
+        160,
+        110,
+        25
+      ],
+      "geometry_status": "CONCEPTUAL_PLACEHOLDER",
+      "source_url": "https://www.espressif.com/en/products/modules/esp32/esp32-s3-wroom-1",
+      "source_note": "PCB envelope is a scene placeholder, not a frozen outline. Espressif offers an official STEP for the ESP32-S3-WROOM-1 module, not the whole custom board.",
+      "asset_id": null,
+      "signal_ids": []
+    },
+    {
+      "prim_path": "/World/Assets/LoadBank_Resistive_Prototype",
+      "asset_key": "LOAD-BANK-001",
+      "manufacturer": "Nomoyra",
+      "model": "RESISTIVE_LOAD_BANK_CONCEPT",
+      "role": "AC_TEST_LOAD",
+      "dimensions_mm_xyz": [
+        250,
+        200,
+        150
+      ],
+      "geometry_status": "CONCEPTUAL_PLACEHOLDER",
+      "source_url": null,
+      "source_note": "Illustrative envelope only. Actual load modules, ratings and thermal design remain unselected.",
+      "asset_id": null,
+      "signal_ids": []
+    }
+  ],
+  "source_cad_assets": [
+    {
+      "component": "ESP32-S3-WROOM-1-N16R8",
+      "format": "STEP",
+      "url": "https://www.espressif.com/en/products/modules/esp32/esp32-s3-wroom-1",
+      "status": "OFFICIAL_MANUFACTURER_DOWNLOAD",
+      "note": "Download ESP32-S3-WROOM-1 3D Model.STEP from the official product page. This is the module, not the complete NG-DAQ PCB."
+    }
+  ],
+  "next_required_inputs": [
+    "Actual CSUN165-36M nameplate and official datasheet revision.",
+    "Exact EPEVER XTRA2210N-XDS2 suffix/revision and mechanical drawing.",
+    "Exact EPEVER IP500-12-Plus suffix and communication map/register documentation.",
+    "LiTech LP12100GB001 exact ordered variant and BMS Modbus register map.",
+    "Exact SDM120-M MID order code and dimensional drawing.",
+    "Approved NG-DAQ-S3-R1 schematic, pin map, PCB outline and component footprints.",
+    "Approved single-line diagram, mounting layout, clearances and enclosure dimensions.",
+    "Manufacturer STEP/IGES responses and usage/redistribution terms for CSUN, EPEVER, LiTech and Eastron assets.",
+    "Complete system mechanical set: DIN rail, backplate, mounts, terminals, shunts, disconnects/protection, enclosure, cable routes, glands, airflow and load-bank assembly.",
+    "Exact Eastron DCM230-series complete order code, revision and written explanation of the conflicting 2024 series datasheet vs 2025 DCM230-2 user manual.",
+    "Actual CSUN165-36M nameplate photo and matching model datasheet revision.",
+    "Exact DCM shunt rated current/mV, wiring polarity, Modbus register map and dimensioned drawing for the confirmed variant."
+  ],
+  "asset_acquisition_matrix": "asset_acquisition_matrix.json",
+  "planned_replacements": [],
+  "decisions": [
+    {
+      "id": "NGD165-DEC-DCM-002",
+      "date": "2026-11-29",
+      "status": "HOLD",
+      "decision": "Hold both Eastron DC meter positions pending exact DCM230 family order-code reconciliation.",
+      "rationale": "2024 DCM230 Series datasheet describes standard DCM230-2 at 5-1000VDC with 9-40VDC auxiliary; 2025 manual lists DCM230-2-150 at 100-1000VDC and other current-rated variants without voltage range. Exact SKU matters.",
+      "sources": [
+        "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
+        "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf"
+      ]
+    }
+  ],
+  "meter_variant_reconciliation": {
+    "status": "OPEN_OEM_TECHNICAL_QUERY",
+    "datasheet_2024_url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
+    "manual_2025_url": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+    "note": "2024 DCM230 series datasheet says DCM230-2 = 9-40V DC auxiliary and 5-1000VDC measurement; 2025 DCM230-2 User Manual shows DCM230-2-150 = 100-1000V and other current-only entries. The documents are not assumed to describe the same complete SKU.",
+    "required_action": "Request written confirmation from Eastron mapping the exact full order code, revision, minimum measurable voltage, aux supply, shunt and correct Modbus map. No purchase or physical wiring until resolved."
+  },
+  "eastron_variant_reconciliation": {
+    "status": "OPEN_OEM_TECHNICAL_QUERY",
+    "datasheet_2024": {
+      "url": "https://www.eastrongroup.com/eastrongroup/2024/08/10/eastrondcm230dinrailmounteddcpowerandenergymetersdatasheet.pdf",
+      "standard_dcm230_2_auxiliary_supply": "9-40 V DC",
+      "voltage_measurement_ranges_v": [
+        "5-1000",
+        "5-600",
+        "5-300"
+      ],
+      "shunt_input_mv": [
+        75,
+        60,
+        45
+      ],
+      "shunt_primary_current_a": [
+        1,
+        2000
+      ],
+      "note": "The ordering-options table says DCM230-2 has 9-40V DC auxiliary and 5-1000VDC measurement."
+    },
+    "manual_2025": {
+      "url": "https://www.eastron-meters.com/eastron-meters/2025/09/03/dcm230user%C2%A0manual%C2%A0v2.0.pdf",
+      "model_examples": [
+        "DCM230-2-150",
+        "DCM230-2-200",
+        "DCM230-2-300",
+        "DCM230-2-400",
+        "DCM230-2-600",
+        "DCM230-2-800"
+      ],
+      "dcm230_2_150_voltage_range_v": [
+        100,
+        1000
+      ],
+      "other_model_voltage_range": "None in the manual model table",
+      "auxiliary_supply_v": [
+        9,
+        40
+      ],
+      "note": "This document identifies specific current-rated order variants, not a family-wide generic code."
+    },
+    "conclusion": "Do not blanket reject DCM230-2 and do not blanket approve it. The 2024 standard DCM230-2 is a technically plausible candidate for a 12.8V bus; the 2025 current-rated DCM230-2-150 is not appropriate for voltage measurement at 12.8V according to its stated 100V minimum. Get exact full order code, revision and written confirmation.",
+    "written_confirmation_required": [
+      "Complete order code and revision for meter and shunt",
+      "Minimum DC voltage measurement threshold; confirm 5V min for chosen code",
+      "DC auxiliary range and whether bank's 10-14.6V battery range may feed it",
+      "Shunt mV and primary current, overload, polarity and wiring diagram",
+      "Exact Modbus register map and serial settings for chosen code",
+      "Dimensional drawing / STEP and file use rights"
+    ]
+  }
+}

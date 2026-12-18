@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "workflow": "CAD STEP -> NVIDIA CAD Converter/AIF Pipeline -> validated OpenUSD layer",
+  "source_stage": "ng_demo_165_engineering_assembly_v003_metadata_fix.usda",
+  "target_stage": "ng_demo_165_engineering_assembly_v004_cad_import.usda",
+  "units": {
+    "step": "mm",
+    "usd": "cm",
+    "metersPerUnit": 0.01,
+    "upAxis": "Y"
+  },
+  "invariants": [
+    "Preserve assetKey and prim_path",
+    "Import as child geometry under existing asset prim",
+    "Retain STEP SHA-256 and evidence class",
+    "Do not overwrite v001/v002/v003",
+    "Do not duplicate visible proxy envelope after acceptance"
+  ],
+  "known_reconciliation_flags": [
+    {
+      "asset_key": "MPPT-001",
+      "type": "STAGE_PROXY_AXIS_ORIENTATION_MISMATCH",
+      "step_bbox_mm_xyz": [
+        158,
+        217,
+        56.5
+      ],
+      "legacy_stage_manifest_bbox_mm_xyz": [
+        217,
+        158,
+        56.5
+      ],
+      "instruction": "Inspect in Kit. Do not stretch or auto-rotate. Author an explicit v004 child transform after visual confirmation."
+    }
+  ],
+  "imports": [
+    {
+      "asset_key": "PV-MODULE-001",
+      "step_file": "step/01_PV_Module_CSUN165-36M_RECONSTRUCTION.step",
+      "target_prim_path": "/World/Assets/PV_Module_Csun165_36M",
+      "evidence_class": "G4_ENVELOPE_FROM_SECONDARY_DATASHEET",
+      "instruction": "Preserve stable prim path/key; replace proxy child geometry only after checking source hash, transform and evidence."
+    },
+    {
+      "asset_key": "MPPT-001",
+      "step_file": "step/02_MPPT_EPEVER_XTRA2210N-XDS2_RECONSTRUCTION.step",
+      "target_prim_path": "/World/Assets/MPPT_EPEVER_XTRA2210N_XDS2",
+      "evidence_class": "G2_G4_OEM_FAMILY_DIMENSION_ENVELOPE",
+      "instruction": "Preserve stable prim path/key; replace proxy child geometry only after checking source hash, transform and evidence."
+    },
+    {
+      "asset_key": "BESS-BATTERY-001",
+      "step_file": "step/03_Battery_LiTech_LP12100GB001_RECONSTRUCTION.step",
+      "target_prim_path": "/World/Assets/Battery_LiTech_LP12100GB001",
+      "evidence_class": "G4_OEM_PUBLISHED_EXTERNAL_ENVELOPE",
+      "instruction": "Preserve stable prim path/key; replace proxy child geometry only after checking source hash, transform and evidence."
+    },
+    {
+      "asset_key": "INVERTER-001",
+      "step_file": "step/04_Inverter_EPEVER_IP500-12-Plus_RECONSTRUCTION.step",
+      "target_prim_path": "/World/Assets/Inverter_EPEVER_IP500_12_Plus",
+      "evidence_class": "G4_OEM_MANUAL_EXTERNAL_ENVELOPE",
+      "instruction": "Preserve stable prim path/key; replace proxy child geometry only after checking source hash, transform and evidence."
+    },
+    {
+      "asset_key": "METER-DC-PV-001",
+      "step_file": "step/05A_DC_Meter_PV_Eastron_DCM230_HOLD_RECONSTRUCTION.step",
+      "target_prim_path": "/World/Assets/DC_Meter_PV_Eastron_DCM230_2",
+      "evidence_class": "G4_OEM_CATALOG_FAMILY_ENVELOPE_HOLD",
+      "instruction": "Preserve stable prim path/key; replace proxy child geometry only after checking source hash, transform and evidence."
+    },
+    {
+      "asset_key": "METER-DC-BAT-001",
+      "step_file": "step/05B_DC_Meter_Battery_Eastron_DCM230_HOLD_RECONSTRUCTION.step",
+      "target_prim_path": "/World/Assets/DC_Meter_Battery_Eastron_DCM230_2",
+      "evidence_class": "G4_OEM_CATALOG_FAMILY_ENVELOPE_HOLD",
+      "instruction": "Preserve stable prim path/key; replace proxy child geometry only after checking source hash, transform and evidence."
+    },
+    {
+      "asset_key": "METER-AC-001",
+      "step_file": "step/06_AC_Meter_Eastron_SDM120-M_MID_RECONSTRUCTION.step",
+      "target_prim_path": "/World/Assets/AC_Meter_Eastron_SDM120_M_MID",
+      "evidence_class": "G4_OEM_CATALOG_ENVELOPE_ORDER_CODE_PENDING",
+      "instruction": "Preserve stable prim path/key; replace proxy child geometry only after checking source hash, transform and evidence."
+    },
+    {
+      "asset_key": "DAQ-PCB-001",
+      "step_file": "step/07_NG-DAQ-S3-R1_BOARD_CONCEPT.step",
+      "target_prim_path": "/World/Assets/DAQ_PCB_NG_DAQ_S3_R1",
+      "evidence_class": "G5_CONCEPT_NOT_FROZEN_PCB",
+      "instruction": "Preserve stable prim path/key; replace proxy child geometry only after checking source hash, transform and evidence."
+    },
+    {
+      "asset_key": "LOAD-BANK-001",
+      "step_file": "step/09_AC_LoadBank_CONCEPT_ENVELOPE.step",
+      "target_prim_path": "/World/Assets/LoadBank_Resistive_Prototype",
+      "evidence_class": "G5_CONCEPT_NO_BOM_OR_THERMAL_RATING",
+      "instruction": "Preserve stable prim path/key; replace proxy child geometry only after checking source hash, transform and evidence."
+    }
+  ]
+}
